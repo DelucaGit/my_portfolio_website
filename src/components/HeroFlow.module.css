@@ -1,0 +1,428 @@
+/* The hero flow: a quiet, flat window beside the hero text. Grey throughout;
+   the only colour is the green of the passed tests and of the last step. */
+
+.panel {
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --node: 1.125rem;
+  --pad: clamp(1rem, 2vw, 1.25rem);
+  /* How strongly a rail is drawn over when its step is done */
+  --rail-done: 0.45;
+
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--win);
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* ── Head: what this is ── */
+.head {
+  padding: 0.75rem var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+
+.heading {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  color: var(--mut);
+  text-wrap: pretty;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0.875rem var(--pad) 0.75rem;
+}
+
+/* ── One step: node on the rail, label, content ── */
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--node) minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding-bottom: 0.5625rem;
+}
+
+.step[data-last] {
+  padding-bottom: 0;
+}
+
+.node {
+  position: relative;
+  grid-row: 1 / span 2;
+  width: var(--node);
+  height: var(--node);
+  margin-top: 0.0625rem;
+}
+
+/* A node is three pictures on top of each other: the step has not begun, it is
+   going on, it is done. The finished panel shows the last one. */
+.nodePending,
+.nodeActive,
+.nodeDone {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.nodePending {
+  border: 1.5px solid var(--line-2);
+  opacity: 0;
+}
+
+.nodeActive {
+  border: 1.5px solid var(--mut);
+  opacity: 0;
+}
+
+.nodeActive::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem;
+  border-radius: 50%;
+  background: var(--mut);
+}
+
+.nodeDone {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+}
+
+/* The last step ends green, like the status dot beside the hero text */
+.step[data-last] .nodeDone {
+  background: var(--ok);
+}
+
+.nodeDone svg {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  stroke: var(--win);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The rail down to the next node: a faint line, drawn over when the step is done */
+.rail {
+  position: absolute;
+  left: calc(var(--node) / 2 - 0.75px);
+  top: calc(var(--node) + 0.25rem);
+  bottom: 0.125rem;
+  width: 1.5px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.rail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: var(--rail-done);
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  line-height: 1.25rem;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.content {
+  grid-column: 2;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+/* ── What stands in a step ── */
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* The plain sentence about the work: the main line of its step */
+.lead {
+  font-weight: 500;
+}
+
+.ref,
+.hash,
+.code,
+.chip,
+.repo {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.ref,
+.hash,
+.quiet,
+.meta {
+  color: var(--mut);
+}
+
+/* A time follows its line as running text, and is never broken in two */
+.meta {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 4px;
+  background: var(--win-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0 0.5rem 0 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--win-2);
+  overflow-wrap: anywhere;
+}
+
+.chip svg,
+.repo svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke: var(--mut);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.commits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+/* A commit is one line at every width; a long subject ends in an ellipsis */
+.commit {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--mut);
+}
+
+.hash {
+  flex: none;
+}
+
+.subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Körs" and "Godkända" lie on top of each other; the finished panel shows "Godkända" */
+.verdict {
+  display: inline-grid;
+  vertical-align: middle;
+  margin-top: -0.125rem;
+}
+
+.running,
+.passed {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.0625rem 0.5625rem 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.running {
+  background: var(--win-2);
+  color: var(--mut);
+  opacity: 0;
+}
+
+.running i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.passed {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+
+.passed svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Foot: where it all comes from ── */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem var(--pad);
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--mut);
+}
+
+.repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+/* Room for the label beside the content */
+@media (min-width: 560px) {
+  .step {
+    grid-template-columns: var(--node) 6.25rem minmax(0, 1fr);
+    padding-bottom: 0.75rem;
+  }
+
+  .node {
+    grid-row: auto;
+  }
+
+  .content {
+    grid-column: 3;
+  }
+}
+
+/* Wide screens: to the right of the hero text */
+@media (min-width: 900px) {
+  .panel {
+    margin-inline: 0;
+    justify-self: end;
+  }
+}
+
+/* ── The play ──
+   Everything above is the finished panel. HeroFlow puts data-play on the panel
+   for a visitor who welcomes motion: "armed" hides what has not happened yet,
+   "playing" lets each part in at its time (--at) and marks a step as done when
+   the next one begins (--until). Only opacity changes, so nothing moves. With
+   reduced motion none of this applies and the finished panel stands still.
+
+   "armed" comes from the script in the HTML, "waiting" from the page once it
+   has woken up. If it never wakes up, an armed panel fades to the finished
+   panel by itself after --unaided. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel[data-play] :is(.content, .commit, .note, .passed, .nodeDone),
+  .panel[data-play] .rail::after {
+    opacity: 0;
+  }
+
+  .panel[data-play] .label {
+    opacity: 0.55;
+  }
+
+  .panel[data-play] :is(.nodePending, .running) {
+    opacity: 1;
+  }
+
+  .panel[data-play="armed"]
+    :is(.content, .commit, .note, .passed, .nodeDone, .label) {
+    animation: flow-in 0.5s var(--ease) var(--unaided) forwards;
+  }
+
+  .panel[data-play="armed"] :is(.nodePending, .running) {
+    animation: flow-out 0.5s var(--ease) var(--unaided) forwards;
+  }
+
+  .panel[data-play="armed"] .rail::after {
+    animation: flow-rail 0.5s var(--ease) var(--unaided) forwards;
+  }
+
+  .panel[data-play="playing"] :is(.content, .commit, .note, .passed) {
+    animation: flow-in 0.5s var(--ease) var(--at) forwards;
+  }
+
+  .panel[data-play="playing"] .label {
+    animation: flow-in 0.3s var(--ease) var(--at) forwards;
+  }
+
+  .panel[data-play="playing"] .nodePending {
+    animation: flow-out 0.3s var(--ease) var(--at) forwards;
+  }
+
+  .panel[data-play="playing"] .nodeActive {
+    animation:
+      flow-in 0.3s var(--ease) var(--at) forwards,
+      flow-out 0.3s var(--ease) var(--until) forwards;
+  }
+
+  .panel[data-play="playing"] .nodeDone {
+    animation: flow-in 0.3s var(--ease) var(--until) forwards;
+  }
+
+  .panel[data-play="playing"] .rail::after {
+    animation: flow-rail 0.4s var(--ease) var(--until) forwards;
+  }
+
+  /* "Körs" gives way to "Godkända" when the tests have passed */
+  .panel[data-play="playing"] .running {
+    animation: flow-out 0.3s var(--ease) var(--at) forwards;
+  }
+}
+
+@keyframes flow-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes flow-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes flow-rail {
+  to {
+    opacity: var(--rail-done);
+  }
+}

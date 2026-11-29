@@ -41,7 +41,7 @@ The build is a static export (`output: "export"` and `trailingSlash: true` in `n
 
 The start page, in order:
 
-1. **Hero**: a ring of strokes in WebGL that follows the pointer, one sentence and the buttons "Läs CV" and "Se projekten". It stands still with reduced motion and has a drawn fallback without WebGL or JavaScript.
+1. **Hero**: one sentence and the buttons "Läs CV" and "Se projekten" on one side, the hero flow on the other (under the text and buttons on a narrow screen). The hero flow is a calm panel, "Så jobbar jag", that shows one real piece of work from GitHub in six steps, from issue to published, with links to the issue and the repository. The steps come in one after the other once, in about six seconds, then the panel rests. With reduced motion, data saving or no JavaScript all six steps show at once and nothing moves. The work is a snapshot in `hero.flow` in `src/data/site.ts`; nothing is fetched from GitHub when the page is viewed.
 2. **Projekt** (`#projekt`): the featured project in a browser window that plays a recorded walkthrough, then "Fler projekt": the **split view** with the nine next projects (names on the left, a preview window on the right that stays in place and follows the scroll, the pointer and the keyboard) and a link to all projects. Below 1024 px the projects are rows.
 3. **Om mig** (`#om`): a short text that fills in word by word while you scroll.
 4. **Vad jag gör**: three cards, "Hemsidor åt kunder", "Egna produkter" and "Backend och cloud".
