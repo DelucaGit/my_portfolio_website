@@ -1,4 +1,5 @@
-/* Hero: one big centred sentence inside a ring of coloured dashes. */
+/* Hero: the big sentence and the buttons on one side, the hero flow on the
+   other. On a narrow screen they are stacked and centred. */
 
 .hero {
   position: relative;
@@ -27,7 +28,13 @@
 }
 
 .inner {
-  padding-block: clamp(4.5rem, 15vh, 9.5rem) clamp(4.5rem, 14vh, 8.5rem);
+  padding-block: clamp(3.5rem, 11vh, 7.5rem) clamp(4rem, 12vh, 7.5rem);
+  display: grid;
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.copy {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -80,63 +87,29 @@
   font-size: 1.0625rem;
 }
 
-/* ── The ring ──
-   .ring fills the hero and clips the ring at the hero's edges. It holds two
-   layers: a still ring drawn with CSS (.still) that is there from the first
-   paint, and the WebGL canvas (.live) that takes over once it is running. */
-.ring {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  container-type: size;
-  -webkit-mask-image: linear-gradient(#000 78%, transparent);
-  mask-image: linear-gradient(#000 78%, transparent);
-}
+/* Wide screens: text to the left, the hero flow to the right */
+@media (min-width: 900px) {
+  .hero {
+    text-align: left;
+  }
 
-/* Same centre and size as the WebGL ring: radius unit
-   clamp(140px, max(20% of width, 40% of the shorter side), 320px),
-   and the outermost dashes sit at twice that. */
-.still {
-  --unit: clamp(140px, max(20cqw, 40cqmin), 320px);
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  /* The mask's view box is 210 wide and its outermost ring has radius 100 */
-  width: calc(var(--unit) * 4.2);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  /* Blue to the right, amber below, red to the left, violet above */
-  background: conic-gradient(
-    from 90deg,
-    #2e6bf7,
-    #f59e14,
-    #e3401a,
-    #8a4fe0,
-    #2e6bf7
-  );
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  transition: opacity 0.6s;
-}
+  .inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
 
-.live {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  opacity: 0;
-  transition: opacity 0.6s;
-}
+  .copy {
+    align-items: flex-start;
+  }
 
-.ring[data-live] .still {
-  opacity: 0;
-}
+  .heading {
+    font-size: clamp(2.5rem, 4.1vw, 3.75rem);
+  }
 
-.ring[data-live] .live {
-  opacity: 1;
+  .lede {
+    text-wrap: pretty;
+  }
+
+  .buttons {
+    justify-content: flex-start;
+  }
 }

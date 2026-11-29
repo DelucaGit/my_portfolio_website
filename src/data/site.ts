@@ -3,12 +3,14 @@ import type { ProjectSlug } from "./projects";
 const email = "malakdeluca@gmail.com";
 const linkedin = "https://www.linkedin.com/in/marcel-deluca";
 const github = "https://github.com/DelucaGit";
+/** The repository the hero flow shows a piece of work from. */
+const heroFlowRepo = `${github}/FC-Vaxjo-Mobile-App`;
 
 export const site = {
   name: "Marcel Deluca",
   title: "Webbutvecklare",
   description:
-    "Jag bygger webbappar och hemsidor med React och Java. Jag söker en fast anställning där jag får växa i ett team.",
+    "Jag bygger appar för webb och mobil med React och Java. Jag söker en fast anställning där jag får växa i ett team.",
   url: "https://marceldeluca.se",
   email,
   linkedin,
@@ -18,14 +20,81 @@ export const site = {
   location: "Växjö, Sverige",
   status: "Öppen för jobb",
   cvPdf: "/cv.pdf",
-  /** The start page's hero: status row, the big sentence and two buttons. */
+  /**
+   * The start page's hero: status row, the big sentence, two buttons and the
+   * hero flow beside them.
+   */
   hero: {
     status: "Öppen för jobb",
     place: "Växjö",
-    heading: "Jag bygger webbappar och hemsidor med React och Java.",
+    heading: "Jag bygger appar för webb och mobil med React och Java.",
     lede: "Jag söker en fast anställning där jag får växa i ett team.",
     cv: { name: "Läs CV", href: "/cv" },
     projects: { name: "Se projekten", href: "/#projekt" },
+    /**
+     * The panel beside the hero text: one real piece of work, step by step.
+     * A snapshot of github.com/DelucaGit/FC-Vaxjo-Mobile-App read with
+     * `gh issue view 210` and `gh pr view 226`; nothing is fetched when the
+     * page is viewed. Times are Swedish time.
+     */
+    flow: {
+      /** What a screen reader says the panel is. */
+      label:
+        "Så jobbar jag: ett riktigt arbete från GitHub, från uppgift till publicerad",
+      heading: "Så jobbar jag",
+      text: "Varje ändring planeras och testas innan den publiceras.",
+      issue: {
+        label: "Uppgift",
+        /** As GitHub writes it. */
+        number: "#210",
+        /** The issue's title on GitHub, without its "[Task]" tag. */
+        title: "API: create, list and withdraw leave requests",
+        opened: "22 nov 09:56",
+        text: "Spelare och föräldrar ska kunna begära ledigt från en träning eller match.",
+        href: `${heroFlowRepo}/issues/210`,
+      },
+      branch: { label: "Gren", name: "task/210-leave-requests-api" },
+      code: {
+        label: "Kod",
+        /** The pull request's commits, oldest first, with their subject lines from GitHub. */
+        commits: [
+          {
+            hash: "451df26",
+            subject: "[#210] Add access tests for leave requests",
+          },
+          {
+            hash: "ee7575a",
+            subject: "[#210] Add leave requests table and my endpoints",
+          },
+        ],
+        note: "Testerna skrevs först.",
+      },
+      tests: {
+        label: "Tester",
+        /** Only shown while the panel plays, before the checks have passed. */
+        running: "Körs",
+        passed: "Godkända",
+        /** The two checks on the pull request, by their names on GitHub. */
+        checks: "Backend tests och Known-gap tests",
+      },
+      pullRequest: {
+        label: "Pull request",
+        number: "#226",
+        /** Followed by the name of the branch it was merged into. */
+        merged: "Sammanfogad med",
+        base: "master",
+        time: "22 nov 14:55",
+      },
+      published: {
+        label: "Publicerad",
+        text: "Render driftsätter API:et när testerna är gröna.",
+      },
+      repo: {
+        name: "DelucaGit/FC-Vaxjo-Mobile-App",
+        href: heroFlowRepo,
+      },
+      fetched: "Hämtat från GitHub 29 nov 2026",
+    },
   },
   /**
    * "Om mig" on the start page. {featured} becomes the name of the featured

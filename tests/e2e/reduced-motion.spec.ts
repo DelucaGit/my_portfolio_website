@@ -12,7 +12,7 @@ import {
 /**
  * A visitor who has asked for less motion gets the same pages, standing
  * still: nothing moves by itself and the page scrolls without gliding.
- * (The hero's ring, the film and Om mig have their own tests for this.)
+ * (The hero flow, the walkthrough and Om mig have their own tests for this.)
  */
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -35,14 +35,24 @@ for (const route of keyRoutes()) {
   test(`med minskad rörelse har ${route} samma innehåll och står still`, async ({
     page,
   }) => {
+    test.setTimeout(60_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(route);
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    const withMotion = await pageContent(page);
+    const standingStill = await pageContent(page);
+
+    // With motion the page offers the same, once what comes in by itself
+    // (the hero flow's steps) has come in.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(route);
+    await expect
+      .poll(() => pageContent(page), { timeout: 25_000 })
+      .toEqual(standingStill);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(route);
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    expect(await pageContent(page)).toEqual(withMotion);
+    expect(await pageContent(page)).toEqual(standingStill);
     await expectNoSidewaysScroll(page);
     await expectStandingStill(page);
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useMotionWelcome, VISIBLE_SHARE } from "@/lib/motion-welcome";
 import styles from "./FeaturedProject.module.css";
 
 type WalkthroughFilmProps = {
@@ -14,27 +15,10 @@ type WalkthroughFilmProps = {
   steps: { at: number; text: string }[];
 };
 
-/** The film starts when this much of it is on screen. */
-const VISIBLE_SHARE = 1 / 3;
 /** The film starts loading when it is this close to the screen. */
 const NEAR = "500px 0px";
 /* With the codec named, a browser without H.264 skips the MP4 and takes the WebM. */
 const MP4_TYPE = 'video/mp4; codecs="avc1.640020"';
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-/** Motion is welcome and the visitor is not saving data. Otherwise the still image stays. */
-function motionWelcome(): boolean {
-  const connection = (navigator as Navigator & {
-    connection?: { saveData?: boolean };
-  }).connection;
-  return !window.matchMedia(REDUCED_MOTION).matches && !connection?.saveData;
-}
-
-function subscribeToMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -52,11 +36,7 @@ export default function WalkthroughFilm({
   steps,
 }: WalkthroughFilmProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const canPlay = useSyncExternalStore(
-    subscribeToMotion,
-    motionWelcome,
-    () => true,
-  );
+  const canPlay = useMotionWelcome();
   /* The film files are only named once the film is near the screen, so nothing is fetched before. */
   const [near, setNear] = useState(false);
   const [playing, setPlaying] = useState(false);
