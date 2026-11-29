@@ -9,7 +9,7 @@ type VisitSiteLinkProps = {
   name: string;
   /**
    * The state of the project's live site, from the project layer
-   * (`getProjectView(project).site`). With no
+   * (`site` in the project view). With no
    * site nothing is rendered.
    */
   siteState: ProjectSite;

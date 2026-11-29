@@ -12,9 +12,9 @@ import {
   projectLinks,
   returningVisitor,
   scrollSettled,
+  type Project,
 } from "./support/site";
 import { expectReadableText } from "./support/readable";
-import type { Project } from "@/lib/projects";
 
 /**
  * "Kunden har avslutat projektet": the button to a customer's site when the

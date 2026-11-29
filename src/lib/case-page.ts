@@ -14,7 +14,8 @@ import { getProjectFiles, type Picture } from "./project-files";
  * picture. The page only draws each kind of section.
  *
  * Pages ask for it through `getCasePage` in src/lib/projects.ts, which knows
- * the project's place in the list.
+ * the project's place in the list and adds the project's view and its
+ * neighbours.
  */
 
 /** The texts every section starts with. */
@@ -46,9 +47,14 @@ export type CaseSection = SectionTop &
     | { kind: "gallery"; pictures: Picture[] }
   );
 
-export type CasePage = {
+/** The case page's own content: everything on it but the project views. */
+export type CaseContent = {
+  /** The page's title and description for search engines and share previews */
+  seo: { title: string; description: string };
   /** The line above the name: client · role · year, without the empty parts */
   facts: string;
+  /** The first paragraph of the overview, shown under the tagline */
+  summary?: string;
   /** The landscape behind the first picture */
   palette: PaintingPalette;
   /** The first picture, shown in a browser window */
@@ -75,10 +81,13 @@ function sectionTexts(
 }
 
 /**
- * The case page for the project at `position` in the archive's order (the
- * position picks the landscape).
+ * The case page's content for the project at `position` in the archive's
+ * order (the position picks the landscape).
  */
-export function buildCasePage(project: Project, position: number): CasePage {
+export function buildCaseContent(
+  project: Project,
+  position: number,
+): CaseContent {
   const { detail } = project;
   const media = getProjectFiles(project).caseMedia;
   const text = site.projectPage;
@@ -189,7 +198,12 @@ export function buildCasePage(project: Project, position: number): CasePage {
     .join(" · ");
 
   return {
+    seo: {
+      title: detail.seo.title ?? project.name,
+      description: detail.seo.description,
+    },
     facts,
+    summary: detail.overview[0] || undefined,
     palette: paletteFor(position),
     hero: media.hero,
     sections,

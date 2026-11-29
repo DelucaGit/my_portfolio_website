@@ -3,8 +3,7 @@ import { site } from "@/data/site";
 import {
   getFeaturedProject,
   getProject,
-  getProjectView,
-  type Project,
+  type ProjectView,
 } from "@/lib/projects";
 import { fillText } from "@/lib/placeholders";
 import shared from "@/styles/shared.module.css";
@@ -46,10 +45,10 @@ function ProjectWindow({
   project,
   className,
 }: {
-  project: Project;
+  project: ProjectView;
   className: string;
 }) {
-  const { host, image } = getProjectView(project);
+  const { host, image } = project;
   return (
     <div className={className}>
       <BrowserWindow title={host} size="compact">
@@ -66,9 +65,9 @@ function ProjectWindow({
   );
 }
 
-const caseLink = (template: string, project: Project) => ({
+const caseLink = (template: string, project: ProjectView) => ({
   name: fillText(template, { project: { text: project.name } }),
-  href: getProjectView(project).caseHref,
+  href: project.caseHref,
 });
 
 /** Colours for the Java example: annotations, strings and keywords. */
@@ -105,7 +104,7 @@ export default function WhatIDo() {
   const clientProject = getProject(clients.project);
   const second = getProject(products.second);
 
-  const builtWith = featured.stack.slice(0, 2).join(` ${products.and} `);
+  const builtWith = featured.mainStack.join(` ${products.and} `);
   const featuredWithStack = builtWith
     ? `${featured.name} ${products.builtWith} ${builtWith}`
     : featured.name;

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ProjectCaseStudy } from "@/components/projects/ProjectCaseStudy";
-import { getAllProjects, getProjectBySlug } from "@/lib/projects";
+import { getAllProjects, getCasePage } from "@/lib/projects";
 import { getProjectMetadata } from "@/lib/seo";
 
 type ProjectPageProps = {
@@ -13,15 +13,15 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) return {};
-  return getProjectMetadata(project);
+  const casePage = getCasePage(slug);
+  if (!casePage) return {};
+  return getProjectMetadata(casePage);
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) notFound();
+  const casePage = getCasePage(slug);
+  if (!casePage) notFound();
 
-  return <ProjectCaseStudy project={project} />;
+  return <ProjectCaseStudy casePage={casePage} />;
 }

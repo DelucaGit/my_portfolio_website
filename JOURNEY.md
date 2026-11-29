@@ -2,6 +2,24 @@
 
 A running log of what we built, what we chose, and why. Written so a later article can tell the story without reconstructing it from git.
 
+## 29 Nov 2026 — The project layer hands out project views only (#105)
+
+**Goal:** No part of the site should be able to read a project's raw fields and build its own variant of it. Nothing changes for a visitor.
+
+**What we built**
+- `src/lib/projects.ts` returns project views directly: `getAllProjects()`, `getHomeProjects()`, `getFeaturedProject()` and `getProject()`. `getProjectView(project)` is gone as something a caller calls, and the raw `Project` type is no longer exported
+- `getCasePage(slug)` gives the whole case page in one call: the project's view, the sections, the first overview paragraph, the title and description for search engines, and the neighbouring projects. The route calls it once in each of its two functions (`generateMetadata` and the page) and hands the result to `ProjectCaseStudy` and to `seo.ts`
+- What callers worked out from raw fields moved into the view: the featured card's "year · tags" line (`yearAndType`) and the two first of the stack that "Egna produkter" names (`mainStack`)
+- The split view names the fields it shows once (`SPLIT_VIEW_FIELDS`); its type and the value that reaches the browser both follow from that list
+- Lint forbids importing `src/data/projects.ts` in the site outside `src/lib/` and `src/data/`, and in `tests/` outside `tests/e2e/support/site.ts`. The scripts in `scripts/` read the data file with a dynamic import and are not covered by the rule
+
+**Decisions**
+- **The full version, not the soft one.** Keeping `Project` exported "for types only" would have left the door open. Found in the architecture review the same day: four callers read raw fields, and a change to how a project is shown had to be made in several places
+- **The case page's own content and its views are put together in the project layer.** `src/lib/case-page.ts` still builds what comes from the data (`CaseContent`); `getCasePage` adds the view and the neighbours, since only it knows the archive's order
+- **The tests still hold the built site against the data.** A spec that checked the page against the view would be checking the project layer against itself. So test support hands the specs the project's data, in the project layer's order, and one helper (`viewOf`) gives the view where a spec needs a derived fact such as the site state or the walkthrough. No assertion changed
+- **The new view fields stand beside `facts`, not in it.** `facts` goes to the browser with the split view; the two new lines are only read on the server
+- **The built site is the proof.** Compared with the build before the change, 223 of the 224 HTML, RSC and XML files in `out/` were identical once the build id and the chunk hashes were normalised; `sitemap.xml` differed only in its `lastmod` timestamps
+
 ## 29 Nov 2026 — The hero shows how Marcel works (#103)
 
 **Goal:** A recruiter who lands on the start page should see in a few seconds how Marcel works, and a technical reader should be able to click through and check it.

@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { site } from "@/data/site";
 import { asset } from "@/lib/asset";
 import { fillPlaceholders } from "@/lib/placeholders";
-import { getFeaturedProject, getProjectView } from "@/lib/projects";
+import { getFeaturedProject } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
 import section from "@/styles/homeSection.module.css";
 import SiteLink from "./SiteLink";
@@ -15,7 +15,7 @@ import styles from "./About.module.css";
  */
 export default function About() {
   const { about } = site;
-  const featured = getProjectView(getFeaturedProject());
+  const featured = getFeaturedProject();
 
   return (
     <section
