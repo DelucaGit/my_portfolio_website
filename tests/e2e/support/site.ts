@@ -1,12 +1,41 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { projects as projectData, type Project } from "@/data/projects";
 import {
   getAllProjects,
   getFeaturedProject,
   getHomeProjects,
-  type Project,
+  type ProjectView,
 } from "@/lib/projects";
+
+/**
+ * A project exactly as it stands in src/data/projects.ts: what the tests hold
+ * the built site against. This file is the only one in tests/ that reads the
+ * data file (lint enforces it); the specs get the type and the projects from
+ * here. It hands out the data file's entries unchanged. The project layer
+ * gives one project `siteStatus: "ended"` in the tests' build with an ended
+ * project (E2E_ENDED_PROJECT); that status is not in what this file hands
+ * out.
+ */
+export type { Project };
+
+/** The project's own data for a view. */
+function dataOf(view: ProjectView): Project {
+  const project = projectData.find(({ slug }) => slug === view.slug);
+  if (!project) throw new Error(`No project data for "${view.slug}"`);
+  return project;
+}
+
+/**
+ * The project as the project layer hands it to the site: its view, with the
+ * derived facts (site state, walkthrough, case link).
+ */
+export function viewOf(project: Project): ProjectView {
+  const view = getAllProjects().find(({ slug }) => slug === project.slug);
+  if (!view) throw new Error(`No project view for "${project.slug}"`);
+  return view;
+}
 
 /**
  * Shared helpers for every Playwright suite. Later tickets extend this file:
@@ -79,11 +108,16 @@ export function keyRoutes(): string[] {
 }
 
 /**
- * The featured project, read from the data layer the same way the site reads
- * it. Change `featuredProject` in src/data/site.ts and the tests follow.
+ * The featured project: the one the project layer names, with its data.
+ * Change `featuredProject` in src/data/site.ts and the tests follow.
  */
 export function featuredProject(): Project {
-  return getFeaturedProject();
+  return dataOf(getFeaturedProject());
+}
+
+/** The featured project's walkthrough, if it has one, from its view. */
+export function featuredWalkthrough(): ProjectView["walkthrough"] {
+  return getFeaturedProject().walkthrough;
 }
 
 /** The card for the featured project at the top of the project section. */
@@ -150,22 +184,22 @@ export async function scrollUntilShowing(
 export const SPLIT_FROM = 1024;
 
 /**
- * The projects under the featured one on the start page, read from the data
- * layer the same way the site reads them.
+ * The projects under the featured one on the start page, in the project
+ * layer's order, each with its data.
  */
 export function homeProjects(): Project[] {
-  return getHomeProjects();
+  return getHomeProjects().map(dataOf);
 }
 
 /** The name of the split view's list in the project archive (/projects/). */
 export const ARCHIVE_LIST = "Alla projekt";
 
 /**
- * Every project, in the order the archive lists them, read from the data
- * layer the same way the site reads them.
+ * Every project, in the order the archive lists them (the project layer's
+ * order), each with its data.
  */
 export function allProjects(): Project[] {
-  return getAllProjects();
+  return getAllProjects().map(dataOf);
 }
 
 /** A split view's list of projects. On the start page it is called "Fler projekt". */

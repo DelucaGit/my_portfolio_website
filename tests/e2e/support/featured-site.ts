@@ -1,6 +1,5 @@
-import { getProjectView, type Project } from "@/lib/projects";
 import { FEATURED_PORT } from "./ports";
-import { allProjects, homeProjects } from "./site";
+import { allProjects, homeProjects, viewOf, type Project } from "./site";
 
 /**
  * A third copy of the site, built only for the tests, in which another
@@ -21,7 +20,7 @@ export const FEATURED_SITE = `http://127.0.0.1:${FEATURED_PORT}`;
  */
 export function otherFeaturedProject(): Project {
   const other = homeProjects().find(
-    (project) => !getProjectView(project).walkthrough,
+    (project) => !viewOf(project).walkthrough,
   );
   if (!other) throw new Error("featured-site: every project has a walkthrough");
   return other;

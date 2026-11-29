@@ -58,13 +58,13 @@ Every page has the sticky menu with a theme switcher (system, light, dark; remem
 | `src/data/site.ts` | All texts and settings for the site, the CV included |
 | `src/data/projects.ts` | Every project |
 | `src/data/services.ts` | The service pages |
-| `src/lib/` | The layer between data and components. Components ask `src/lib/projects.ts`; they never read the project data themselves |
+| `src/lib/` | The layer between data and components. Components ask the project layer, `src/lib/projects.ts`, and get only what is ready to show: a project view (`getAllProjects()`, `getHomeProjects()`, `getFeaturedProject()`, `getProject()`) or a whole case page (`getCasePage()`). The raw project data never leaves `src/lib/` (lint enforces it) |
 | `src/components/` | The parts of the pages. `projects/ProjectSplitView*` is the split view, used by the start page and the archive |
 | `src/theme.css` | The colour tokens for both themes |
 | `public/previews/` | The 2:1 screenshots for the split view: `<slug>.webp` (1280x640) and `<slug>-sm.webp` (640x320) |
 | `public/walkthroughs/` | The walkthrough films: `<slug>.mp4`, `.webm` and `.webp` |
 | `scripts/` | The link check and the recording script |
-| `tests/e2e/` | The Playwright suite |
+| `tests/e2e/` | The Playwright suite. `support/site.ts` is the one file in it that reads `src/data/projects.ts`, to know what the built site should show |
 
 A new project needs an entry in `src/data/projects.ts` and its two files in `public/previews/`. `tests/e2e/project-files.spec.ts` checks that every project's preview files, `image` and the pictures and films on its case page are in the built site, and names the project and the file that is missing.
 

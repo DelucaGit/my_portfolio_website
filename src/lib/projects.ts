@@ -6,7 +6,11 @@ import {
 import { site } from "@/data/site";
 import { getAdjacent } from "./adjacent";
 import { getBuildInputs } from "./build-inputs";
-import { buildCasePage, type CasePage, type CaseSection } from "./case-page";
+import {
+  buildCaseContent,
+  type CaseContent,
+  type CaseSection,
+} from "./case-page";
 import { withoutProtocol } from "./contact";
 import {
   getProjectFiles,
@@ -15,14 +19,15 @@ import {
   type WalkthroughFilms,
 } from "./project-files";
 
-export type {
-  CasePage,
-  CaseSection,
-  Picture,
-  Project,
-  ProjectSlug,
-  ProjectPreview,
-};
+export type { CaseSection, Picture, ProjectSlug, ProjectPreview };
+
+/**
+ * The project layer hands out only what is ready to show: a project view
+ * (`ProjectView`) and a whole case page (`CasePage`). The raw `Project` from
+ * src/data/projects.ts stays in here and in the layer's own modules, so no
+ * part of the site can read raw fields and build its own variant. A caller
+ * that needs something new of a project gets a new field in the view.
+ */
 
 /**
  * The projects in src/data/projects.ts. In the tests' build with an ended
@@ -58,8 +63,9 @@ function getProjectsNewestFirst(): Project[] {
   return [...projects].sort((a, b) => b.year - a.year);
 }
 
-export function getAllProjects(): Project[] {
-  return getProjectsNewestFirst();
+/** Every project, newest first: the project archive's order. */
+export function getAllProjects(): ProjectView[] {
+  return getProjectsNewestFirst().map(toProjectView);
 }
 
 /**
@@ -67,15 +73,16 @@ export function getAllProjects(): Project[] {
  * without the featured project, so that the page shows `homeProjectCount`
  * projects in all.
  */
-export function getHomeProjects(): Project[] {
+export function getHomeProjects(): ProjectView[] {
   const featured = featuredSlug();
   return getProjectsNewestFirst()
     .filter((project) => project.slug !== featured)
-    .slice(0, site.homeProjectCount - 1);
+    .slice(0, site.homeProjectCount - 1)
+    .map(toProjectView);
 }
 
 /** The project `featuredProject` in src/data/site.ts points at. */
-export function getFeaturedProject(): Project {
+export function getFeaturedProject(): ProjectView {
   return getProject(featuredSlug());
 }
 
@@ -136,27 +143,10 @@ function hasEndedSite(project: Project): boolean {
  * The project a slug in src/data names. The type only lets through slugs
  * that are in src/data/projects.ts, so there is always a project.
  */
-export function getProject(slug: ProjectSlug): Project {
-  const project = getProjectBySlug(slug);
+export function getProject(slug: ProjectSlug): ProjectView {
+  const project = projects.find((candidate) => candidate.slug === slug);
   if (!project) throw new Error(`No project with the slug "${slug}"`);
-  return project;
-}
-
-/** The project for a slug from outside the code, such as a page address. */
-export function getProjectBySlug(slug: string): Project | undefined {
-  return projects.find((project) => project.slug === slug);
-}
-
-/** The projects before and after one in the archive's order, as views. */
-export function getAdjacentProjects(slug: string): {
-  prev: ProjectView | null;
-  next: ProjectView | null;
-} {
-  const { prev, next } = getAdjacent(getProjectsNewestFirst(), slug);
-  return {
-    prev: prev && getProjectView(prev),
-    next: next && getProjectView(next),
-  };
+  return toProjectView(project);
 }
 
 /**
@@ -209,10 +199,14 @@ export type ProjectView = {
     /** The project's stack: "Next.js · TypeScript · Tailwind CSS" */
     builtWith: string;
   };
+  /** The year and the tags on one line: "2026 · Next.js · Tailwind · Lokalt" */
+  yearAndType: string;
+  /** The first two of the stack: what the project is mainly built with */
+  mainStack: string[];
 };
 
 /** The one place a project is put together for a page. */
-export function getProjectView(project: Project): ProjectView {
+function toProjectView(project: Project): ProjectView {
   const files = getProjectFiles(project);
   return {
     slug: project.slug,
@@ -230,17 +224,38 @@ export function getProjectView(project: Project): ProjectView {
       type: project.tags.join(" · "),
       builtWith: project.stack.join(" · "),
     },
+    yearAndType: [project.year, ...project.tags].join(" · "),
+    mainStack: project.stack.slice(0, 2),
   };
 }
 
 /**
- * What the project's case page (/projects/<slug>) shows, part by part: see
- * src/lib/case-page.ts. Its place in the archive's order picks the landscape
- * behind the first picture, so neighbouring pages get different ones.
+ * Everything the project's case page (/projects/<slug>) shows, in one value:
+ * the project's view, the page's own content (see src/lib/case-page.ts) and
+ * the projects before and after it in the archive's order.
  */
-export function getCasePage(project: Project): CasePage {
-  const position = getProjectsNewestFirst().findIndex(
-    (candidate) => candidate.slug === project.slug,
-  );
-  return buildCasePage(project, position);
+export type CasePage = CaseContent & {
+  project: ProjectView;
+  prev: ProjectView | null;
+  next: ProjectView | null;
+};
+
+/**
+ * The case page for a slug from outside the code, such as a page address, or
+ * undefined when no project has it. The project's place in the archive's
+ * order gives its neighbours and picks the landscape behind the first
+ * picture, so neighbouring pages get different ones.
+ */
+export function getCasePage(slug: string): CasePage | undefined {
+  const ordered = getProjectsNewestFirst();
+  const position = ordered.findIndex((project) => project.slug === slug);
+  if (position === -1) return undefined;
+  const project = ordered[position];
+  const { prev, next } = getAdjacent(ordered, slug);
+  return {
+    ...buildCaseContent(project, position),
+    project: toProjectView(project),
+    prev: prev && toProjectView(prev),
+    next: next && toProjectView(next),
+  };
 }

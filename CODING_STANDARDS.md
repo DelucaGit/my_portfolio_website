@@ -12,13 +12,13 @@ Name things with the words in `GLOSSARY.md`. A new concept gets its entry there 
 
 ## Components ask the project layer
 
-- Components and pages get projects from `src/lib/projects.ts` (lint enforces the import). Derived facts belong there too: a project's address, whether its site has ended, its walkthrough. When the same derivation shows up in two components, it moves into the project layer.
+- Components and pages get projects from `src/lib/projects.ts` (lint enforces the import), as project views and whole case pages. The raw `Project` from `src/data/projects.ts` stays inside `src/lib/`. Derived facts belong in the view: a project's address, whether its site has ended, its walkthrough. A component that needs something new of a project gets a new field in the view; it does not work it out itself.
 
 ## One test seam
 
 - Tests are Playwright against the built static site, and they do what a visitor does: scroll, point, press keys, read what is on screen and what a screen reader gets.
 - A good test names a behaviour ("when I scroll past TakKoll the window shows TakKoll") and breaks only when that behaviour breaks.
-- Tests may read the project layer (`@/lib/projects` and its modules) to know what the site should show: which projects, their names, their case links, which files they need. What they assert on is always the built site: never what an internal function returns, a component's state or a CSS class name.
+- Tests may read the project layer (`@/lib/projects` and its modules) to know what the site should show: which projects, their names, their case links, which files they need. The project data itself is test input too, and reaches the specs through `tests/e2e/support/site.ts`, the one file in `tests/` that imports the data file (lint enforces it). What they assert on is always the built site: never what an internal function returns, a component's state or a CSS class name.
 - Test-only switches (`E2E_*` variables) build into their own output folder and never change the build Hostinger publishes.
 
 ## Style

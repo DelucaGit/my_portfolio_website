@@ -1,6 +1,5 @@
-import { getProjectView, type Project } from "@/lib/projects";
 import { ENDED_PORT } from "./ports";
-import { featuredProject, homeProjects } from "./site";
+import { featuredProject, homeProjects, viewOf, type Project } from "./site";
 
 /**
  * A second copy of the site, built only for the tests, in which two
@@ -24,20 +23,20 @@ function pick(projects: Project[], part: string): Project {
 }
 
 /**
- * The cast: which project plays which part. Read from the data layer, so the
+ * The cast: which project plays which part. Read from the project layer, so the
  * tests follow when the featured project or the order changes.
  */
 export function endedCast() {
   const featured = featuredProject();
   const others = homeProjects().filter(
     (project) =>
-      getProjectView(project).site.state === "live" &&
+      viewOf(project).site.state === "live" &&
       project.siteUrl !== featured.siteUrl,
   );
   return {
     /** Marked as ended by hand. The featured project, so the card shows it. */
     markedEnded: pick(
-      getProjectView(featured).site.state === "live" ? [featured] : [],
+      viewOf(featured).site.state === "live" ? [featured] : [],
       "marked as ended",
     ),
     /** The link check found its site gone. In the start page's split view. */

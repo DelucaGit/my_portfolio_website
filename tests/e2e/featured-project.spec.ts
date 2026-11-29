@@ -1,16 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
-import { getProjectView } from "@/lib/projects";
 import {
   expectFilmPlaying,
   expectFilmStill,
   featuredCard,
   featuredFilm,
   featuredProject,
+  featuredWalkthrough,
   scrollUntilShowing,
 } from "./support/site";
 
 const project = featuredProject();
-const { walkthrough } = getProjectView(project);
+const walkthrough = featuredWalkthrough();
 
 /** "03/07 · Tittar på bönetiderna i vyn": the line under the film. */
 const STEP_LINE = /^\d\d\/\d\d · \S/;

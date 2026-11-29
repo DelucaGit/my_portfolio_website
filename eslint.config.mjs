@@ -2,12 +2,17 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+// src/data/projects.ts, by alias or by relative path.
+const PROJECT_DATA_FILE = "(^|/)data/projects(\\.ts)?$";
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Components and pages ask the project layer (src/lib/projects.ts);
-  // only the data and lib layers read the project data itself, and the
-  // project layer's own modules stay behind @/lib/projects.
+  // Components and pages ask the project layer (src/lib/projects.ts), which
+  // hands out project views and case pages only. The raw project data
+  // (src/data/projects.ts, by alias or by relative path) is read inside
+  // src/lib/ alone, and the project layer's own modules stay behind
+  // @/lib/projects.
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/lib/**", "src/data/**"],
@@ -17,7 +22,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              regex: "(^|/)data/projects(\\.ts)?$",
+              regex: PROJECT_DATA_FILE,
               message:
                 "Read projects through the project layer (@/lib/projects), not the data file.",
             },
@@ -26,6 +31,27 @@ const eslintConfig = defineConfig([
                 "(^|/)lib/(case-page|project-files|build-inputs|site-check|adjacent)(\\.ts)?$",
               message:
                 "This module is part of the project layer: import it through @/lib/projects.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // The tests hold the built site against the project data, so they may read
+  // it: through tests/e2e/support/site.ts, the one file that imports the data
+  // file.
+  {
+    files: ["tests/**/*.{ts,tsx,mjs}"],
+    ignores: ["tests/e2e/support/site.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: PROJECT_DATA_FILE,
+              message:
+                "Get projects and the Project type from tests/e2e/support/site.ts, not the data file.",
             },
           ],
         },

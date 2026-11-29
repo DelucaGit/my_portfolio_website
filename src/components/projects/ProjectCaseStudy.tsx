@@ -4,19 +4,14 @@ import { BrowserWindow } from "@/components/ui/BrowserWindow";
 import { PaintedScene } from "@/components/ui/Painting";
 import { site } from "@/data/site";
 import { mailHref } from "@/lib/contact";
-import {
-  getAdjacentProjects,
-  getCasePage,
-  getProjectView,
-  type CaseSection,
-  type Project,
-} from "@/lib/projects";
+import type { CasePage, CaseSection } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
 import styles from "./ProjectCaseStudy.module.css";
 import VisitSiteLink from "./VisitSiteLink";
 
 type ProjectCaseStudyProps = {
-  project: Project;
+  /** The whole page, from `getCasePage` */
+  casePage: CasePage;
 };
 
 /** Small mono label and a heading: the start of every part of the page. */
@@ -228,13 +223,10 @@ function Section({ section, host }: { section: CaseSection; host: string }) {
  * browser window on a painted landscape, then the parts the project layer
  * gives (see `getCasePage`), and the way on to the neighbouring projects.
  */
-export function ProjectCaseStudy({ project }: ProjectCaseStudyProps) {
-  const { overview } = project.detail;
-  const casePage = getCasePage(project);
-  const { prev, next } = getAdjacentProjects(project.slug);
+export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
+  const { project: view, summary, prev, next } = casePage;
   const text = site.projectPage;
   const buttons = site.projects.buttons;
-  const view = getProjectView(project);
   const { host } = view;
 
   return (
@@ -250,7 +242,7 @@ export function ProjectCaseStudy({ project }: ProjectCaseStudyProps) {
           <p className={styles.label}>{casePage.facts}</p>
           <h1 className={styles.name}>{view.name}</h1>
           <p className={styles.tagline}>{view.tagline}</p>
-          {overview[0] && <p className={styles.summary}>{overview[0]}</p>}
+          {summary && <p className={styles.summary}>{summary}</p>}
         </div>
 
         {(view.site.state !== "none" || view.githubUrl) && (

@@ -3,7 +3,7 @@ import { ArrowOut } from "@/components/ui/ArrowOut";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
 import { PaintedScene } from "@/components/ui/Painting";
 import { site } from "@/data/site";
-import { getFeaturedProject, getProjectView } from "@/lib/projects";
+import { getFeaturedProject } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
 import styles from "./FeaturedProject.module.css";
 import VisitSiteLink from "./VisitSiteLink";
@@ -15,12 +15,11 @@ import WalkthroughFilm from "./WalkthroughFilm";
  * Which project it is comes from `featuredProject` in src/data/site.ts.
  */
 export default function FeaturedProject() {
-  const project = getFeaturedProject();
-  const view = getProjectView(project);
+  const view = getFeaturedProject();
   const { walkthrough } = view;
   const copy = site.projects.featured;
   const buttons = site.projects.buttons;
-  const titleId = `utvalt-${project.slug}`;
+  const titleId = `utvalt-${view.slug}`;
 
   return (
     <article className={styles.card} aria-labelledby={titleId}>
@@ -31,7 +30,7 @@ export default function FeaturedProject() {
               webm={walkthrough.webm}
               mp4={walkthrough.mp4}
               poster={walkthrough.poster}
-              label={`${copy.filmLabel} ${project.name}`}
+              label={`${copy.filmLabel} ${view.name}`}
               steps={walkthrough.steps}
             />
           ) : (
@@ -54,22 +53,22 @@ export default function FeaturedProject() {
             </svg>
             {copy.label}
           </span>
-          <span>{[project.year, ...project.tags].join(" · ")}</span>
+          <span>{view.yearAndType}</span>
         </p>
         <h3 id={titleId} className={styles.name}>
-          {project.name}
+          {view.name}
         </h3>
-        <p className={styles.tagline}>{project.tagline}</p>
+        <p className={styles.tagline}>{view.tagline}</p>
         <p className={styles.links}>
           <SiteLink
             href={view.caseHref}
             className={`${shared.pill} ${shared.pillInk}`}
-            aria-label={`${buttons.readCase}: ${project.name}`}
+            aria-label={`${buttons.readCase}: ${view.name}`}
           >
             {buttons.readCase}
             <ArrowOut />
           </SiteLink>
-          <VisitSiteLink name={project.name} siteState={view.site} />
+          <VisitSiteLink name={view.name} siteState={view.site} />
         </p>
       </div>
     </article>

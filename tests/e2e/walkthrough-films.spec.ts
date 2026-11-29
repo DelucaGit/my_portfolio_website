@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { getProjectView } from "@/lib/projects";
-import { allProjects } from "./support/site";
+import { allProjects, viewOf } from "./support/site";
 
 /**
  * Every recorded walkthrough, not only the featured project's: the day
@@ -8,7 +7,7 @@ import { allProjects } from "./support/site";
  * has to fit the film.
  */
 const recorded = allProjects().flatMap((project) => {
-  const { walkthrough } = getProjectView(project);
+  const { walkthrough } = viewOf(project);
   return walkthrough ? [{ project, walkthrough }] : [];
 });
 

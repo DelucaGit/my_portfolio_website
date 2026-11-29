@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
-import { getProjectView, type Project } from "@/lib/projects";
+import type { CasePage } from "@/lib/projects";
 import type { Service } from "@/data/services";
 
 const siteUrl = new URL(site.url);
@@ -59,12 +59,12 @@ export function getProjectsIndexMetadata(): Metadata {
   };
 }
 
-export function getProjectMetadata(project: Project): Metadata {
-  const title = project.detail.seo.title ?? project.name;
-  const description = project.detail.seo.description;
+/** The metadata of a project's case page. */
+export function getProjectMetadata(casePage: CasePage): Metadata {
+  const { title, description } = casePage.seo;
   // The case address and the share picture (versioned like every other
-  // picture) come from the project layer, like everywhere else on the site.
-  const { caseHref, image } = getProjectView(project);
+  // picture) come from the project's view, like everywhere else on the site.
+  const { caseHref, image } = casePage.project;
 
   return {
     title,
