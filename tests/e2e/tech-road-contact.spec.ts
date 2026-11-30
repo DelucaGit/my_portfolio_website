@@ -51,27 +51,21 @@ test.describe("Teknik", () => {
 const road = (page: Page) => page.getByRole("region", { name: "Vägen hit" });
 
 test.describe("Vägen hit", () => {
-  test("visar utbildning och arbete på en tidslinje, senaste först", async ({
+  test("visar utbildning och arbete på en tidslinje, äldsta först", async ({
     page,
   }) => {
     await page.goto("/");
     const steps = road(page).getByRole("listitem");
-    await expect(steps).toHaveCount(4);
+    await expect(steps).toHaveCount(3);
 
     const expected = [
+      ["2022 – 2024", "Utbildning", "Webmaster", "Högskolan Väst (distans)"],
+      ["2022 – nu", "Arbete", "Webbutvecklare", "Egna projekt och kunduppdrag"],
       [
         "2025 – 2027",
         "Utbildning",
         "Systemutveckling i Java med cloud-inriktning",
         "JENSEN yrkeshögskola",
-      ],
-      ["2022 – nu", "Arbete", "Webbutvecklare", "Egna projekt och kunduppdrag"],
-      ["2022 – 2024", "Utbildning", "Webmaster", "Högskolan Väst (distans)"],
-      [
-        "2017 – 2020",
-        "Utbildning",
-        "Samhällsvetenskap / IB",
-        "Katedralskolan Växjö",
       ],
     ];
     for (const [index, texts] of expected.entries()) {

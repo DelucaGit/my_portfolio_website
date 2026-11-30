@@ -19,8 +19,9 @@ function years(period: string): [number, number] {
 }
 
 /**
- * Education and work from the CV as one timeline, latest first.
- * Steps that started the same year: the one that goes on longest comes first.
+ * Education and work from the CV as one timeline, oldest first, so it reads
+ * left to right. Steps that started the same year: the one that ends first
+ * comes first.
  */
 export function getTimeline(): TimelineStep[] {
   const { education, experience } = site.cv;
@@ -42,8 +43,8 @@ export function getTimeline(): TimelineStep[] {
   return steps.sort((a, b) => {
     const [aStart, aEnd] = years(a.period);
     const [bStart, bEnd] = years(b.period);
-    if (aStart !== bStart) return bStart - aStart;
-    if (aEnd !== bEnd) return bEnd > aEnd ? 1 : -1;
+    if (aStart !== bStart) return aStart - bStart;
+    if (aEnd !== bEnd) return aEnd < bEnd ? -1 : 1;
     return 0;
   });
 }
