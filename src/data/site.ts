@@ -318,11 +318,6 @@ POST /api/posts/7/comments 201`,
           "Byggt ett storage-room som går att nå när man är kopplad till samma WiFi",
         ],
       },
-      {
-        title: "Samhällsvetenskap / IB",
-        place: "Katedralskolan Växjö",
-        period: "2017 – 2020",
-      },
     ],
     skills: [
       "React",
