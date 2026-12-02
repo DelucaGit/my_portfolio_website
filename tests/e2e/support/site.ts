@@ -93,7 +93,6 @@ export function allRoutes(): string[] {
   return routes.filter((route) => route !== "/404/").sort();
 }
 
-/** One page of each kind: home, CV, project archive, a project and a service. */
 export function keyRoutes(): string[] {
   const routes = allRoutes();
   const firstUnder = (prefix: string) =>
@@ -104,6 +103,8 @@ export function keyRoutes(): string[] {
     "/projects/",
     firstUnder("/projects/"),
     firstUnder("/services/"),
+    "/ideer/",
+    firstUnder("/ideer/"),
   ].filter((route): route is string => Boolean(route));
 }
 

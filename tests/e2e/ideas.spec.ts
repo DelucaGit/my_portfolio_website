@@ -41,3 +41,41 @@ test.describe("Idéer", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Idésidan", () => {
+  for (const idea of allIdeas()) {
+    test(`${idea.name} berättar vad, varför och hur, i den ordningen`, async ({
+      page,
+    }) => {
+      await page.goto(ideaPage(idea));
+      const main = page.getByRole("main");
+      await expect(
+        main.getByRole("heading", { level: 1, name: idea.name }),
+      ).toBeVisible();
+      await expect(main).toContainText(idea.sentence);
+
+      const parts = main.getByRole("region");
+      await expect(parts).toHaveCount(3);
+      const expected = [
+        ["Vad det är", idea.what],
+        ["Varför jag vill bygga det", idea.why],
+        ["Hur jag tänker bygga det", idea.how],
+      ];
+      for (const [index, [heading, text]] of expected.entries()) {
+        const part = parts.nth(index);
+        await expect(
+          part.getByRole("heading", { level: 2, name: heading }),
+        ).toBeVisible();
+        await expect(part).toContainText(text);
+      }
+      await expect(main.getByRole("img")).toHaveCount(0);
+    });
+  }
+
+  test("länken tillbaka går till alla idéer", async ({ page }) => {
+    const [first] = allIdeas();
+    await page.goto(ideaPage(first));
+    await page.getByRole("main").getByRole("link", { name: "Alla idéer" }).click();
+    await expect(page).toHaveURL(new RegExp(`${IDEAS_PAGE}$`));
+  });
+});
