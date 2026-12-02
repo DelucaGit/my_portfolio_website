@@ -1,0 +1,142 @@
+.graph {
+  --rail: 0.75rem;
+  --branch: 1.5rem;
+  position: relative;
+  max-width: 52rem;
+  padding-left: calc(var(--rail) + var(--branch) + 1rem);
+  font-family: var(--mono);
+}
+
+.graph::before {
+  content: "";
+  position: absolute;
+  left: var(--rail);
+  top: 0.25rem;
+  bottom: 1rem;
+  border-left: 2px solid var(--ink);
+}
+
+.month + .month {
+  margin-top: 1.5rem;
+}
+
+.monthName {
+  position: relative;
+  margin-bottom: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.monthName::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * (var(--branch) + 1rem) - 4px);
+  top: 0.4em;
+  width: 8px;
+  height: 2px;
+  background: var(--ink);
+}
+
+.merge {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px dashed var(--line);
+  font-size: 0.85rem;
+}
+
+.branch {
+  position: absolute;
+  left: calc(-1 * (var(--branch) + 1rem) + 1px);
+  top: -0.2rem;
+  width: var(--branch);
+  height: 1.3rem;
+  border-right: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  border-bottom-right-radius: 0.75rem;
+}
+
+.branch::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+}
+
+.pr {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .pr:hover {
+    text-decoration: underline;
+  }
+}
+
+.line {
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.fromTitle {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--mut);
+}
+
+.date {
+  color: var(--mut);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--mut);
+}
+
+.head::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * (var(--rail) + var(--branch) + 1rem) + var(--rail) - 6px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+.headName {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+@media (max-width: 640px) {
+  .merge {
+    grid-template-columns: 3rem 1fr;
+  }
+
+  .date {
+    grid-column: 2;
+  }
+}

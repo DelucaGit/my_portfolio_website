@@ -1,3 +1,4 @@
+import { BuildLogPrototype } from "./prototype-build-log/BuildLogPrototype";
 import SiteLink from "@/components/SiteLink";
 import { ArrowOut } from "@/components/ui/ArrowOut";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
@@ -286,6 +287,8 @@ export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
       {casePage.sections.map((section, index) => (
         <Section key={index} section={section} host={host} />
       ))}
+
+      <BuildLogPrototype />
 
       <nav className={styles.adjacent} aria-label={text.adjacent.label}>
         {prev && (

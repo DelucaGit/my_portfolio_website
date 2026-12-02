@@ -1,0 +1,142 @@
+.journal {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 44rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px dashed var(--line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    color: var(--ink);
+    border-color: var(--mut);
+  }
+}
+
+.toggle:active {
+  transform: scale(0.97);
+}
+
+.chevron {
+  display: inline-block;
+  transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.older {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 200ms ease-out;
+}
+
+.older[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.older > .list {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .older,
+  .chevron {
+    transition: none;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+
+.date {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+
+.day {
+  font-size: 1.6rem;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.month {
+  margin-top: 0.25rem;
+  font: 0.68rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.line {
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+@media (hover: hover) {
+  .line:hover {
+    color: var(--accent);
+  }
+}
+
+.fromTitle {
+  color: var(--mut);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: var(--r-m);
+  background: var(--panel);
+  color: var(--on-panel);
+  font: 0.8rem/1.4 var(--mono);
+}
+
+.status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 30%, transparent);
+}
