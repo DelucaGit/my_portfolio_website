@@ -27,6 +27,11 @@ const eslintConfig = defineConfig([
                 "Read projects through the project layer (@/lib/projects), not the data file.",
             },
             {
+              regex: "(^|/)data/ideas(\\.ts)?$",
+              message:
+                "Read ideas through the idea layer (@/lib/ideas), not the data file.",
+            },
+            {
               regex:
                 "(^|/)lib/(case-page|project-files|build-inputs|build-log|site-check|adjacent)(\\.ts)?$",
               message:

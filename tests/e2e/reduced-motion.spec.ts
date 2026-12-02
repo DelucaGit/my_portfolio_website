@@ -56,12 +56,20 @@ for (const route of keyRoutes()) {
     await expectNoSidewaysScroll(page);
     await expectStandingStill(page);
 
-    // A turn of the wheel moves the page that far at once, and no further.
+    const turn = 600;
+    const stopsAt = await page.evaluate(
+      (wanted) =>
+        Math.min(
+          wanted,
+          document.documentElement.scrollHeight - window.innerHeight,
+        ),
+      turn,
+    );
     await page.mouse.move(720, 450);
-    await page.mouse.wheel(0, 600);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
+    await page.mouse.wheel(0, turn);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(stopsAt);
     await expectStandingStill(page);
-    expect(await page.evaluate(() => window.scrollY)).toBe(600);
+    expect(await page.evaluate(() => window.scrollY)).toBe(stopsAt);
   });
 }
 

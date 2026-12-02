@@ -1,0 +1,122 @@
+.page {
+  padding-top: clamp(1.25rem, 3vw, 2.5rem);
+  padding-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.back {
+  margin-bottom: clamp(1.25rem, 3vw, 2.5rem);
+  font-size: 0.9rem;
+  color: var(--mut);
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+}
+
+@media (hover: hover) {
+  .back a:hover {
+    color: var(--ink);
+  }
+}
+
+.header {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.label {
+  font: 0.68rem/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.heading {
+  font-weight: 450;
+  font-size: clamp(2.1rem, 5.4vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.text {
+  max-width: 30em;
+  color: var(--mut);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  text-wrap: pretty;
+}
+
+.list {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.idea {
+  display: grid;
+  gap: 0.35rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem) 0;
+}
+
+.ideaName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.ideaName span {
+  color: var(--mut);
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .ideaName:hover span {
+    transform: translateX(0.2em);
+    color: var(--ink);
+  }
+}
+
+.ideaSentence {
+  max-width: 38em;
+  color: var(--mut);
+  text-wrap: pretty;
+}
+
+.parts {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  max-width: 42rem;
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.part {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: clamp(1rem, 2.5vw, 1.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.partHeading {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 450;
+  letter-spacing: -0.015em;
+}
+
+.partText {
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
