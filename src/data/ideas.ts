@@ -30,12 +30,12 @@ function defineIdeas<Slug extends string>(
 
 export const ideas = defineIdeas([
   {
-    slug: "matlistan",
-    name: "Matlistan",
+    slug: "docklink",
+    name: "Docklink",
     sentence:
-      "En delad inköpslista som lär sig vad hushållet brukar köpa och sorterar den efter butikens gångar.",
-    what: "Matlistan är en inköpslista som flera i samma hushåll skriver i samtidigt. Den kommer ihåg vad ni brukar köpa, föreslår det som snart tar slut och ordnar listan efter hur butiken ni handlar i är uppbyggd, så att man går ett varv och inte fram och tillbaka.",
-    why: "Hemma skriver vi listor på tre ställen och glömmer ändå mjölken. De appar som finns är antingen för enkla eller fulla av reklam och recept jag inte bett om. Jag vill bygga något litet som löser just det här, och samtidigt lära mig hur man får data att synka mellan flera telefoner utan att något försvinner.",
-    how: "En webbapp i Next.js som går att lägga på hemskärmen och fungerar utan nät i butiken. Listan sparas lokalt och synkas via Supabase när det finns uppkoppling. Förslagen bygger först på enkla regler, hur ofta en vara köps, innan jag provar något smartare. Jag börjar med en lista och en butik och testar den hemma i några veckor innan jag lägger till mer.",
+      "Ett skrivbordsprogram där jag mergar en pull request på GitHub och ser deployen på Hostinger på samma ställe.",
+    what: "Docklink samlar GitHub och Hostinger i ett fönster. Jag ser mina öppna pull requests, kan merga dem och ser direkt hur deployen på Hostinger går, utan att hoppa mellan flikar i webbläsaren.",
+    why: "Varje gång jag publicerar något skiftar jag mellan GitHub och Hostinger. Först mergar jag, sedan byter jag flik och väntar på att sajten ska byggas om. Det är små steg, men de blir många, och det är lätt att missa att en deploy gick fel. Jag vill se hela vägen från merge till publicerad sajt på ett ställe.",
+    how: "En backend i Java sköter anropen till GitHubs och Hostingers API:er. Gränssnittet byggs i React eller Next.js, och det blir troligen ett skrivbordsprogram. Nycklarna som loggar in mot tjänsterna sparas i Windows egen lagring för inloggningsuppgifter, så att de aldrig ligger i klartext. Jag börjar med att ta reda på vad Hostingers API visar om en deploy, och bygger sedan det minsta som fungerar: en lista med pull requests och en statusrad för deployen.",
   },
 ]);
