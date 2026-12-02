@@ -75,6 +75,10 @@ export function getAllProjects(): ProjectView[] {
   return getProjectsNewestFirst().map(toProjectView);
 }
 
+export function getProjectsInProgress(): ProjectView[] {
+  return getAllProjects().filter((project) => project.isNew);
+}
+
 /**
  * The projects under the featured one on the start page: newest first,
  * without the featured project, so that the page shows `homeProjectCount`
