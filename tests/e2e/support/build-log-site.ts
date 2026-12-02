@@ -11,7 +11,7 @@ export type FixedMerge = {
 };
 
 export const SWITCHED_ON_REPOSITORY = "DelucaGit/UniClean-Website";
-export const SWITCHED_OFF_REPOSITORY = "DelucaGit/sabaah-al-wuruud";
+export const SWITCHED_OFF_REPOSITORY = "esam95/usc-nextjs";
 
 export const fixedBuildLog: Record<string, FixedMerge[]> = {
   [SWITCHED_ON_REPOSITORY]: [

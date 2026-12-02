@@ -235,6 +235,7 @@ export const projects = defineProjects([
       "Min frus favoritapp för adhkar hade fyllts med reklam. Jag byggde en egen till henne i hennes favoritfärger, med bara det hon använder, och levererade den som en signerad APK.",
     siteUrl: "",
     githubUrl: "https://github.com/DelucaGit/sabaah-al-wuruud",
+    buildLog: { repository: "DelucaGit/sabaah-al-wuruud" },
     tags: ["Android", "Capacitor", "Personligt projekt"],
     year: 2026,
     stack: [
@@ -422,6 +423,7 @@ export const projects = defineProjects([
       "Ombyggd hemsida för FC Växjö med Next.js, GitHub och Hostinger CI. Förberedd för schemauppdateringar från mobil.",
     siteUrl: "https://fcvaxjo.se",
     githubUrl: "https://github.com/DelucaGit/FC-Vaxjo-Website",
+    buildLog: { repository: "DelucaGit/FC-Vaxjo-Website" },
     tags: ["Next.js", "Förening", "CI/CD"],
     year: 2026,
     stack: ["Next.js", "GitHub", "Hostinger"],
@@ -518,6 +520,7 @@ export const projects = defineProjects([
       "Personlig kalenderapp med gregoriansk och hijri-kalender, bönetider i UI:t och uppgifter i samma vy. Live beta.",
     siteUrl: "https://andaluscalendar.com/",
     githubUrl: "",
+    buildLog: { repository: "DelucaGit/the-andalus-calendar" },
     tags: ["React", "Firebase", "Kalender"],
     year: 2026,
     stack: ["React", "Firebase", "Hostinger"],
