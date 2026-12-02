@@ -530,6 +530,11 @@ POST /api/posts/7/comments 201`,
       how: "Hur jag tänker bygga det",
     },
   },
+  ideaForward: {
+    eyebrow: "Idé",
+    heading: "Den här idén har blivit ett projekt",
+    text: "Du skickas vidare till projektet. Händer inget, följ länken:",
+  },
   /** The sticky menu at the top of every page. */
   nav: {
     label: "Huvudmeny",

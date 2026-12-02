@@ -7,6 +7,12 @@ export type Idea = {
   what: string;
   why: string;
   how: string;
+  becameProject?: never;
+};
+
+export type IdeaThatBecameAProject = {
+  slug: ProjectSlug;
+  becameProject: true;
 };
 
 type NotAProjectSlug<Slug extends string> = Slug extends ProjectSlug
@@ -14,7 +20,10 @@ type NotAProjectSlug<Slug extends string> = Slug extends ProjectSlug
   : Slug;
 
 function defineIdeas<Slug extends string>(
-  list: (Idea & { slug: Slug & NotAProjectSlug<Slug> })[],
+  list: (
+    | (Idea & { slug: Slug & NotAProjectSlug<Slug> })
+    | IdeaThatBecameAProject
+  )[],
 ) {
   return list;
 }

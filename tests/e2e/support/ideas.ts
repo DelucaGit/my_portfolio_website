@@ -6,7 +6,7 @@ export type { Idea };
 export const IDEAS_PAGE = "/ideer/";
 
 export function allIdeas(): Idea[] {
-  return [...ideas];
+  return ideas.flatMap((idea) => (idea.becameProject ? [] : [idea]));
 }
 
 export function ideaPage(idea: Idea): string {

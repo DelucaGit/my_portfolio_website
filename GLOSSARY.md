@@ -41,8 +41,9 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 
 | Swedish | English (in code) | Meaning | Where |
 |---|---|---|---|
-| Idé | idea | Something I want to build but have not started, told as what, why and how I plan to build it. When I start building it, it becomes a project with the same slug, and its old address sends the visitor on to the project. An idea that has not become a project never shares a slug with one: the type in the data file stops the build | `src/data/ideas.ts`, read only through the idea layer `@/lib/ideas` (lint enforces it) |
+| Idé | idea | Something I want to build but have not started, told as what, why and how I plan to build it. When I start building it, it becomes a project with the same slug, and its old address sends the visitor on to the project. An idea that has not become a project never shares a slug with one, and an idea marked `becameProject` always has one: the type in the data file stops the build | `src/data/ideas.ts`, read only through the idea layer `@/lib/ideas` (lint enforces it) |
 | Idéer | ideas | `/ideer`: every idea, in the order of the data, reached from the menu right after Projekt and from the footer | `IdeasList`, `getIdeas()` |
+| Vidareskickning | idea forward | `/ideer/<slug>` of an idea that has become a project: a page that sends the visitor on to `/projects/<slug>` with a meta refresh and shows a link to follow, so it works without JavaScript. The idea no longer shows on `/ideer` | `IdeaForward`, `getIdeaForward()` |
 | Idésidan | idea page | `/ideer/<slug>`: one idea told in parts, always in this order: what, why, how I plan to build it | `IdeaArticle`, `getIdeaPage()` |
 | Pågår just nu | in progress now | The new projects, listed above the ideas on `/ideer`, so the page shows what I have just started and what I want to build. Each shows its name, one sentence and the latest line of its build log, if it has one yet, and links to its case page. Not shown when no project is new | `InProgress`, `getProjectsInProgress()` |
 
