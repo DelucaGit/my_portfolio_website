@@ -1,28 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Project } from "@/data/projects";
+import type { BuildLogFile } from "./build-log";
 import type { CheckedSite, SiteCheckResult } from "./site-check";
 
-/**
- * Everything the build takes in from outside the code and src/data: the link
- * check's result file and the switches the Playwright suite sets for its own
- * copies of the site. This is the only place that reads them, so the rules in
- * src/lib/projects.ts read no files and no environment variables themselves.
- */
 export type BuildInputs = {
-  /**
-   * E2E_ENDED_PROJECT: a slug that gets `siteStatus: "ended"` (see the top of
-   * src/lib/projects.ts). Only the tests' build to out-ended/ sets it
-   * (next.config.ts). Hostinger's build never does.
-   */
   endedForTest?: string;
-  /**
-   * E2E_FEATURED_PROJECT: a slug that stands in for `featuredProject` in
-   * src/data/site.ts. Only the tests' build to out-featured/ sets it
-   * (next.config.ts). Hostinger's build never does.
-   */
   featuredForTest?: string;
-  /** What the link check wrote, keyed by address. Empty without a file. */
+  newProjectForTest?: Project;
+  forwardedIdeaForTest?: string;
   checkedSites: Record<string, CheckedSite>;
+  buildLog: BuildLogFile;
 };
 
 let inputs: BuildInputs | undefined;
@@ -32,9 +20,17 @@ export function getBuildInputs(): BuildInputs {
   inputs ??= {
     endedForTest: process.env.E2E_ENDED_PROJECT || undefined,
     featuredForTest: process.env.E2E_FEATURED_PROJECT || undefined,
+    newProjectForTest: readNewProjectForTest(),
+    forwardedIdeaForTest: process.env.E2E_FORWARDED_IDEA || undefined,
     checkedSites: readCheckedSites(),
+    buildLog: readBuildLog(),
   };
   return inputs;
+}
+
+function readNewProjectForTest(): Project | undefined {
+  const json = process.env.E2E_NEW_PROJECT;
+  return json ? (JSON.parse(json) as Project) : undefined;
 }
 
 /**
@@ -55,4 +51,11 @@ function readCheckedSites(): Record<string, CheckedSite> {
     // No file, or a broken one: nothing is known, so every button stays.
     return {};
   }
+}
+
+function readBuildLog(): BuildLogFile {
+  const file =
+    process.env.E2E_BUILD_LOG_FILE ||
+    join(process.cwd(), "src", "data", "build-log.json");
+  return JSON.parse(readFileSync(file, "utf8")) as BuildLogFile;
 }

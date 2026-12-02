@@ -4,6 +4,7 @@ import {
   THEMES,
   WIDTHS,
   allProjects,
+  hasPicture,
   expectNoSidewaysScroll,
   expectTheme,
   returningVisitor,
@@ -11,6 +12,7 @@ import {
 
 const SITE = "https://marceldeluca.se";
 const projects = allProjects();
+const pictured = projects.filter(hasPicture);
 const pageOf = (slug: string) => `/projects/${slug}/`;
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -34,7 +36,7 @@ const head = (page: Page) => ({
 test.describe("Projektsidorna", () => {
   for (const theme of THEMES) {
     test.describe(`${theme === "light" ? "ljust" : "mörkt"} tema`, () => {
-      for (const project of projects) {
+      for (const project of pictured) {
         test(`${project.name}: innehållet syns och går att läsa, alla bredder`, async ({
           page,
         }) => {
@@ -215,7 +217,7 @@ test.describe("Projektsidorna", () => {
     ).toBeVisible();
 
     const picture = main.getByRole("img", {
-      name: projects.find((project) => project.slug === "takkoll")!.detail.media
+      name: pictured.find((project) => project.slug === "takkoll")!.detail.media
         .fullPage!.alt,
       exact: true,
     });
@@ -349,7 +351,7 @@ test.describe("Projektsidornas metadata", () => {
     page,
   }) => {
     const titles = new Set<string>();
-    for (const project of projects) {
+    for (const project of pictured) {
       await page.goto(pageOf(project.slug));
       const meta = head(page);
       const title = project.detail.seo.title ?? project.name;
@@ -376,7 +378,7 @@ test.describe("Projektsidornas metadata", () => {
       expect(picture.ok(), `${path} is served`).toBe(true);
       titles.add(await page.title());
     }
-    expect(titles.size).toBe(projects.length);
+    expect(titles.size).toBe(pictured.length);
   });
 
   test("projektarkivet har titel, beskrivning och kanonisk adress", async ({

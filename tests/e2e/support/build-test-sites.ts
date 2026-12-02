@@ -9,8 +9,11 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SiteCheckResult } from "@/lib/site-check";
+import { fixedBuildLog } from "./build-log-site";
 import { endedCast } from "./ended-site";
 import { otherFeaturedProject } from "./featured-site";
+import { ideaThatBecameAProject } from "./forwarded-idea";
+import { newProject } from "./new-project";
 
 /**
  * Playwright's global setup: makes sure the two extra copies of the site
@@ -96,14 +99,26 @@ export default function buildTestSites() {
     JSON.stringify({ markedEnded: markedEnded.slug, sites }),
   );
 
-  // The site with another featured project.
   const featured = otherFeaturedProject().slug;
+  const fresh = JSON.stringify(newProject());
+  const forwardedIdea = ideaThatBecameAProject().slug;
   buildCopy(
     "out-featured",
     "the site with another featured project",
-    // An empty SITE_CHECK_FILE means the default file, and the warning above
-    // covers that one.
-    { E2E_FEATURED_PROJECT: featured },
-    JSON.stringify({ featured }),
+    {
+      E2E_FEATURED_PROJECT: featured,
+      E2E_NEW_PROJECT: fresh,
+      E2E_BUILD_LOG_FILE: writeFixedBuildLog(),
+      E2E_FORWARDED_IDEA: forwardedIdea,
+    },
+    JSON.stringify({ featured, fresh, fixedBuildLog, forwardedIdea }),
   );
+}
+
+function writeFixedBuildLog(): string {
+  const dir = join(tmpdir(), "portfolio-e2e-build-log");
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, "build-log.json");
+  writeFileSync(file, JSON.stringify(fixedBuildLog));
+  return file;
 }

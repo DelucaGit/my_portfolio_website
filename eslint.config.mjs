@@ -8,11 +8,6 @@ const PROJECT_DATA_FILE = "(^|/)data/projects(\\.ts)?$";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Components and pages ask the project layer (src/lib/projects.ts), which
-  // hands out project views and case pages only. The raw project data
-  // (src/data/projects.ts, by alias or by relative path) is read inside
-  // src/lib/ alone, and the project layer's own modules stay behind
-  // @/lib/projects.
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/lib/**", "src/data/**"],
@@ -27,8 +22,13 @@ const eslintConfig = defineConfig([
                 "Read projects through the project layer (@/lib/projects), not the data file.",
             },
             {
+              regex: "(^|/)data/ideas(\\.ts)?$",
+              message:
+                "Read ideas through the idea layer (@/lib/ideas), not the data file.",
+            },
+            {
               regex:
-                "(^|/)lib/(case-page|project-files|build-inputs|site-check|adjacent)(\\.ts)?$",
+                "(^|/)lib/(case-page|project-files|build-inputs|build-log|site-check|adjacent)(\\.ts)?$",
               message:
                 "This module is part of the project layer: import it through @/lib/projects.",
             },

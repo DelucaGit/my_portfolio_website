@@ -8,6 +8,7 @@ import {
 import { fillText } from "@/lib/placeholders";
 import shared from "@/styles/shared.module.css";
 import section from "@/styles/homeSection.module.css";
+import { NewProjectLandscape, NewProjectMark } from "./projects/NewProject";
 import SiteLink from "./SiteLink";
 import { BrowserWindow } from "./ui/BrowserWindow";
 import { PaintedScene, type PaintingPalette } from "./ui/Painting";
@@ -19,15 +20,24 @@ type CardProps = {
   text: string;
   link: { name: string; href: string };
   palette: PaintingPalette;
-  /** The windows that stand on the painting. */
+  isNew?: boolean;
   children: ReactNode;
 };
 
-function Card({ id, heading, text, link, palette, children }: CardProps) {
+function Card({
+  id,
+  heading,
+  text,
+  link,
+  palette,
+  isNew = false,
+  children,
+}: CardProps) {
   return (
     <article className={styles.card} aria-labelledby={id}>
       <div className={styles.text}>
         <h3 id={id}>{heading}</h3>
+        {isNew && <NewProjectMark />}
         <p>{text}</p>
         <SiteLink href={link.href} className={`${shared.go} ${styles.go}`}>
           {link.name} <span aria-hidden="true">→</span>
@@ -52,14 +62,22 @@ function ProjectWindow({
   return (
     <div className={className}>
       <BrowserWindow title={host} size="compact">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={styles.shot}
-          src={image.src}
-          alt={image.alt}
-          loading="lazy"
-          decoding="async"
-        />
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className={styles.shot}
+            src={image.src}
+            alt={image.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <NewProjectLandscape
+            name={project.name}
+            palette={project.landscape}
+            className={styles.shot}
+          />
+        )}
       </BrowserWindow>
     </div>
   );
@@ -127,6 +145,7 @@ export default function WhatIDo() {
           text={clients.text}
           link={caseLink(clients.link, clientProject)}
           palette="hav"
+          isNew={clientProject.isNew}
         >
           <ProjectWindow project={clientProject} className={styles.main} />
         </Card>
@@ -139,6 +158,7 @@ export default function WhatIDo() {
           })}
           link={caseLink(products.link, featured)}
           palette="kvall"
+          isNew={featured.isNew}
         >
           <ProjectWindow
             project={featured}

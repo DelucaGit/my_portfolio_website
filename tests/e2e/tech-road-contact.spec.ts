@@ -134,11 +134,10 @@ for (const theme of THEMES) {
             expect(box!.height).toBeGreaterThanOrEqual(TOUCH_TARGET);
           }
 
-          // All sixteen technologies and all four steps are readable
           for (const item of await tech(page).getByRole("listitem").all()) {
             await expect(item).toBeVisible();
           }
-          await expect(road(page).getByRole("listitem")).toHaveCount(4);
+          await expect(road(page).getByRole("listitem")).toHaveCount(3);
           await expect(
             contact(page).getByText("Ring efter 12.00"),
           ).toBeVisible();

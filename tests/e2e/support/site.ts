@@ -1,7 +1,11 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import { projects as projectData, type Project } from "@/data/projects";
+import {
+  projects as projectData,
+  type Project,
+  type ProjectMedia,
+} from "@/data/projects";
 import {
   getAllProjects,
   getFeaturedProject,
@@ -19,6 +23,15 @@ import {
  * out.
  */
 export type { Project };
+
+export type PicturedProject = Project & {
+  image: string;
+  imageAlt: string;
+  detail: { media: ProjectMedia };
+};
+
+export const hasPicture = (project: Project): project is PicturedProject =>
+  Boolean(project.image && project.imageAlt && project.detail.media);
 
 /** The project's own data for a view. */
 function dataOf(view: ProjectView): Project {
@@ -93,7 +106,6 @@ export function allRoutes(): string[] {
   return routes.filter((route) => route !== "/404/").sort();
 }
 
-/** One page of each kind: home, CV, project archive, a project and a service. */
 export function keyRoutes(): string[] {
   const routes = allRoutes();
   const firstUnder = (prefix: string) =>
@@ -104,6 +116,8 @@ export function keyRoutes(): string[] {
     "/projects/",
     firstUnder("/projects/"),
     firstUnder("/services/"),
+    "/ideer/",
+    firstUnder("/ideer/"),
   ].filter((route): route is string => Boolean(route));
 }
 
@@ -189,6 +203,14 @@ export const SPLIT_FROM = 1024;
  */
 export function homeProjects(): Project[] {
   return getHomeProjects().map(dataOf);
+}
+
+export function projectBuiltIn(repository: string): Project {
+  const project = projectData.find(
+    (candidate) => candidate.githubUrl === `https://github.com/${repository}`,
+  );
+  if (!project) throw new Error(`No project is built in "${repository}"`);
+  return project;
 }
 
 /** The name of the split view's list in the project archive (/projects/). */

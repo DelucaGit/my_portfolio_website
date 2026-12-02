@@ -1,22 +1,7 @@
 import type { MediaSectionCopy, Project } from "@/data/projects";
 import { site } from "@/data/site";
-import {
-  PAINTING_PALETTE_NAMES,
-  type PaintingPalette,
-} from "./painting-palettes";
+import type { BuildLogEntry } from "./build-log";
 import { getProjectFiles, type Picture } from "./project-files";
-
-/**
- * What a project's case page (/projects/<slug>) shows, part by part, with
- * every content rule already applied: which parts the project has, their
- * order, the shared texts from `site.projectPage` where the project has none
- * of its own, the facts line at the top and the landscape behind the first
- * picture. The page only draws each kind of section.
- *
- * Pages ask for it through `getCasePage` in src/lib/projects.ts, which knows
- * the project's place in the list and adds the project's view and its
- * neighbours.
- */
 
 /** The texts every section starts with. */
 type SectionTop = {
@@ -45,6 +30,7 @@ export type CaseSection = SectionTop &
     | { kind: "phones"; pictures: Picture[] }
     | { kind: "fullPage"; picture: Picture }
     | { kind: "gallery"; pictures: Picture[] }
+    | { kind: "buildLog"; entries: BuildLogEntry[]; latest: string }
   );
 
 /** The case page's own content: everything on it but the project views. */
@@ -55,19 +41,9 @@ export type CaseContent = {
   facts: string;
   /** The first paragraph of the overview, shown under the tagline */
   summary?: string;
-  /** The landscape behind the first picture */
-  palette: PaintingPalette;
-  /** The first picture, shown in a browser window */
-  hero: Picture;
+  hero: Picture | null;
   sections: CaseSection[];
 };
-
-/** Neighbouring projects get different landscapes behind their first picture. */
-function paletteFor(position: number): PaintingPalette {
-  return PAINTING_PALETTE_NAMES[
-    Math.max(position, 0) % PAINTING_PALETTE_NAMES.length
-  ];
-}
 
 /** The project's own texts for a section, else the shared ones. */
 function sectionTexts(
@@ -80,13 +56,9 @@ function sectionTexts(
   };
 }
 
-/**
- * The case page's content for the project at `position` in the archive's
- * order (the position picks the landscape).
- */
 export function buildCaseContent(
   project: Project,
-  position: number,
+  buildLog: BuildLogEntry[],
 ): CaseContent {
   const { detail } = project;
   const media = getProjectFiles(project).caseMedia;
@@ -123,7 +95,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.video) {
+  if (media?.video) {
     sections.push({
       kind: "video",
       ...sectionTexts(media.videoCopy, text.video),
@@ -132,7 +104,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.feature) {
+  if (media?.feature) {
     sections.push({
       kind: "row",
       label: text.feature.eyebrow,
@@ -143,7 +115,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.mobile.length > 0) {
+  if (media && media.mobile.length > 0) {
     sections.push({
       kind: "phones",
       label: text.mobile.eyebrow,
@@ -153,7 +125,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.desktop) {
+  if (media?.desktop) {
     sections.push({
       kind: "row",
       ...sectionTexts(media.desktopCopy, text.desktop),
@@ -163,7 +135,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.fullPage) {
+  if (media?.fullPage) {
     sections.push({
       kind: "fullPage",
       ...sectionTexts(media.fullPageCopy, text.fullPage),
@@ -172,7 +144,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.gallery && media.gallery.length > 0) {
+  if (media?.gallery && media.gallery.length > 0) {
     sections.push({
       kind: "gallery",
       ...sectionTexts(media.galleryCopy, text.gallery),
@@ -181,15 +153,24 @@ export function buildCaseContent(
     });
   }
 
-  // The closing picture borrows the feature's shared texts: it is a detail
-  // of the same kind.
-  if (media.closing) {
+  if (media?.closing) {
     sections.push({
       kind: "row",
       ...sectionTexts(media.closingCopy, text.feature),
       support: media.closingCopy?.support ?? media.closing.alt,
       picture: media.closing,
       flip: false,
+    });
+  }
+
+  if (buildLog.length > 0) {
+    sections.push({
+      kind: "buildLog",
+      label: text.buildLog.label,
+      heading: text.buildLog.heading,
+      support: text.buildLog.support,
+      entries: buildLog,
+      latest: text.buildLog.latest,
     });
   }
 
@@ -204,8 +185,7 @@ export function buildCaseContent(
     },
     facts,
     summary: detail.overview[0] || undefined,
-    palette: paletteFor(position),
-    hero: media.hero,
+    hero: media?.hero ?? null,
     sections,
   };
 }

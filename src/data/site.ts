@@ -365,6 +365,10 @@ POST /api/posts/7/comments 201`,
       siteEnded: "Kunden har avslutat projektet",
       code: "Kod på GitHub",
     },
+    newProject: {
+      mark: "Nytt · pågår",
+      landscape: "Målat landskap, ännu ingen bild av",
+    },
     /** The projects under the featured one on the start page. */
     more: {
       heading: "Fler projekt",
@@ -480,6 +484,13 @@ POST /api/posts/7/comments 201`,
       support: "Scrolla inne i ramen för att se layouten från topp till botten.",
     },
     gallery: { eyebrow: "Fler bilder", heading: "Fler vyer från projektet" },
+    buildLog: {
+      label: "Bygget",
+      heading: "Så har det byggts",
+      support:
+        "Varje rad är en ändring som har gått live. Den senaste står längst ner.",
+      latest: "Senast",
+    },
     /** The links to the projects before and after this one. */
     adjacent: {
       label: "Fler projekt",
@@ -498,12 +509,39 @@ POST /api/posts/7/comments 201`,
   servicePage: {
     back: "← Till startsidan",
   },
+  ideasPage: {
+    back: "Tillbaka",
+    eyebrow: "Nästa steg",
+    heading: "Idéer",
+    text: "Saker jag vill bygga men inte har börjat på än. Varje idé har en egen sida om vad den är, varför jag vill bygga den och hur.",
+    seoDescription:
+      "Idéer som Marcel Deluca vill bygga: vad de är, varför och hur han tänker bygga dem.",
+    inProgress: {
+      heading: "Pågår just nu",
+      latest: "Senast",
+    },
+  },
+  ideaPage: {
+    back: { name: "Alla idéer", href: "/ideer" },
+    eyebrow: "Idé",
+    parts: {
+      what: "Vad det är",
+      why: "Varför jag vill bygga det",
+      how: "Hur jag tänker bygga det",
+    },
+  },
+  ideaForward: {
+    eyebrow: "Idé",
+    heading: "Den här idén har blivit ett projekt",
+    text: "Du skickas vidare till projektet. Händer inget, följ länken:",
+  },
   /** The sticky menu at the top of every page. */
   nav: {
     label: "Huvudmeny",
     brandLabel: "Marcel Deluca, till startsidan",
     links: [
       { name: "Projekt", href: "/#projekt" },
+      { name: "Idéer", href: "/ideer" },
       { name: "Om mig", href: "/#om" },
       { name: "Teknik", href: "/#teknik" },
       { name: "Kontakt", href: "/#kontakt" },
@@ -519,6 +557,7 @@ POST /api/posts/7/comments 201`,
         heading: "Sidan",
         links: [
           { name: "Projekt", href: "/#projekt", external: false },
+          { name: "Idéer", href: "/ideer", external: false },
           { name: "Om mig", href: "/#om", external: false },
           { name: "Teknik", href: "/#teknik", external: false },
           { name: "Kontakt", href: "/#kontakt", external: false },

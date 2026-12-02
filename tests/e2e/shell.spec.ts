@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { keyRoutes, pointAndClick } from "./support/site";
 
-const MENU_LINKS = ["Projekt", "Om mig", "Teknik", "Kontakt"];
+const MENU_LINKS = ["Projekt", "Idéer", "Om mig", "Teknik", "Kontakt"];
 const TOUCH_TARGET = 44;
 
 const menu = (page: Page) =>
@@ -45,13 +45,23 @@ test.describe("Ramen runt varje sida", () => {
 test.describe("Menyn på bred skärm", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("har länkar till projekt, om mig, teknik och kontakt", async ({
+  test("har länkar till projekt, idéer, om mig, teknik och kontakt, i den ordningen", async ({
     page,
   }) => {
     await page.goto("/");
+    await expect(menu(page).getByRole("listitem")).toHaveText(MENU_LINKS);
     for (const name of MENU_LINKS) {
       await expect(menu(page).getByRole("link", { name })).toBeVisible();
     }
+  });
+
+  test("Idéer i menyn öppnar idésidan", async ({ page }) => {
+    await page.goto("/");
+    await menu(page).getByRole("link", { name: "Idéer" }).click();
+    await expect(page).toHaveURL(/\/ideer\/$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Idéer" }),
+    ).toBeVisible();
   });
 
   test("ligger kvar överst när sidan skrollas", async ({ page }) => {
@@ -171,13 +181,14 @@ test.describe("Menyn i mobil", () => {
 });
 
 test.describe("Sidfoten", () => {
-  test("länkar till sidans delar, CV, alla case, LinkedIn, GitHub och e-post", async ({
+  test("länkar till sidans delar, idéer, CV, alla case, LinkedIn, GitHub och e-post", async ({
     page,
   }) => {
     await page.goto("/cv/");
     const footer = page.getByRole("contentinfo");
     const links: [string, RegExp][] = [
       ["Projekt", /\/#projekt$/],
+      ["Idéer", /\/ideer\/$/],
       ["Om mig", /\/#om$/],
       ["Teknik", /\/#teknik$/],
       ["Kontakt", /\/#kontakt$/],

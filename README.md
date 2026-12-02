@@ -18,8 +18,39 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run test:e2e:specs -- <specs>` | Runs only the named specs, in Chromium, against the `out/` that is already built |
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
+| `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
+| `npm run test:scripts` | Tests the scripts in `scripts/` with Node's own test runner, against recorded GitHub answers |
 
-Node 22.18 or newer is needed (`check:sites` imports a TypeScript file directly). The GitHub workflow uses Node 24.
+Node 22.18 or newer is needed (`check:sites` and `update:build-log` import TypeScript files directly). The GitHub workflow uses Node 24.
+
+### Filling the build log by hand
+
+`npm run update:build-log` reads the merged pull requests of every project with `buildLog` in `src/data/projects.ts` and rewrites `src/data/build-log.json`. Set `BUILD_LOG_TOKEN` to a fine-grained token that can read the pull requests of those repositories, private ones included. If nothing new was merged, the file is not touched. If GitHub does not answer for one repository, nothing is written.
+
+### The build log updates itself
+
+When a pull request is merged in a connected project, that project tells this repository, and the build log is updated within a minute or two:
+
+1. `.github/workflows/notify-portfolio.yml` in the project sends a `build-log-merge` dispatch here, with the repository and the pull request number. The original is `templates/notify-portfolio.yml`; it is kept outside `.github/workflows` so it does not run here.
+2. `.github/workflows/update-build-log.yml` here runs `npm run update:build-log`. If the file changed, it commits `src/data/build-log.json` straight to `main` as `Update build log from DelucaGit/UniClean-Website#42`, and Hostinger publishes the site. If nothing changed, nothing is committed.
+
+That commit is the one exception to "every piece of work starts as an issue": it holds only what GitHub already records, so there is nothing to review. It never touches any other file. See `docs/adr/0001-build-logs-from-github-actions.md`.
+
+You can also start it by hand under Actions → "Update the build log" → Run workflow, or with `gh workflow run update-build-log.yml`. The commit then says `from a manual run`.
+
+The chain only works from `main`: GitHub runs dispatches only for workflows on the default branch.
+
+### Connecting a project
+
+Run `bash scripts/connect-build-log.sh` and follow it. It walks you through:
+
+- the fine-grained token `BUILD_LOG_TOKEN`: this repository and every connected one, with Contents read and write and Pull requests read-only. A fine-grained token gives every repository it picks the same permissions, and this repository needs write so the workflow can commit the build log
+- storing it as a secret here and in every connected repository (`gh secret set`)
+- copying `templates/notify-portfolio.yml` into the project
+- switching the project on with `buildLog: { repository: "owner/name" }` in `src/data/projects.ts` (an issue and a pull request, as usual)
+- a first run by hand, which fills in the whole history
+
+If branch protection is ever turned on for `main`, the workflow needs to be allowed to push past it.
 
 ### Why `--webpack`
 
@@ -150,7 +181,11 @@ npx playwright test split-view        # one file
 The first time: `npx playwright install chromium webkit`.
 
 - Chromium runs everything. WebKit (Safari's engine) runs the tests tagged `@webkit`: a small set that checks each part of the site once.
-- The suite builds two more copies of the site before it starts (about a minute each, and only when `out/` is newer): `out-ended/`, in which two projects have ended, and `out-featured/`, in which another project is the featured one. They are built by the real `next build` with one environment variable each, and that same variable sends the build to its own folder, so `out/` is never overwritten. Hostinger's build does not set the variables, so they never reach the published site.
+- The suite builds two more copies of the site before it starts (about a minute each, and only when `out/` is newer). Both are built by the real `next build` with a few environment variables set:
+  - `out-ended/`, in which two projects have ended (`E2E_ENDED_PROJECT`).
+  - `out-featured/`, which sets four variables: `E2E_FEATURED_PROJECT` makes another project the featured one, `E2E_NEW_PROJECT` adds a new project without a picture, `E2E_BUILD_LOG_FILE` reads the build log from a fixed file, and `E2E_FORWARDED_IDEA` turns one idea into a project.
+
+  `E2E_ENDED_PROJECT` and `E2E_FEATURED_PROJECT` also send each build to its own folder, so `out/` is never overwritten. Hostinger's build sets none of the variables, so they never reach the published site.
 - Three small static servers are started on port 4173 and the two after it. `E2E_PORT=<port>` moves them, for example when two checkouts run the suite at the same time. A server left over from an earlier run on the same port is reused; if the tests see an old page, look for a stale `node` process there.
 - The copies do not notice changes in the source. Run `npm run build` (or `npm run test:e2e`) after a change and they follow.
 
@@ -170,4 +205,4 @@ Hostinger builds and publishes the site itself, straight from this repository. N
 
 A push to `main` also runs `.github/workflows/deploy.yml`: `npm ci`, the link check and `npm run build`. It only shows whether the check and the build still work; nothing from it reaches the published site.
 
-Every piece of work starts as a GitHub issue and is built on a branch (see `AGENTS.md`).
+Every piece of work starts as a GitHub issue and is built on a branch (see `AGENTS.md`). The one exception is the build log commit described under "The build log updates itself".

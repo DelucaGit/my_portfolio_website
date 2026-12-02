@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
+import type { IdeaForward, IdeaPage } from "@/lib/ideas";
 import type { CasePage } from "@/lib/projects";
 import type { Service } from "@/data/services";
 
@@ -74,17 +75,49 @@ export function getProjectMetadata(casePage: CasePage): Metadata {
       description,
       url: caseHref,
       type: "article",
-      images: [{ url: image.src, alt: image.alt }],
+      ...(image && { images: [{ url: image.src, alt: image.alt }] }),
     },
     twitter: {
-      card: "summary_large_image",
+      card: image ? "summary_large_image" : "summary",
       title,
       description,
-      images: [image.src],
+      ...(image && { images: [image.src] }),
     },
     alternates: {
       canonical: caseHref,
     },
+  };
+}
+
+export function getIdeasIndexMetadata(): Metadata {
+  const { heading: title, seoDescription: description } = site.ideasPage;
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: "/ideer", type: "website" },
+    twitter: { card: "summary", title, description },
+    alternates: { canonical: "/ideer" },
+  };
+}
+
+export function getIdeaMetadata(idea: IdeaPage): Metadata {
+  const { name: title, sentence: description, href } = idea;
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: href, type: "article" },
+    twitter: { card: "summary", title, description },
+    alternates: { canonical: href },
+  };
+}
+
+export function getIdeaForwardMetadata(to: IdeaForward): Metadata {
+  return {
+    title: to.name,
+    robots: { index: false, follow: true },
+    alternates: { canonical: to.href },
   };
 }
 

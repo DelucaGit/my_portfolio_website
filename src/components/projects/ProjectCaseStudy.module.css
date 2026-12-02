@@ -86,6 +86,10 @@
   padding: clamp(0.6rem, 4vw, 3.5rem);
 }
 
+.landscape {
+  aspect-ratio: 16 / 7;
+}
+
 .heroImage {
   display: block;
   width: 100%;

@@ -1,0 +1,90 @@
+{
+  "https://api.github.com/repos/DelucaGit/UniClean-Website/pulls?state=closed&per_page=100": {
+    "status": 200,
+    "link": "<https://api.github.com/repositories/900000001/pulls?state=closed&per_page=100&page=2>; rel=\"next\", <https://api.github.com/repositories/900000001/pulls?state=closed&per_page=100&page=2>; rel=\"last\"",
+    "body": [
+      {
+        "number": 6,
+        "state": "closed",
+        "title": "Try a darker header",
+        "body": "Did not work out.\r\n\r\nPortfolio: Sidhuvudet är nu mörkare.",
+        "created_at": "2026-04-12T08:00:00Z",
+        "closed_at": "2026-04-13T08:00:00Z",
+        "merged_at": null
+      },
+      {
+        "number": 5,
+        "state": "closed",
+        "title": "Add contact form",
+        "body": "Closes #12\r\n\r\nAdds a contact form to the start page.",
+        "created_at": "2026-04-09T10:00:00Z",
+        "closed_at": "2026-04-10T14:30:00Z",
+        "merged_at": "2026-04-10T14:30:00Z"
+      },
+      {
+        "number": 4,
+        "state": "closed",
+        "title": "Fix footer links",
+        "body": "Closes #9\r\n\r\nPortfolio:   \r\n",
+        "created_at": "2026-03-19T10:00:00Z",
+        "closed_at": "2026-03-20T16:00:00Z",
+        "merged_at": "2026-03-20T16:00:00Z"
+      },
+      {
+        "number": 3,
+        "state": "closed",
+        "title": "Show the app's steps",
+        "body": "Closes #4\r\n\r\nThe start page explains the app.\r\n\r\nPortfolio: Startsidan visar nu appens tre steg för kunder.\r\n",
+        "created_at": "2026-02-25T10:00:00Z",
+        "closed_at": "2026-03-02T09:15:00Z",
+        "merged_at": "2026-03-02T09:15:00Z"
+      }
+    ]
+  },
+  "https://api.github.com/repositories/900000001/pulls?state=closed&per_page=100&page=2": {
+    "status": 200,
+    "link": "<https://api.github.com/repositories/900000001/pulls?state=closed&per_page=100&page=1>; rel=\"prev\", <https://api.github.com/repositories/900000001/pulls?state=closed&per_page=100&page=1>; rel=\"first\"",
+    "body": [
+      {
+        "number": 2,
+        "state": "closed",
+        "title": "Add the cleaner page",
+        "body": "Portfolio: Städare har nu en egen sida som visar hur de kommer igång.",
+        "created_at": "2026-02-21T10:00:00Z",
+        "closed_at": "2026-03-05T11:00:00Z",
+        "merged_at": "2026-03-05T11:00:00Z"
+      },
+      {
+        "number": 1,
+        "state": "closed",
+        "title": "Set up the project",
+        "body": null,
+        "created_at": "2026-02-19T10:00:00Z",
+        "closed_at": "2026-02-20T12:00:00Z",
+        "merged_at": "2026-02-20T12:00:00Z"
+      }
+    ]
+  },
+  "https://api.github.com/repos/DelucaGit/TakKoll/pulls?state=closed&per_page=100": {
+    "status": 200,
+    "body": [
+      {
+        "number": 8,
+        "state": "closed",
+        "title": "Add roof report",
+        "body": "Portfolio: Kunden får nu en rapport om taket.",
+        "created_at": "2026-05-01T10:00:00Z",
+        "closed_at": "2026-05-02T10:00:00Z",
+        "merged_at": "2026-05-02T10:00:00Z"
+      }
+    ]
+  },
+  "https://api.github.com/repos/DelucaGit/Private-Customer/pulls?state=closed&per_page=100": {
+    "status": 404,
+    "body": {
+      "message": "Not Found",
+      "documentation_url": "https://docs.github.com/rest/pulls/pulls#list-pull-requests",
+      "status": "404"
+    }
+  }
+}

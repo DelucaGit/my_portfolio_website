@@ -1,3 +1,4 @@
+import { newProject } from "./new-project";
 import { FEATURED_PORT } from "./ports";
 import { allProjects, homeProjects, viewOf, type Project } from "./site";
 
@@ -33,7 +34,7 @@ export function otherFeaturedProject(): Project {
  */
 export function homeProjectsWhenChanged(): Project[] {
   const other = otherFeaturedProject();
-  return allProjects()
+  return [newProject(), ...allProjects()]
     .filter((project) => project.slug !== other.slug)
     .slice(0, 9);
 }

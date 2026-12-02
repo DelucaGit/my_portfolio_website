@@ -13,6 +13,8 @@ const SPLIT_VIEW_FIELDS = [
   "site",
   "githubUrl",
   "preview",
+  "isNew",
+  "landscape",
   "facts",
 ] as const satisfies readonly (keyof ProjectView)[];
 

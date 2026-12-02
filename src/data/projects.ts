@@ -51,22 +51,16 @@ export type Project = {
   tagline: string;
   description: string;
   siteUrl: string;
-  /**
-   * Set to "ended" when the customer has closed the project. The button to
-   * the site then becomes unavailable, whatever the link check says (for
-   * example when someone else has taken over the old domain).
-   */
   siteStatus?: "ended";
   githubUrl: string;
+  buildLog?: { repository: string };
   tags: string[];
   year: number;
   stack: string[];
 
-  /** The main picture: a file name in the project's folder */
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
 
-  /** Recorded walkthrough for the featured card. Without one the card shows `image`. */
   walkthrough?: ProjectWalkthrough;
 
   detail: {
@@ -77,7 +71,7 @@ export type Project = {
     role?: string;
     client?: string;
     industry?: string;
-    media: ProjectMedia;
+    media?: ProjectMedia;
     seo: {
       title?: string;
       description: string;
@@ -120,6 +114,7 @@ export const projects = defineProjects([
       "UniClean har fått en app som fungerar som Uber fast för städning. Jag byggde den nya hemsidan i Next.js som vägleder kunder och städare dit.",
     siteUrl: "https://uniclean.nu",
     githubUrl: "https://github.com/DelucaGit/UniClean-Website",
+    buildLog: { repository: "DelucaGit/UniClean-Website" },
     tags: ["Next.js", "Tailwind", "Lokalt"],
     year: 2026,
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Hostinger"],
