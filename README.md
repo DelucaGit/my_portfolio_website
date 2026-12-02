@@ -42,11 +42,11 @@ The chain only works from `main`: GitHub runs dispatches only for workflows on t
 
 ### Connecting a project
 
-Run `bash scripts/connect-build-log.sh` and follow it. It walks you through:
+Run `bash scripts/connect-build-log.sh` in Git Bash and follow it. On Windows, `bash` in PowerShell starts WSL instead, so run `& "C:\Program Files\Git\bin\bash.exe" scripts/connect-build-log.sh` there. It connects one or more repositories in one run, shows what each one already has, and walks you through:
 
-- the fine-grained token `BUILD_LOG_TOKEN`: this repository and every connected one, with Contents read and write and Pull requests read-only. A fine-grained token gives every repository it picks the same permissions, and this repository needs write so the workflow can commit the build log
-- storing it as a secret here and in every connected repository (`gh secret set`)
-- copying `templates/notify-portfolio.yml` into the project
+- the fine-grained token `BUILD_LOG_TOKEN`: this repository and every connected one, with Contents read and write and Pull requests read-only. A fine-grained token gives every repository it picks the same permissions, and this repository needs write so the workflow can commit the build log. If the token already exists and reaches the repositories, nothing changes on GitHub; adding a repository to it keeps its value
+- storing it as a secret where it is missing, or everywhere when the value is new (`gh secret set`)
+- copying `templates/notify-portfolio.yml` into each project that does not have it
 - switching the project on with `buildLog: { repository: "owner/name" }` in `src/data/projects.ts` (an issue and a pull request, as usual)
 - a first run by hand, which fills in the whole history
 

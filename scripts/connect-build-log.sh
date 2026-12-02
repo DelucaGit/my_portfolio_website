@@ -12,7 +12,6 @@ fi
 TOTAL_STAGES=0
 
 _STAGE_INDEX=0
-ENV_FILE="${ENV_FILE:-.env}"
 WRITTEN_SECRET=()
 SKIPPED=()
 
@@ -27,8 +26,8 @@ banner() {
   printf '\n%s%s  %s%s\n' "$BOLD" "$BLUE" "$1" "$RESET"
   printf '%s  %s stages%s\n\n' "$DIM" "$TOTAL_STAGES" "$RESET"
   printf '%s  You drive the browser; this wizard tells you exactly what to do and\n' "$DIM"
-  printf '  captures the values you copy back. Stop any time with Ctrl-C and re-run\n'
-  printf '  later, since it remembers values already saved.%s\n' "$RESET"
+  printf '  asks before it changes anything. Stop any time with Ctrl-C and run it\n'
+  printf '  again later: it checks what is already done.%s\n' "$RESET"
   pause "Ready to start?"
 }
 
@@ -43,6 +42,7 @@ say()  { printf '  %s\n' "$1"; }
 step() { printf '  %s•%s %s\n' "$BLUE" "$RESET" "$1"; }
 note() { printf '  %s%s%s\n' "$DIM" "$1" "$RESET"; }
 warn() { printf '  %s⚠ %s%s\n' "$YELLOW" "$1" "$RESET"; }
+done_line() { printf '  %s✓%s %s\n' "$GREEN" "$RESET" "$1"; }
 
 open_url() {
   local url="$1"
@@ -62,53 +62,34 @@ pause() {
 
 confirm() {
   local reply=""
-  printf '  %s? %s [y/N] ' "$YELLOW" "$1"
+  printf '  %s? %s [y/N]%s ' "$YELLOW" "$1" "$RESET"
   read -r reply || true
   [[ "$reply" =~ ^[Yy] ]]
 }
 
-_existing() {
-  [[ -f "$ENV_FILE" ]] || return 1
-  local line value sq="'\\''"; line=$(grep -E "^${1}=" "$ENV_FILE" | tail -n1) || return 1
-  value="${line#*=}"
-  if [[ "$value" == \'*\' ]]; then value="${value:1:${#value}-2}"; value="${value//"$sq"/\'}"
-  elif [[ "$value" == \"*\" ]]; then
-    value="${value:1:${#value}-2}"
-    [[ "$value" == *[\\\$\"]* ]] && return 1
-  fi
-  printf '%s' "$value"
-}
-
 ask() {
-  local key="$1" prompt="$2" current input s=$'\001' e=$'\002' p rc=0
-  current=$(_existing "$key" || true)
-  p="  $s$BOLD$e$prompt$s$RESET$e "
-  [[ -n "$current" ]] && p+="$s$DIM$e[Enter keeps current]$s$RESET$e "
-  read -e -r -p "$p" input || rc=1
-  if (( rc )) && [[ -z "$input" ]]; then return 1; fi
-  [[ -z "$input" && -n "$current" ]] && input="$current"
+  local key="$1" prompt="$2" input s=$'\001' e=$'\002'
+  read -e -r -p "  $s$BOLD$e$prompt$s$RESET$e " input || true
   printf -v "$key" '%s' "$input"
 }
 
 ask_secret() {
-  local key="$1" prompt="$2" current input rc=0
-  current=$(_existing "$key" || true)
-  if [[ -n "$current" ]]; then
-    printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
-  else
-    printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
-  fi
-  read -rs input || rc=1
+  local key="$1" prompt="$2" input
+  printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+  read -rs input || true
   printf '\n'
-  if (( rc )) && [[ -z "$input" ]]; then return 1; fi
-  [[ -z "$input" && -n "$current" ]] && input="$current"
   printf -v "$key" '%s' "$input"
+}
+
+list() {
+  local item
+  for item in "$@"; do note "    $item"; done
 }
 
 finish() {
   _clear
-  printf '\n%s%s  ✓ Setup complete%s\n' "$BOLD" "$GREEN" "$RESET"
-  (( ${#WRITTEN_SECRET[@]} )) && note "set ${#WRITTEN_SECRET[@]} GitHub secret(s): ${WRITTEN_SECRET[*]}"
+  printf '\n%s%s  ✓ Done%s\n' "$BOLD" "$GREEN" "$RESET"
+  (( ${#WRITTEN_SECRET[@]} )) && note "stored BUILD_LOG_TOKEN in: ${WRITTEN_SECRET[*]}"
   if (( ${#SKIPPED[@]} )); then
     printf '\n'; warn "still to do by hand:"
     for s in "${SKIPPED[@]}"; do note "  - $s"; done
@@ -124,17 +105,41 @@ NOTIFY_TEMPLATE="$SCRIPT_DIR/../templates/notify-portfolio.yml"
 NOTIFY_PATH=".github/workflows/notify-portfolio.yml"
 
 repositories_with_a_build_log() {
-  grep -o 'buildLog: { repository: "[^"]*"' "$PROJECTS_FILE" | sed 's/.*repository: "\(.*\)"/\1/'
+  grep -o 'buildLog: { repository: "[^"]*"' "$PROJECTS_FILE" | sed 's/.*repository: "\(.*\)"/\1/' | sort -u
+}
+
+is_switched_on() {
+  grep -qF "buildLog: { repository: \"$1\" }" "$PROJECTS_FILE"
+}
+
+has_secret() {
+  gh secret list --repo "$1" 2>/dev/null | grep -q '^BUILD_LOG_TOKEN[[:space:]]'
+}
+
+has_action() {
+  gh api "repos/$1/contents/$NOTIFY_PATH" --jq .sha >/dev/null 2>&1
+}
+
+is_repo_name() {
+  [[ "$1" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+}
+
+mark() {
+  if "$@"; then printf '%s✓%s' "$GREEN" "$RESET"; else printf '%s–%s' "$YELLOW" "$RESET"; fi
+}
+
+token_can_read() {
+  GH_TOKEN="$1" gh api "repos/$2/pulls?state=closed&per_page=1" >/dev/null 2>&1
 }
 
 set_secret_in() {
-  local repo="$1" name="$2" value="$3"
-  if printf '%s' "$value" | gh secret set "$name" --repo "$repo" >/dev/null 2>&1; then
-    WRITTEN_SECRET+=("$name in $repo")
-    printf '  %s✓ set%s %s in %s\n' "$GREEN" "$RESET" "$name" "$repo"
+  local repo="$1"
+  if printf '%s' "$BUILD_LOG_TOKEN" | gh secret set BUILD_LOG_TOKEN --repo "$repo" >/dev/null 2>&1; then
+    WRITTEN_SECRET+=("$repo")
+    done_line "stored in $repo"
   else
-    SKIPPED+=("secret $name in $repo (gh secret set $name --repo $repo)")
-    warn "could not set $name in $repo"
+    SKIPPED+=("store the token in $repo: gh secret set BUILD_LOG_TOKEN --repo $repo")
+    warn "could not store the token in $repo"
   fi
 }
 
@@ -146,7 +151,7 @@ copy_notify_workflow() {
     -f message="Tell the portfolio about every merged pull request"
     -f content="$content")
   [[ -n "$sha" ]] && args+=(-f sha="$sha")
-  gh api "${args[@]}" >/dev/null
+  gh api "${args[@]}" >/dev/null 2>&1
 }
 
 run_wizard() {
@@ -158,109 +163,198 @@ if ! command -v gh >/dev/null 2>&1 || ! gh auth status >/dev/null 2>&1; then
   exit 1
 fi
 
-banner "Connect a project to the portfolio's build log"
+banner "Connect projects to the portfolio's build log"
 
-stage "Choose the project"
-say "Which repository should get a build log on its case page?"
-say "Already connected: $(repositories_with_a_build_log | tr '\n' ' ')"
+stage "Choose the projects"
+mapfile -t SWITCHED_ON < <(repositories_with_a_build_log)
+SUGGESTED=()
+if (( ${#SWITCHED_ON[@]} )); then
+  say "Projects switched on in src/data/projects.ts:"
+  printf '\n  %-42s %s  %s\n' "Repository" "Token" "Action"
+  for repo in "${SWITCHED_ON[@]}"; do
+    printf '  %-42s   %s      %s\n' "$repo" "$(mark has_secret "$repo")" "$(mark has_action "$repo")"
+    if ! has_secret "$repo" || ! has_action "$repo"; then SUGGESTED+=("$repo"); fi
+  done
+  printf '\n'
+fi
+say "Which repositories do you want to connect now? Write one or more, with spaces between."
+if (( ${#SUGGESTED[@]} )); then
+  note "Press Enter to take the ones that are missing something: ${SUGGESTED[*]}"
+fi
 while true; do
-  ask PROJECT_REPO "Repository (owner/name, e.g. DelucaGit/UniClean-Website):"
-  if gh repo view "$PROJECT_REPO" --json nameWithOwner >/dev/null 2>&1; then
-    break
+  ask ANSWER "Repositories (owner/name):"
+  if [[ -z "$ANSWER" ]]; then
+    PROJECT_REPOS=("${SUGGESTED[@]}")
+  else
+    read -r -a PROJECT_REPOS <<< "$ANSWER"
   fi
-  warn "GitHub does not know $PROJECT_REPO, or you cannot see it. Try again."
+  if (( ${#PROJECT_REPOS[@]} == 0 )); then
+    warn "Nothing to connect. Write at least one repository."
+    continue
+  fi
+  ALL_FOUND=1
+  for repo in "${PROJECT_REPOS[@]}"; do
+    if ! is_repo_name "$repo" || ! gh repo view "$repo" --json nameWithOwner >/dev/null 2>&1; then
+      warn "GitHub does not know $repo, or you cannot see it."
+      ALL_FOUND=0
+    fi
+  done
+  (( ALL_FOUND )) && break
+  say "Try again."
 done
-CONNECTED_REPOS=$( { repositories_with_a_build_log; printf '%s\n' "$PROJECT_REPO"; } | sort -u)
+say "Connecting:"
+list "${PROJECT_REPOS[@]}"
+pause
 
-stage "Fine-grained token"
-say "One token does two jobs: it sends the dispatch to the portfolio and reads"
-say "the merged pull requests of every connected repository, private ones too."
+stage "The token"
+say "One token, 'Portfolio build log', sends the dispatch to the portfolio and"
+say "reads the merged pull requests of every connected repository."
 open_url "https://github.com/settings/personal-access-tokens"
-say "If a token called 'Portfolio build log' is already in the list:"
-step "Open it, click Edit, and add $PROJECT_REPO under Repository access. Save."
-step "Its value is shown only once, so click 'Regenerate token' and copy the new value."
-note "The next stage stores the new value everywhere, so the old one can go."
-say "Otherwise click 'Generate new token' and fill in:"
-step "Token name: Portfolio build log. Resource owner: DelucaGit."
-step "Expiration: the longest you are comfortable with. Note the date."
-step "Repository access: Only select repositories, and pick all of these:"
-note "    $PORTFOLIO_REPO"
-while IFS= read -r repo; do note "    $repo"; done <<< "$CONNECTED_REPOS"
-step "Repository permissions: Contents → Read and write, Pull requests → Read-only."
-note "A fine-grained token gives every repository it picks the same permissions, and this repository needs write to commit the build log."
-note "Metadata → Read-only is added by itself. Leave everything else as it is."
-step "Click 'Generate token' and copy it."
+REGENERATED=0
+if confirm "Do you already have a token called 'Portfolio build log'?"; then
+  if confirm "Does it already reach all of these repositories: ${PROJECT_REPOS[*]}?"; then
+    done_line "no change to the token"
+  else
+    step "Open 'Portfolio build log' and click Edit."
+    step "Under Repository access, add the ones that are missing:"
+    list "${PROJECT_REPOS[@]}"
+    step "Click 'Update'. The token keeps its value."
+    pause "Press Enter when it is saved"
+  fi
+  if confirm "Do you have the token's value saved somewhere?"; then
+    done_line "you can paste the saved value"
+  else
+    say "GitHub shows a value only once, so make a new one:"
+    step "Open 'Portfolio build log' and click 'Regenerate token'. Copy the new value."
+    note "The old value stops working at once, so the next stage stores the new"
+    note "one in the portfolio and in every connected repository."
+    REGENERATED=1
+    pause "Press Enter when you have copied it"
+  fi
+else
+  say "Click 'Generate new token' and fill in:"
+  step "Token name: Portfolio build log. Resource owner: DelucaGit."
+  step "Expiration: the longest you are comfortable with. Note the date."
+  step "Repository access: Only select repositories, and pick all of these:"
+  list "$PORTFOLIO_REPO" "${SWITCHED_ON[@]}" "${PROJECT_REPOS[@]}"
+  step "Repository permissions: Contents → Read and write, Pull requests → Read-only."
+  note "A fine-grained token gives every repository it picks the same permissions,"
+  note "and the portfolio needs write to commit the build log."
+  note "Metadata → Read-only is added by itself. Leave everything else as it is."
+  step "Click 'Generate token' and copy it."
+  REGENERATED=1
+  pause "Press Enter when you have copied it"
+fi
 while true; do
-  ask_secret BUILD_LOG_TOKEN "Paste the token:"
-  if GH_TOKEN="$BUILD_LOG_TOKEN" gh api "repos/$PROJECT_REPO/pulls?state=closed&per_page=1" >/dev/null 2>&1; then
-    printf '  %s✓ the token can read%s %s\n' "$GREEN" "$RESET" "$PROJECT_REPO"
+  ask_secret BUILD_LOG_TOKEN "Paste the token (it is not shown):"
+  CANNOT_READ=()
+  for repo in "${PROJECT_REPOS[@]}"; do
+    token_can_read "$BUILD_LOG_TOKEN" "$repo" || CANNOT_READ+=("$repo")
+  done
+  if (( ${#CANNOT_READ[@]} == 0 )); then
+    done_line "the token can read all of them"
     break
   fi
-  warn "The token cannot read the pull requests of $PROJECT_REPO. Check its repositories and permissions, then paste it again."
+  warn "The token cannot read: ${CANNOT_READ[*]}"
+  say "Check its repositories and permissions on GitHub, then paste it again."
 done
 
 stage "Store the token as a secret"
-say "BUILD_LOG_TOKEN is stored in the portfolio and in every connected repository:"
-note "    $PORTFOLIO_REPO"
-while IFS= read -r repo; do note "    $repo"; done <<< "$CONNECTED_REPOS"
-if confirm "Store it in all of them now?"; then
-  set_secret_in "$PORTFOLIO_REPO" BUILD_LOG_TOKEN "$BUILD_LOG_TOKEN"
-  while IFS= read -r repo; do
-    set_secret_in "$repo" BUILD_LOG_TOKEN "$BUILD_LOG_TOKEN"
-  done <<< "$CONNECTED_REPOS"
+if (( REGENERATED )); then
+  mapfile -t STORE_IN < <(printf '%s\n' "$PORTFOLIO_REPO" "${SWITCHED_ON[@]}" "${PROJECT_REPOS[@]}" | sort -u)
+  say "The value is new, so it goes everywhere:"
 else
-  SKIPPED+=("BUILD_LOG_TOKEN in $PORTFOLIO_REPO and the connected repositories")
+  STORE_IN=()
+  for repo in "$PORTFOLIO_REPO" "${PROJECT_REPOS[@]}"; do
+    has_secret "$repo" || STORE_IN+=("$repo")
+  done
+  say "Repositories that do not have the token yet:"
 fi
-pause "Press Enter to continue"
-
-stage "Copy the Action into $PROJECT_REPO"
-say "The project needs $NOTIFY_PATH: on every merged pull request it tells the"
-say "portfolio to update the build log. This repository keeps the original in"
-say "templates/notify-portfolio.yml."
-note "The wizard can commit it straight to the default branch of $PROJECT_REPO."
-note "If that repository wants an issue and a pull request for it, say no and copy it by hand."
-if confirm "Commit $NOTIFY_PATH to $PROJECT_REPO now?"; then
-  if copy_notify_workflow "$PROJECT_REPO"; then
-    printf '  %s✓ committed%s %s to %s\n' "$GREEN" "$RESET" "$NOTIFY_PATH" "$PROJECT_REPO"
+if (( ${#STORE_IN[@]} == 0 )); then
+  done_line "all of them have it already"
+else
+  list "${STORE_IN[@]}"
+  if confirm "Store it in these now?"; then
+    for repo in "${STORE_IN[@]}"; do set_secret_in "$repo"; done
   else
-    warn "GitHub refused the commit. Writing a workflow file needs the workflow scope:"
-    note "    gh auth refresh -s workflow"
-    SKIPPED+=("copy templates/notify-portfolio.yml to $NOTIFY_PATH in $PROJECT_REPO")
+    for repo in "${STORE_IN[@]}"; do
+      SKIPPED+=("store the token in $repo: gh secret set BUILD_LOG_TOKEN --repo $repo")
+    done
   fi
-else
-  SKIPPED+=("copy templates/notify-portfolio.yml to $NOTIFY_PATH in $PROJECT_REPO")
 fi
-pause "Press Enter to continue"
+pause
 
-stage "Switch the project on"
-if grep -q "buildLog: { repository: \"$PROJECT_REPO\" }" "$PROJECTS_FILE"; then
-  printf '  %s✓ already switched on%s in src/data/projects.ts\n' "$GREEN" "$RESET"
-else
+stage "Copy the Action into the projects"
+say "Each project needs $NOTIFY_PATH: on every merged pull request it tells"
+say "the portfolio to update the build log. The original is templates/notify-portfolio.yml."
+NEW_ACTION=()
+for repo in "${PROJECT_REPOS[@]}"; do
+  if has_action "$repo"; then
+    done_line "$repo has it already"
+  else
+    NEW_ACTION+=("$repo")
+  fi
+done
+if (( ${#NEW_ACTION[@]} )); then
+  say "Missing in:"
+  list "${NEW_ACTION[@]}"
+  note "The wizard commits it straight to each repository's default branch."
+  note "If a repository wants an issue and a pull request for it, say no and copy it by hand."
+  if confirm "Commit it to these now?"; then
+    for repo in "${NEW_ACTION[@]}"; do
+      if copy_notify_workflow "$repo"; then
+        done_line "committed to $repo"
+      else
+        warn "GitHub refused the commit to $repo."
+        note "Writing a workflow file needs the workflow scope: gh auth refresh -s workflow"
+        note "That lets your gh login write workflow files from now on."
+        SKIPPED+=("copy templates/notify-portfolio.yml to $NOTIFY_PATH in $repo")
+      fi
+    done
+  else
+    for repo in "${NEW_ACTION[@]}"; do
+      SKIPPED+=("copy templates/notify-portfolio.yml to $NOTIFY_PATH in $repo")
+    done
+  fi
+fi
+pause
+
+stage "Switch the projects on"
+NOT_ON=()
+for repo in "${PROJECT_REPOS[@]}"; do
+  if is_switched_on "$repo"; then
+    done_line "$repo is switched on in src/data/projects.ts"
+  else
+    NOT_ON+=("$repo")
+  fi
+done
+if (( ${#NOT_ON[@]} )); then
   say "The portfolio only fetches projects that have a buildLog in src/data/projects.ts."
-  step "Open an issue in $PORTFOLIO_REPO: 'Show the build log for <project>'."
-  step "On a branch, add this line to the project in src/data/projects.ts:"
-  note "    buildLog: { repository: \"$PROJECT_REPO\" },"
+  step "Open an issue in $PORTFOLIO_REPO, and on a branch add to each project:"
+  for repo in "${NOT_ON[@]}"; do
+    note "    buildLog: { repository: \"$repo\" },"
+    SKIPPED+=("switch $repo on in src/data/projects.ts (issue, branch, pull request)")
+  done
   step "Open a pull request with 'Closes #<issue>' and merge it to main."
-  SKIPPED+=("switch $PROJECT_REPO on in src/data/projects.ts (issue, branch, pull request)")
 fi
 pause "Press Enter when the change is on main, or to skip for now"
 
-stage "Try the whole chain"
-say "The dispatch only reaches workflows on main. Once update-build-log.yml and"
-say "the buildLog line are on main, a manual run fetches the whole history."
+stage "Fill the build logs"
+say "A manual run fetches the whole history of every switched-on project."
+note "It only sees projects whose buildLog line is on main."
 if confirm "Run 'Update the build log' on $PORTFOLIO_REPO now?"; then
   if gh workflow run update-build-log.yml --repo "$PORTFOLIO_REPO" >/dev/null 2>&1; then
-    printf '  %s✓ started%s the workflow\n' "$GREEN" "$RESET"
+    done_line "started the workflow"
     open_url "https://github.com/$PORTFOLIO_REPO/actions/workflows/update-build-log.yml"
     step "A run that changes the log commits 'Update build log from a manual run' to main."
   else
-    warn "GitHub could not start the workflow. Is update-build-log.yml on main yet?"
+    warn "GitHub could not start the workflow."
     SKIPPED+=("gh workflow run update-build-log.yml --repo $PORTFOLIO_REPO")
   fi
 else
   SKIPPED+=("gh workflow run update-build-log.yml --repo $PORTFOLIO_REPO")
 fi
-say "From now on, every merged pull request in $PROJECT_REPO updates the build log."
+say "From now on, every merged pull request in these repositories updates the build log."
 pause "Press Enter to finish"
 
 finish
