@@ -30,6 +30,9 @@ jobs:
       - name: Type check scripts
         run: npm run typecheck:scripts
 
+      - name: Test scripts
+        run: npm run test:scripts
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
 

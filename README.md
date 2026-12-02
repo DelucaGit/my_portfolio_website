@@ -18,8 +18,14 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run test:e2e:specs -- <specs>` | Runs only the named specs, in Chromium, against the `out/` that is already built |
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
+| `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
+| `npm run test:scripts` | Tests the scripts in `scripts/` with Node's own test runner, against recorded GitHub answers |
 
-Node 22.18 or newer is needed (`check:sites` imports a TypeScript file directly). The GitHub workflow uses Node 24.
+Node 22.18 or newer is needed (`check:sites` and `update:build-log` import TypeScript files directly). The GitHub workflow uses Node 24.
+
+### Filling the build log by hand
+
+`npm run update:build-log` reads the merged pull requests of every project with `buildLog` in `src/data/projects.ts` and rewrites `src/data/build-log.json`. Set `BUILD_LOG_TOKEN` to a fine-grained token that can read the pull requests of those repositories, private ones included. If nothing new was merged, the file is not touched. If GitHub does not answer for one repository, nothing is written.
 
 ### Why `--webpack`
 
