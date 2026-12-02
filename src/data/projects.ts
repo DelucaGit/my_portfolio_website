@@ -62,9 +62,8 @@ export type Project = {
   year: number;
   stack: string[];
 
-  /** The main picture: a file name in the project's folder */
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
 
   /** Recorded walkthrough for the featured card. Without one the card shows `image`. */
   walkthrough?: ProjectWalkthrough;
@@ -77,7 +76,7 @@ export type Project = {
     role?: string;
     client?: string;
     industry?: string;
-    media: ProjectMedia;
+    media?: ProjectMedia;
     seo: {
       title?: string;
       description: string;

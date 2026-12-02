@@ -365,6 +365,10 @@ POST /api/posts/7/comments 201`,
       siteEnded: "Kunden har avslutat projektet",
       code: "Kod på GitHub",
     },
+    newProject: {
+      mark: "Nytt · pågår",
+      landscape: "Målat landskap, ännu ingen bild av",
+    },
     /** The projects under the featured one on the start page. */
     more: {
       heading: "Fler projekt",

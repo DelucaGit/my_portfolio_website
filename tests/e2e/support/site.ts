@@ -1,7 +1,11 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import { projects as projectData, type Project } from "@/data/projects";
+import {
+  projects as projectData,
+  type Project,
+  type ProjectMedia,
+} from "@/data/projects";
 import {
   getAllProjects,
   getFeaturedProject,
@@ -19,6 +23,15 @@ import {
  * out.
  */
 export type { Project };
+
+export type PicturedProject = Project & {
+  image: string;
+  imageAlt: string;
+  detail: { media: ProjectMedia };
+};
+
+export const hasPicture = (project: Project): project is PicturedProject =>
+  Boolean(project.image && project.imageAlt && project.detail.media);
 
 /** The project's own data for a view. */
 function dataOf(view: ProjectView): Project {

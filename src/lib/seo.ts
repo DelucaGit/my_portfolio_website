@@ -74,13 +74,13 @@ export function getProjectMetadata(casePage: CasePage): Metadata {
       description,
       url: caseHref,
       type: "article",
-      images: [{ url: image.src, alt: image.alt }],
+      ...(image && { images: [{ url: image.src, alt: image.alt }] }),
     },
     twitter: {
-      card: "summary_large_image",
+      card: image ? "summary_large_image" : "summary",
       title,
       description,
-      images: [image.src],
+      ...(image && { images: [image.src] }),
     },
     alternates: {
       canonical: caseHref,

@@ -11,6 +11,7 @@ import { join } from "node:path";
 import type { SiteCheckResult } from "@/lib/site-check";
 import { endedCast } from "./ended-site";
 import { otherFeaturedProject } from "./featured-site";
+import { newProject } from "./new-project";
 
 /**
  * Playwright's global setup: makes sure the two extra copies of the site
@@ -98,12 +99,13 @@ export default function buildTestSites() {
 
   // The site with another featured project.
   const featured = otherFeaturedProject().slug;
+  const fresh = JSON.stringify(newProject());
   buildCopy(
     "out-featured",
     "the site with another featured project",
     // An empty SITE_CHECK_FILE means the default file, and the warning above
     // covers that one.
-    { E2E_FEATURED_PROJECT: featured },
-    JSON.stringify({ featured }),
+    { E2E_FEATURED_PROJECT: featured, E2E_NEW_PROJECT: fresh },
+    JSON.stringify({ featured, fresh }),
   );
 }

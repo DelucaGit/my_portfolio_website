@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Project } from "@/data/projects";
 import type { CheckedSite, SiteCheckResult } from "./site-check";
 
 /**
@@ -21,6 +22,7 @@ export type BuildInputs = {
    * (next.config.ts). Hostinger's build never does.
    */
   featuredForTest?: string;
+  newProjectForTest?: Project;
   /** What the link check wrote, keyed by address. Empty without a file. */
   checkedSites: Record<string, CheckedSite>;
 };
@@ -32,9 +34,15 @@ export function getBuildInputs(): BuildInputs {
   inputs ??= {
     endedForTest: process.env.E2E_ENDED_PROJECT || undefined,
     featuredForTest: process.env.E2E_FEATURED_PROJECT || undefined,
+    newProjectForTest: readNewProjectForTest(),
     checkedSites: readCheckedSites(),
   };
   return inputs;
+}
+
+function readNewProjectForTest(): Project | undefined {
+  const json = process.env.E2E_NEW_PROJECT;
+  return json ? (JSON.parse(json) as Project) : undefined;
 }
 
 /**

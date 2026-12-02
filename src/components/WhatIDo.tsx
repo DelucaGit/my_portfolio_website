@@ -8,6 +8,7 @@ import {
 import { fillText } from "@/lib/placeholders";
 import shared from "@/styles/shared.module.css";
 import section from "@/styles/homeSection.module.css";
+import { NewProjectLandscape } from "./projects/NewProject";
 import SiteLink from "./SiteLink";
 import { BrowserWindow } from "./ui/BrowserWindow";
 import { PaintedScene, type PaintingPalette } from "./ui/Painting";
@@ -52,14 +53,22 @@ function ProjectWindow({
   return (
     <div className={className}>
       <BrowserWindow title={host} size="compact">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={styles.shot}
-          src={image.src}
-          alt={image.alt}
-          loading="lazy"
-          decoding="async"
-        />
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className={styles.shot}
+            src={image.src}
+            alt={image.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <NewProjectLandscape
+            name={project.name}
+            palette={project.landscape}
+            className={styles.shot}
+          />
+        )}
       </BrowserWindow>
     </div>
   );

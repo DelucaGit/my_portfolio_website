@@ -57,13 +57,12 @@ export type CaseContent = {
   summary?: string;
   /** The landscape behind the first picture */
   palette: PaintingPalette;
-  /** The first picture, shown in a browser window */
-  hero: Picture;
+  hero: Picture | null;
   sections: CaseSection[];
 };
 
 /** Neighbouring projects get different landscapes behind their first picture. */
-function paletteFor(position: number): PaintingPalette {
+export function paletteFor(position: number): PaintingPalette {
   return PAINTING_PALETTE_NAMES[
     Math.max(position, 0) % PAINTING_PALETTE_NAMES.length
   ];
@@ -123,7 +122,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.video) {
+  if (media?.video) {
     sections.push({
       kind: "video",
       ...sectionTexts(media.videoCopy, text.video),
@@ -132,7 +131,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.feature) {
+  if (media?.feature) {
     sections.push({
       kind: "row",
       label: text.feature.eyebrow,
@@ -143,7 +142,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.mobile.length > 0) {
+  if (media && media.mobile.length > 0) {
     sections.push({
       kind: "phones",
       label: text.mobile.eyebrow,
@@ -153,7 +152,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.desktop) {
+  if (media?.desktop) {
     sections.push({
       kind: "row",
       ...sectionTexts(media.desktopCopy, text.desktop),
@@ -163,7 +162,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.fullPage) {
+  if (media?.fullPage) {
     sections.push({
       kind: "fullPage",
       ...sectionTexts(media.fullPageCopy, text.fullPage),
@@ -172,7 +171,7 @@ export function buildCaseContent(
     });
   }
 
-  if (media.gallery && media.gallery.length > 0) {
+  if (media?.gallery && media.gallery.length > 0) {
     sections.push({
       kind: "gallery",
       ...sectionTexts(media.galleryCopy, text.gallery),
@@ -183,7 +182,7 @@ export function buildCaseContent(
 
   // The closing picture borrows the feature's shared texts: it is a detail
   // of the same kind.
-  if (media.closing) {
+  if (media?.closing) {
     sections.push({
       kind: "row",
       ...sectionTexts(media.closingCopy, text.feature),
@@ -205,7 +204,7 @@ export function buildCaseContent(
     facts,
     summary: detail.overview[0] || undefined,
     palette: paletteFor(position),
-    hero: media.hero,
+    hero: media?.hero ?? null,
     sections,
   };
 }

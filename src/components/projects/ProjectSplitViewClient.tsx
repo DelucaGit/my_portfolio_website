@@ -12,9 +12,10 @@ import {
 import SiteLink from "@/components/SiteLink";
 import { ArrowOut } from "@/components/ui/ArrowOut";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
-import { PaintedScene } from "@/components/ui/Painting";
+import { Painting, PaintedScene } from "@/components/ui/Painting";
 import { site } from "@/data/site";
 import shared from "@/styles/shared.module.css";
+import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import styles from "./ProjectSplitView.module.css";
 import type { SplitViewProject } from "./ProjectSplitView";
 import VisitSiteLink from "./VisitSiteLink";
@@ -87,8 +88,8 @@ function useHydrating(): boolean {
 
 const twoDigits = (n: number) => String(n).padStart(2, "0");
 
-const srcSet = (project: SplitViewProject) =>
-  `${project.preview.small} 640w, ${project.preview.large} 1280w`;
+const srcSet = ({ preview }: SplitViewProject) =>
+  preview ? `${preview.small} 640w, ${preview.large} 1280w` : undefined;
 
 const screenshotAlt = (project: SplitViewProject) =>
   `${site.projects.splitView.screenshot} ${project.name}`;
@@ -316,16 +317,16 @@ function PreviewShot({ projects, active, on }: PreviewShotProps) {
 
     for (let n = active - FETCH_AHEAD; n <= active + FETCH_AHEAD; n++) {
       const near = projects[n];
-      if (!near || n === active || fetched.current.has(n)) continue;
+      if (!near?.preview || n === active || fetched.current.has(n)) continue;
       const image = new Image();
       image.sizes = SHOT_SIZES;
-      image.srcset = srcSet(near);
+      image.srcset = srcSet(near) ?? "";
       image.src = near.preview.large;
       fetched.current.set(n, image);
     }
 
     state.arrive[back] = null;
-    if (state.holds[state.front] === active) return;
+    if (!project.preview || state.holds[state.front] === active) return;
 
     // Finish a fade that is still running, so the layer below can change unseen.
     frontImage.style.transition = "none";
@@ -350,11 +351,12 @@ function PreviewShot({ projects, active, on }: PreviewShotProps) {
       if (backImage.complete && backImage.naturalWidth > 0) arrive();
     } else {
       state.holds[back] = active;
-      backImage.srcset = srcSet(project);
+      backImage.srcset = srcSet(project) ?? "";
       backImage.src = project.preview.large;
     }
   }, [projects, active, on]);
 
+  const shown = projects[active];
   const loadedA = () => stack.current.arrive[0]?.();
   const loadedB = () => stack.current.arrive[1]?.();
 
@@ -363,12 +365,12 @@ function PreviewShot({ projects, active, on }: PreviewShotProps) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={layerA}
-        src={first.preview.large}
+        src={first.preview?.large}
         srcSet={srcSet(first)}
         sizes={SHOT_SIZES}
         width={1280}
         height={640}
-        alt={screenshotAlt(first)}
+        alt={first.preview ? screenshotAlt(first) : ""}
         style={{ opacity: 1 }}
         loading="lazy"
         decoding="async"
@@ -384,6 +386,13 @@ function PreviewShot({ projects, active, on }: PreviewShotProps) {
         decoding="async"
         onLoad={loadedB}
       />
+      {shown?.isNew && (
+        <NewProjectLandscape
+          name={shown.name}
+          palette={shown.landscape}
+          className={styles.landscape}
+        />
+      )}
     </div>
   );
 }
@@ -467,21 +476,26 @@ export default function ProjectSplitViewClient({
               aria-current={split && index === shown ? "true" : undefined}
             >
               <span className={styles.thumb}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.preview.small}
-                  width={640}
-                  height={320}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
+                {item.preview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.preview.small}
+                    width={640}
+                    height={320}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <Painting palette={item.landscape} />
+                )}
               </span>
               <span className={styles.number} aria-hidden="true">
                 {twoDigits(index + 1)}
               </span>
               <span className={styles.text}>
                 <span className={styles.name}>{item.name}</span>
+                {item.isNew && <NewProjectMark />}
                 <span className={styles.about}>
                   <span className={styles.year}>{item.year}</span>{" "}
                   {item.tagline}

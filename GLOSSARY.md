@@ -35,7 +35,7 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 | Sektioner | case sections | The case page's parts, in order, with their fallback texts already chosen | `CaseSection` in `src/lib/case-page.ts`, `sections` in `CasePage` |
 | Sidans eget innehåll | case content | What a case page holds apart from the project views: search engine texts, the facts line, the summary, the landscape, the first picture, the sections. Built from the project's data; `getCasePage()` adds the project's view and the neighbours | `CaseContent`, `buildCaseContent()` in `src/lib/case-page.ts` |
 | Slug | slug | A project's id: its address, its folder and its file names | `ProjectSlug` |
-| Nytt projekt | new project | A project that has no picture yet, often one that was an idea until lately. Shown everywhere like any project, with its landscape in place of the picture and a mark, "Nytt · pågår", so the visitor knows why it looks bare. The mark goes away when the picture comes | Not built yet (#116) |
+| Nytt projekt | new project | A project that has no picture yet, often one that was an idea until lately. Shown everywhere like any project, with its landscape in place of the picture and a mark, "Nytt · pågår", so the visitor knows why it looks bare. The mark goes away when the picture comes | `isNew` and `landscape` in `ProjectView`, `NewProjectMark`, `NewProjectLandscape` |
 
 ## An idea
 

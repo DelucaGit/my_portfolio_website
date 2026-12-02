@@ -8,9 +8,11 @@ import { getAdjacent } from "./adjacent";
 import { getBuildInputs } from "./build-inputs";
 import {
   buildCaseContent,
+  paletteFor,
   type CaseContent,
   type CaseSection,
 } from "./case-page";
+import type { PaintingPalette } from "./painting-palettes";
 import { withoutProtocol } from "./contact";
 import {
   getProjectFiles,
@@ -19,7 +21,13 @@ import {
   type WalkthroughFilms,
 } from "./project-files";
 
-export type { CaseSection, Picture, ProjectSlug, ProjectPreview };
+export type {
+  CaseSection,
+  PaintingPalette,
+  Picture,
+  ProjectSlug,
+  ProjectPreview,
+};
 
 /**
  * The project layer hands out only what is ready to show: a project view
@@ -29,16 +37,13 @@ export type { CaseSection, Picture, ProjectSlug, ProjectPreview };
  * that needs something new of a project gets a new field in the view.
  */
 
-/**
- * The projects in src/data/projects.ts. In the tests' build with an ended
- * project (E2E_ENDED_PROJECT, see src/lib/build-inputs.ts), that project
- * carries `siteStatus: "ended"`, as if the line were in the data file, so the
- * real field is what the test exercises.
- */
 const projects: Project[] = (() => {
-  const { endedForTest } = getBuildInputs();
-  if (!endedForTest) return projectData;
-  return projectData.map((project) =>
+  const { endedForTest, newProjectForTest } = getBuildInputs();
+  const listed: Project[] = newProjectForTest
+    ? [newProjectForTest, ...projectData]
+    : projectData;
+  if (!endedForTest) return listed;
+  return listed.map((project) =>
     project.slug === endedForTest
       ? { ...project, siteStatus: "ended" as const }
       : project,
@@ -184,13 +189,10 @@ export type ProjectView = {
   site: ProjectSite;
   /** Empty when the project has no public code */
   githubUrl: string;
-  /** The 2:1 screenshot, versioned */
-  preview: ProjectPreview;
-  /**
-   * The project's main picture, versioned: shown where it has no film, and
-   * the picture a share preview uses
-   */
-  image: Picture;
+  preview: ProjectPreview | null;
+  image: Picture | null;
+  isNew: boolean;
+  landscape: PaintingPalette;
   /** The recorded walkthrough with versioned files, or null without one */
   walkthrough: Walkthrough | null;
   facts: {
@@ -218,7 +220,11 @@ function toProjectView(project: Project): ProjectView {
     site: getProjectSite(project),
     githubUrl: project.githubUrl,
     preview: files.preview,
-    image: { src: files.image, alt: project.imageAlt },
+    image: files.image ? { src: files.image, alt: project.imageAlt ?? "" } : null,
+    isNew: !files.image,
+    landscape: paletteFor(
+      getProjectsNewestFirst().findIndex(({ slug }) => slug === project.slug),
+    ),
     walkthrough: getProjectWalkthrough(project, files.films),
     facts: {
       type: project.tags.join(" · "),

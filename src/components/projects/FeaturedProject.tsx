@@ -6,6 +6,7 @@ import { site } from "@/data/site";
 import { getFeaturedProject } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
 import styles from "./FeaturedProject.module.css";
+import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import VisitSiteLink from "./VisitSiteLink";
 import WalkthroughFilm from "./WalkthroughFilm";
 
@@ -33,13 +34,19 @@ export default function FeaturedProject() {
               label={`${copy.filmLabel} ${view.name}`}
               steps={walkthrough.steps}
             />
-          ) : (
+          ) : view.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               className={`${styles.shot} ${styles.still}`}
               src={view.image.src}
               alt={view.image.alt}
               decoding="async"
+            />
+          ) : (
+            <NewProjectLandscape
+              name={view.name}
+              palette={view.landscape}
+              className={`${styles.shot} ${styles.still}`}
             />
           )}
         </BrowserWindow>
@@ -58,6 +65,7 @@ export default function FeaturedProject() {
         <h3 id={titleId} className={styles.name}>
           {view.name}
         </h3>
+        {view.isNew && <NewProjectMark />}
         <p className={styles.tagline}>{view.tagline}</p>
         <p className={styles.links}>
           <SiteLink

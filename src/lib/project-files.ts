@@ -42,24 +42,22 @@ export type WalkthroughFilms = {
 
 /** Every file a project shows, versioned. */
 export type ProjectFiles = {
-  preview: ProjectPreview;
-  /** The main picture */
-  image: string;
+  preview: ProjectPreview | null;
+  image: string | null;
   /** The walkthrough's films, or null when the project has none */
   films: WalkthroughFilms | null;
-  /** The case page's pictures: the data's media with every file resolved */
-  caseMedia: ProjectMedia;
+  caseMedia: ProjectMedia | null;
 };
 
-/** The case page's pictures, with every `src` and `poster` made a full path. */
-function resolveCaseMedia(project: Project): ProjectMedia {
+function resolveCaseMedia(project: Project): ProjectMedia | null {
+  const media = project.detail.media;
+  if (!media) return null;
   const folder = folderOf(project);
   const file = (name: string) => asset(`${folder}/${name}`);
   const picture = <T extends { src: string }>(item: T): T => ({
     ...item,
     src: file(item.src),
   });
-  const media = project.detail.media;
   return {
     ...media,
     hero: picture(media.hero),
@@ -80,11 +78,13 @@ export function getProjectFiles(project: Project): ProjectFiles {
   const folder = folderOf(project);
   const filmBase = `/walkthroughs/${project.slug}`;
   return {
-    preview: {
-      large: asset(`/previews/${project.slug}.webp`),
-      small: asset(`/previews/${project.slug}-sm.webp`),
-    },
-    image: asset(`${folder}/${project.image}`),
+    preview: project.image
+      ? {
+          large: asset(`/previews/${project.slug}.webp`),
+          small: asset(`/previews/${project.slug}-sm.webp`),
+        }
+      : null,
+    image: project.image ? asset(`${folder}/${project.image}`) : null,
     films: project.walkthrough
       ? {
           webm: asset(`${filmBase}.webm`),
@@ -120,9 +120,8 @@ export function listProjectFiles(project: Project): string[] {
   const { preview, image, films, caseMedia } = getProjectFiles(project);
   return [
     ...new Set([
-      preview.large,
-      preview.small,
-      image,
+      ...(preview ? [preview.large, preview.small] : []),
+      ...(image ? [image] : []),
       ...(films ? [films.webm, films.mp4, films.poster] : []),
       ...filesIn(caseMedia),
     ]),

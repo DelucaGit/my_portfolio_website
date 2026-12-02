@@ -7,6 +7,7 @@ import { mailHref } from "@/lib/contact";
 import type { CasePage, CaseSection } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
 import styles from "./ProjectCaseStudy.module.css";
+import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import VisitSiteLink from "./VisitSiteLink";
 
 type ProjectCaseStudyProps = {
@@ -241,6 +242,7 @@ export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
         <div className={styles.intro}>
           <p className={styles.label}>{casePage.facts}</p>
           <h1 className={styles.name}>{view.name}</h1>
+          {view.isNew && <NewProjectMark />}
           <p className={styles.tagline}>{view.tagline}</p>
           {summary && <p className={styles.summary}>{summary}</p>}
         </div>
@@ -263,25 +265,34 @@ export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
         )}
       </header>
 
-      <figure className={styles.hero}>
-        <PaintedScene
+      {casePage.hero ? (
+        <figure className={styles.hero}>
+          <PaintedScene
+            palette={casePage.palette}
+            rounded
+            className={styles.stage}
+          >
+            <BrowserWindow title={host}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={casePage.hero.src}
+                alt={casePage.hero.alt}
+                className={styles.heroImage}
+              />
+            </BrowserWindow>
+          </PaintedScene>
+          <figcaption className={styles.caption} aria-hidden="true">
+            {casePage.hero.alt}
+          </figcaption>
+        </figure>
+      ) : (
+        <NewProjectLandscape
+          name={view.name}
           palette={casePage.palette}
           rounded
-          className={styles.stage}
-        >
-          <BrowserWindow title={host}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={casePage.hero.src}
-              alt={casePage.hero.alt}
-              className={styles.heroImage}
-            />
-          </BrowserWindow>
-        </PaintedScene>
-        <figcaption className={styles.caption} aria-hidden="true">
-          {casePage.hero.alt}
-        </figcaption>
-      </figure>
+          className={`${styles.hero} ${styles.landscape}`}
+        />
+      )}
 
       {casePage.sections.map((section, index) => (
         <Section key={index} section={section} host={host} />
