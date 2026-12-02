@@ -99,15 +99,12 @@ export default function buildTestSites() {
     JSON.stringify({ markedEnded: markedEnded.slug, sites }),
   );
 
-  // The site with another featured project.
   const featured = otherFeaturedProject().slug;
   const fresh = JSON.stringify(newProject());
   const forwardedIdea = ideaThatBecameAProject().slug;
   buildCopy(
     "out-featured",
     "the site with another featured project",
-    // An empty SITE_CHECK_FILE means the default file, and the warning above
-    // covers that one.
     {
       E2E_FEATURED_PROJECT: featured,
       E2E_NEW_PROJECT: fresh,

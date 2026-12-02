@@ -9,11 +9,13 @@ import { getBuildInputs } from "./build-inputs";
 import { getBuildLog, type BuildLogEntry } from "./build-log";
 import {
   buildCaseContent,
-  paletteFor,
   type CaseContent,
   type CaseSection,
 } from "./case-page";
-import type { PaintingPalette } from "./painting-palettes";
+import {
+  PAINTING_PALETTE_NAMES,
+  type PaintingPalette,
+} from "./painting-palettes";
 import { withoutProtocol } from "./contact";
 import {
   getProjectFiles,
@@ -65,14 +67,20 @@ function featuredSlug(): ProjectSlug {
   return site.featuredProject;
 }
 
-/** Newest year first; keep original order within the same year. */
-function getProjectsNewestFirst(): Project[] {
-  return [...projects].sort((a, b) => b.year - a.year);
-}
+const projectsNewestFirst: readonly Project[] = [...projects].sort(
+  (a, b) => b.year - a.year,
+);
+
+const landscapes = new Map<string, PaintingPalette>(
+  projectsNewestFirst.map((project, position) => [
+    project.slug,
+    PAINTING_PALETTE_NAMES[position % PAINTING_PALETTE_NAMES.length],
+  ]),
+);
 
 /** Every project, newest first: the project archive's order. */
 export function getAllProjects(): ProjectView[] {
-  return getProjectsNewestFirst().map(toProjectView);
+  return projectsNewestFirst.map(toProjectView);
 }
 
 export function getProjectsInProgress(): ProjectView[] {
@@ -86,7 +94,7 @@ export function getProjectsInProgress(): ProjectView[] {
  */
 export function getHomeProjects(): ProjectView[] {
   const featured = featuredSlug();
-  return getProjectsNewestFirst()
+  return projectsNewestFirst
     .filter((project) => project.slug !== featured)
     .slice(0, site.homeProjectCount - 1)
     .map(toProjectView);
@@ -177,39 +185,25 @@ function getProjectSite(project: Project): ProjectSite {
   return { state: "live", url: project.siteUrl };
 }
 
-/**
- * A project as a visitor sees it, put together in one place: where its case
- * page is, what stands in the address bar, its site, its code, its pictures
- * and its facts. Every file path is already versioned with `asset()`, so the
- * value can go straight into the HTML or to a client component.
- */
 export type ProjectView = {
   slug: string;
   name: string;
   year: number;
   tagline: string;
-  /** The project's case page */
   caseHref: string;
-  /** The text in a browser window's address bar, see `getProjectHost` */
   host: string;
   site: ProjectSite;
-  /** Empty when the project has no public code */
   githubUrl: string;
   preview: ProjectPreview | null;
   image: Picture | null;
   isNew: boolean;
   landscape: PaintingPalette;
-  /** The recorded walkthrough with versioned files, or null without one */
   walkthrough: Walkthrough | null;
   facts: {
-    /** The project's tags: "Next.js · Tailwind · Lokalt" */
     type: string;
-    /** The project's stack: "Next.js · TypeScript · Tailwind CSS" */
     builtWith: string;
   };
-  /** The year and the tags on one line: "2026 · Next.js · Tailwind · Lokalt" */
   yearAndType: string;
-  /** The first two of the stack: what the project is mainly built with */
   mainStack: string[];
   buildLog: BuildLogEntry[];
 };
@@ -229,9 +223,7 @@ function toProjectView(project: Project): ProjectView {
     preview: files.preview,
     image: files.image ? { src: files.image, alt: project.imageAlt ?? "" } : null,
     isNew: !files.image,
-    landscape: paletteFor(
-      getProjectsNewestFirst().findIndex(({ slug }) => slug === project.slug),
-    ),
+    landscape: landscapes.get(project.slug) ?? PAINTING_PALETTE_NAMES[0],
     walkthrough: getProjectWalkthrough(project, files.films),
     facts: {
       type: project.tags.join(" · "),
@@ -254,21 +246,16 @@ export type CasePage = CaseContent & {
   next: ProjectView | null;
 };
 
-/**
- * The case page for a slug from outside the code, such as a page address, or
- * undefined when no project has it. The project's place in the archive's
- * order gives its neighbours and picks the landscape behind the first
- * picture, so neighbouring pages get different ones.
- */
 export function getCasePage(slug: string): CasePage | undefined {
-  const ordered = getProjectsNewestFirst();
-  const position = ordered.findIndex((project) => project.slug === slug);
-  if (position === -1) return undefined;
-  const project = ordered[position];
-  const { prev, next } = getAdjacent(ordered, slug);
+  const project = projectsNewestFirst.find(
+    (candidate) => candidate.slug === slug,
+  );
+  if (!project) return undefined;
+  const view = toProjectView(project);
+  const { prev, next } = getAdjacent(projectsNewestFirst, slug);
   return {
-    ...buildCaseContent(project, position),
-    project: toProjectView(project),
+    ...buildCaseContent(project, view.buildLog),
+    project: view,
     prev: prev && toProjectView(prev),
     next: next && toProjectView(next),
   };

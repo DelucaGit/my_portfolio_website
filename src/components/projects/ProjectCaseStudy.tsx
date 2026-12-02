@@ -282,7 +282,7 @@ export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
       {casePage.hero ? (
         <figure className={styles.hero}>
           <PaintedScene
-            palette={casePage.palette}
+            palette={view.landscape}
             rounded
             className={styles.stage}
           >
@@ -302,7 +302,7 @@ export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
       ) : (
         <NewProjectLandscape
           name={view.name}
-          palette={casePage.palette}
+          palette={view.landscape}
           rounded
           className={`${styles.hero} ${styles.landscape}`}
         />

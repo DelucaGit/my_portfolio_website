@@ -4,28 +4,11 @@ import type { Project } from "@/data/projects";
 import type { BuildLogFile } from "./build-log";
 import type { CheckedSite, SiteCheckResult } from "./site-check";
 
-/**
- * Everything the build takes in from outside the code and src/data: the link
- * check's result file and the switches the Playwright suite sets for its own
- * copies of the site. This is the only place that reads them, so the rules in
- * src/lib/projects.ts read no files and no environment variables themselves.
- */
 export type BuildInputs = {
-  /**
-   * E2E_ENDED_PROJECT: a slug that gets `siteStatus: "ended"` (see the top of
-   * src/lib/projects.ts). Only the tests' build to out-ended/ sets it
-   * (next.config.ts). Hostinger's build never does.
-   */
   endedForTest?: string;
-  /**
-   * E2E_FEATURED_PROJECT: a slug that stands in for `featuredProject` in
-   * src/data/site.ts. Only the tests' build to out-featured/ sets it
-   * (next.config.ts). Hostinger's build never does.
-   */
   featuredForTest?: string;
   newProjectForTest?: Project;
   forwardedIdeaForTest?: string;
-  /** What the link check wrote, keyed by address. Empty without a file. */
   checkedSites: Record<string, CheckedSite>;
   buildLog: BuildLogFile;
 };

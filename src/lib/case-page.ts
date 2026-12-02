@@ -1,23 +1,7 @@
 import type { MediaSectionCopy, Project } from "@/data/projects";
 import { site } from "@/data/site";
-import { getBuildLog, type BuildLogEntry } from "./build-log";
-import {
-  PAINTING_PALETTE_NAMES,
-  type PaintingPalette,
-} from "./painting-palettes";
+import type { BuildLogEntry } from "./build-log";
 import { getProjectFiles, type Picture } from "./project-files";
-
-/**
- * What a project's case page (/projects/<slug>) shows, part by part, with
- * every content rule already applied: which parts the project has, their
- * order, the shared texts from `site.projectPage` where the project has none
- * of its own, the facts line at the top and the landscape behind the first
- * picture. The page only draws each kind of section.
- *
- * Pages ask for it through `getCasePage` in src/lib/projects.ts, which knows
- * the project's place in the list and adds the project's view and its
- * neighbours.
- */
 
 /** The texts every section starts with. */
 type SectionTop = {
@@ -57,18 +41,9 @@ export type CaseContent = {
   facts: string;
   /** The first paragraph of the overview, shown under the tagline */
   summary?: string;
-  /** The landscape behind the first picture */
-  palette: PaintingPalette;
   hero: Picture | null;
   sections: CaseSection[];
 };
-
-/** Neighbouring projects get different landscapes behind their first picture. */
-export function paletteFor(position: number): PaintingPalette {
-  return PAINTING_PALETTE_NAMES[
-    Math.max(position, 0) % PAINTING_PALETTE_NAMES.length
-  ];
-}
 
 /** The project's own texts for a section, else the shared ones. */
 function sectionTexts(
@@ -81,13 +56,9 @@ function sectionTexts(
   };
 }
 
-/**
- * The case page's content for the project at `position` in the archive's
- * order (the position picks the landscape).
- */
 export function buildCaseContent(
   project: Project,
-  position: number,
+  buildLog: BuildLogEntry[],
 ): CaseContent {
   const { detail } = project;
   const media = getProjectFiles(project).caseMedia;
@@ -182,8 +153,6 @@ export function buildCaseContent(
     });
   }
 
-  // The closing picture borrows the feature's shared texts: it is a detail
-  // of the same kind.
   if (media?.closing) {
     sections.push({
       kind: "row",
@@ -194,7 +163,6 @@ export function buildCaseContent(
     });
   }
 
-  const buildLog = getBuildLog(project);
   if (buildLog.length > 0) {
     sections.push({
       kind: "buildLog",
@@ -217,7 +185,6 @@ export function buildCaseContent(
     },
     facts,
     summary: detail.overview[0] || undefined,
-    palette: paletteFor(position),
     hero: media?.hero ?? null,
     sections,
   };
