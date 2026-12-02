@@ -27,6 +27,31 @@ Node 22.18 or newer is needed (`check:sites` and `update:build-log` import TypeS
 
 `npm run update:build-log` reads the merged pull requests of every project with `buildLog` in `src/data/projects.ts` and rewrites `src/data/build-log.json`. Set `BUILD_LOG_TOKEN` to a fine-grained token that can read the pull requests of those repositories, private ones included. If nothing new was merged, the file is not touched. If GitHub does not answer for one repository, nothing is written.
 
+### The build log updates itself
+
+When a pull request is merged in a connected project, that project tells this repository, and the build log is updated within a minute or two:
+
+1. `.github/workflows/notify-portfolio.yml` in the project sends a `build-log-merge` dispatch here, with the repository and the pull request number. The original is `templates/notify-portfolio.yml`; it is kept outside `.github/workflows` so it does not run here.
+2. `.github/workflows/update-build-log.yml` here runs `npm run update:build-log`. If the file changed, it commits `src/data/build-log.json` straight to `main` as `Update build log from DelucaGit/UniClean-Website#42`, and Hostinger publishes the site. If nothing changed, nothing is committed.
+
+That commit is the one exception to "every piece of work starts as an issue": it holds only what GitHub already records, so there is nothing to review. It never touches any other file. See `docs/adr/0001-build-logs-from-github-actions.md`.
+
+You can also start it by hand under Actions → "Update the build log" → Run workflow, or with `gh workflow run update-build-log.yml`. The commit then says `from a manual run`.
+
+The chain only works from `main`: GitHub runs dispatches only for workflows on the default branch.
+
+### Connecting a project
+
+Run `bash scripts/connect-build-log.sh` and follow it. It walks you through:
+
+- the fine-grained token `BUILD_LOG_TOKEN`: this repository and every connected one, with Contents read and write and Pull requests read-only
+- storing it as a secret here and in every connected repository (`gh secret set`)
+- copying `templates/notify-portfolio.yml` into the project
+- switching the project on with `buildLog: { repository: "owner/name" }` in `src/data/projects.ts` (an issue and a pull request, as usual)
+- a first run by hand, which fills in the whole history
+
+If branch protection is ever turned on for `main`, the workflow needs to be allowed to push past it.
+
 ### Why `--webpack`
 
 `dev` and `build` run with `--webpack`. Turbopack is the default in Next.js 16, but the site that Turbopack builds does not work once it is published on Hostinger. Do not remove the flag.
@@ -176,4 +201,4 @@ Hostinger builds and publishes the site itself, straight from this repository. N
 
 A push to `main` also runs `.github/workflows/deploy.yml`: `npm ci`, the link check and `npm run build`. It only shows whether the check and the build still work; nothing from it reaches the published site.
 
-Every piece of work starts as a GitHub issue and is built on a branch (see `AGENTS.md`).
+Every piece of work starts as a GitHub issue and is built on a branch (see `AGENTS.md`). The one exception is the build log commit described under "The build log updates itself".
