@@ -516,6 +516,10 @@ POST /api/posts/7/comments 201`,
     text: "Saker jag vill bygga men inte har börjat på än. Varje idé har en egen sida om vad den är, varför jag vill bygga den och hur.",
     seoDescription:
       "Idéer som Marcel Deluca vill bygga: vad de är, varför och hur han tänker bygga dem.",
+    inProgress: {
+      heading: "Pågår just nu",
+      latest: "Senast",
+    },
   },
   ideaPage: {
     back: { name: "Alla idéer", href: "/ideer" },
