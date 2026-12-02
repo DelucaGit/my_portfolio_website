@@ -50,5 +50,5 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 
 | Swedish | English (in code) | Meaning | Where |
 |---|---|---|---|
-| Så har det byggts | build log | The last part of a case page: the pull requests merged in the project's repository, oldest at the top and the latest merge at the bottom, each told in one Swedish line. Only projects that are switched on in the data have one, never a repository where someone else does the work. Shown only when there is at least one merge. GitHub is the only source; nothing is written by hand | Not built yet (#116) |
-| Portfolioraden | portfolio line | The short Swedish line in a pull request that tells what was added. Shown in the build log; the pull request's title stands in when it is missing | Not built yet (#116) |
+| Så har det byggts | build log | The last part of a case page: the pull requests merged in the project's repository, oldest at the top and the latest merge at the bottom, each told in one Swedish line. Only projects that are switched on in the data have one, never a repository where someone else does the work. Shown only when there is at least one merge. GitHub is the only source; nothing is written by hand | `src/data/build-log.json`, `buildLog` in the project data, `getBuildLog()`, `BuildLog` |
+| Portfolioraden | portfolio line | The short Swedish line in a pull request that tells what was added. Shown in the build log; the pull request's title stands in when it is missing | `line` and `fromTitle` in `Merge`, `src/lib/build-log.ts` |

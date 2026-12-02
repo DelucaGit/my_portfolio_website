@@ -484,6 +484,13 @@ POST /api/posts/7/comments 201`,
       support: "Scrolla inne i ramen för att se layouten från topp till botten.",
     },
     gallery: { eyebrow: "Fler bilder", heading: "Fler vyer från projektet" },
+    buildLog: {
+      label: "Bygget",
+      heading: "Så har det byggts",
+      support:
+        "Varje rad är en ändring som har gått live. Den senaste står längst ner.",
+      latest: "Senast",
+    },
     /** The links to the projects before and after this one. */
     adjacent: {
       label: "Fler projekt",

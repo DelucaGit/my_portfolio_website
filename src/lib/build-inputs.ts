@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Project } from "@/data/projects";
+import type { BuildLogFile } from "./build-log";
 import type { CheckedSite, SiteCheckResult } from "./site-check";
 
 /**
@@ -25,6 +26,7 @@ export type BuildInputs = {
   newProjectForTest?: Project;
   /** What the link check wrote, keyed by address. Empty without a file. */
   checkedSites: Record<string, CheckedSite>;
+  buildLog: BuildLogFile;
 };
 
 let inputs: BuildInputs | undefined;
@@ -36,6 +38,7 @@ export function getBuildInputs(): BuildInputs {
     featuredForTest: process.env.E2E_FEATURED_PROJECT || undefined,
     newProjectForTest: readNewProjectForTest(),
     checkedSites: readCheckedSites(),
+    buildLog: readBuildLog(),
   };
   return inputs;
 }
@@ -63,4 +66,11 @@ function readCheckedSites(): Record<string, CheckedSite> {
     // No file, or a broken one: nothing is known, so every button stays.
     return {};
   }
+}
+
+function readBuildLog(): BuildLogFile {
+  const file =
+    process.env.E2E_BUILD_LOG_FILE ||
+    join(process.cwd(), "src", "data", "build-log.json");
+  return JSON.parse(readFileSync(file, "utf8")) as BuildLogFile;
 }

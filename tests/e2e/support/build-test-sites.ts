@@ -9,6 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SiteCheckResult } from "@/lib/site-check";
+import { fixedBuildLog } from "./build-log-site";
 import { endedCast } from "./ended-site";
 import { otherFeaturedProject } from "./featured-site";
 import { newProject } from "./new-project";
@@ -105,7 +106,19 @@ export default function buildTestSites() {
     "the site with another featured project",
     // An empty SITE_CHECK_FILE means the default file, and the warning above
     // covers that one.
-    { E2E_FEATURED_PROJECT: featured, E2E_NEW_PROJECT: fresh },
-    JSON.stringify({ featured, fresh }),
+    {
+      E2E_FEATURED_PROJECT: featured,
+      E2E_NEW_PROJECT: fresh,
+      E2E_BUILD_LOG_FILE: writeFixedBuildLog(),
+    },
+    JSON.stringify({ featured, fresh, fixedBuildLog }),
   );
+}
+
+function writeFixedBuildLog(): string {
+  const dir = join(tmpdir(), "portfolio-e2e-build-log");
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, "build-log.json");
+  writeFileSync(file, JSON.stringify(fixedBuildLog));
+  return file;
 }

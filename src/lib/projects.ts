@@ -6,6 +6,7 @@ import {
 import { site } from "@/data/site";
 import { getAdjacent } from "./adjacent";
 import { getBuildInputs } from "./build-inputs";
+import { getBuildLog, type BuildLogEntry } from "./build-log";
 import {
   buildCaseContent,
   paletteFor,
@@ -22,6 +23,7 @@ import {
 } from "./project-files";
 
 export type {
+  BuildLogEntry,
   CaseSection,
   PaintingPalette,
   Picture,
@@ -205,6 +207,7 @@ export type ProjectView = {
   yearAndType: string;
   /** The first two of the stack: what the project is mainly built with */
   mainStack: string[];
+  buildLog: BuildLogEntry[];
 };
 
 /** The one place a project is put together for a page. */
@@ -232,6 +235,7 @@ function toProjectView(project: Project): ProjectView {
     },
     yearAndType: [project.year, ...project.tags].join(" · "),
     mainStack: project.stack.slice(0, 2),
+    buildLog: getBuildLog(project),
   };
 }
 

@@ -204,6 +204,14 @@ export function homeProjects(): Project[] {
   return getHomeProjects().map(dataOf);
 }
 
+export function projectBuiltIn(repository: string): Project {
+  const project = projectData.find(
+    (candidate) => candidate.githubUrl === `https://github.com/${repository}`,
+  );
+  if (!project) throw new Error(`No project is built in "${repository}"`);
+  return project;
+}
+
 /** The name of the split view's list in the project archive (/projects/). */
 export const ARCHIVE_LIST = "Alla projekt";
 

@@ -1,5 +1,6 @@
 import type { MediaSectionCopy, Project } from "@/data/projects";
 import { site } from "@/data/site";
+import { getBuildLog, type BuildLogEntry } from "./build-log";
 import {
   PAINTING_PALETTE_NAMES,
   type PaintingPalette,
@@ -45,6 +46,7 @@ export type CaseSection = SectionTop &
     | { kind: "phones"; pictures: Picture[] }
     | { kind: "fullPage"; picture: Picture }
     | { kind: "gallery"; pictures: Picture[] }
+    | { kind: "buildLog"; entries: BuildLogEntry[]; latest: string }
   );
 
 /** The case page's own content: everything on it but the project views. */
@@ -189,6 +191,18 @@ export function buildCaseContent(
       support: media.closingCopy?.support ?? media.closing.alt,
       picture: media.closing,
       flip: false,
+    });
+  }
+
+  const buildLog = getBuildLog(project);
+  if (buildLog.length > 0) {
+    sections.push({
+      kind: "buildLog",
+      label: text.buildLog.label,
+      heading: text.buildLog.heading,
+      support: text.buildLog.support,
+      entries: buildLog,
+      latest: text.buildLog.latest,
     });
   }
 

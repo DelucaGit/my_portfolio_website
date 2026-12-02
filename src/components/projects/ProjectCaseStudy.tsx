@@ -6,6 +6,7 @@ import { site } from "@/data/site";
 import { mailHref } from "@/lib/contact";
 import type { CasePage, CaseSection } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
+import { BuildLog } from "./BuildLog";
 import styles from "./ProjectCaseStudy.module.css";
 import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import VisitSiteLink from "./VisitSiteLink";
@@ -214,6 +215,19 @@ function Section({ section, host }: { section: CaseSection; host: string }) {
               </li>
             ))}
           </ul>
+        </section>
+      );
+
+    case "buildLog":
+      return (
+        <section className={styles.part} aria-labelledby="build-log-heading">
+          <PartHeading
+            id="build-log-heading"
+            label={section.label}
+            heading={section.heading}
+            support={section.support}
+          />
+          <BuildLog entries={section.entries} latest={section.latest} />
         </section>
       );
   }
