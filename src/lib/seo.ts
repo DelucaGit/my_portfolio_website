@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
-import type { IdeaPage } from "@/lib/ideas";
+import type { IdeaForward, IdeaPage } from "@/lib/ideas";
 import type { CasePage } from "@/lib/projects";
 import type { Service } from "@/data/services";
 
@@ -110,6 +110,14 @@ export function getIdeaMetadata(idea: IdeaPage): Metadata {
     openGraph: { title, description, url: href, type: "article" },
     twitter: { card: "summary", title, description },
     alternates: { canonical: href },
+  };
+}
+
+export function getIdeaForwardMetadata(to: IdeaForward): Metadata {
+  return {
+    title: to.name,
+    robots: { index: false, follow: true },
+    alternates: { canonical: to.href },
   };
 }
 

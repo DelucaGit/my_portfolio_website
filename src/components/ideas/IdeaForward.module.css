@@ -1,0 +1,12 @@
+.link {
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+}
+
+.link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

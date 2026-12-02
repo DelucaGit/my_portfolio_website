@@ -12,6 +12,7 @@ import type { SiteCheckResult } from "@/lib/site-check";
 import { fixedBuildLog } from "./build-log-site";
 import { endedCast } from "./ended-site";
 import { otherFeaturedProject } from "./featured-site";
+import { ideaThatBecameAProject } from "./forwarded-idea";
 import { newProject } from "./new-project";
 
 /**
@@ -101,6 +102,7 @@ export default function buildTestSites() {
   // The site with another featured project.
   const featured = otherFeaturedProject().slug;
   const fresh = JSON.stringify(newProject());
+  const forwardedIdea = ideaThatBecameAProject().slug;
   buildCopy(
     "out-featured",
     "the site with another featured project",
@@ -110,8 +112,9 @@ export default function buildTestSites() {
       E2E_FEATURED_PROJECT: featured,
       E2E_NEW_PROJECT: fresh,
       E2E_BUILD_LOG_FILE: writeFixedBuildLog(),
+      E2E_FORWARDED_IDEA: forwardedIdea,
     },
-    JSON.stringify({ featured, fresh, fixedBuildLog }),
+    JSON.stringify({ featured, fresh, fixedBuildLog, forwardedIdea }),
   );
 }
 

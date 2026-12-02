@@ -24,6 +24,7 @@ export type BuildInputs = {
    */
   featuredForTest?: string;
   newProjectForTest?: Project;
+  forwardedIdeaForTest?: string;
   /** What the link check wrote, keyed by address. Empty without a file. */
   checkedSites: Record<string, CheckedSite>;
   buildLog: BuildLogFile;
@@ -37,6 +38,7 @@ export function getBuildInputs(): BuildInputs {
     endedForTest: process.env.E2E_ENDED_PROJECT || undefined,
     featuredForTest: process.env.E2E_FEATURED_PROJECT || undefined,
     newProjectForTest: readNewProjectForTest(),
+    forwardedIdeaForTest: process.env.E2E_FORWARDED_IDEA || undefined,
     checkedSites: readCheckedSites(),
     buildLog: readBuildLog(),
   };
