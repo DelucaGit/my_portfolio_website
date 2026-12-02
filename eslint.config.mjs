@@ -28,7 +28,7 @@ const eslintConfig = defineConfig([
             },
             {
               regex:
-                "(^|/)lib/(case-page|project-files|build-inputs|site-check|adjacent)(\\.ts)?$",
+                "(^|/)lib/(case-page|project-files|build-inputs|build-log|site-check|adjacent)(\\.ts)?$",
               message:
                 "This module is part of the project layer: import it through @/lib/projects.",
             },

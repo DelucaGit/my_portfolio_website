@@ -58,6 +58,7 @@ export type Project = {
    */
   siteStatus?: "ended";
   githubUrl: string;
+  buildLog?: { repository: string };
   tags: string[];
   year: number;
   stack: string[];
@@ -120,6 +121,7 @@ export const projects = defineProjects([
       "UniClean har fått en app som fungerar som Uber fast för städning. Jag byggde den nya hemsidan i Next.js som vägleder kunder och städare dit.",
     siteUrl: "https://uniclean.nu",
     githubUrl: "https://github.com/DelucaGit/UniClean-Website",
+    buildLog: { repository: "DelucaGit/UniClean-Website" },
     tags: ["Next.js", "Tailwind", "Lokalt"],
     year: 2026,
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Hostinger"],
