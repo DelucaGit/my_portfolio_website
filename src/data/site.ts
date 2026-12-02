@@ -490,6 +490,7 @@ POST /api/posts/7/comments 201`,
       support:
         "Varje rad är en ändring som har gått live. Den senaste står längst ner.",
       latest: "Senast",
+      showOlder: "Visa {count} äldre",
     },
     /** The links to the projects before and after this one. */
     adjacent: {

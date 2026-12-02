@@ -30,7 +30,12 @@ export type CaseSection = SectionTop &
     | { kind: "phones"; pictures: Picture[] }
     | { kind: "fullPage"; picture: Picture }
     | { kind: "gallery"; pictures: Picture[] }
-    | { kind: "buildLog"; entries: BuildLogEntry[]; latest: string }
+    | {
+        kind: "buildLog";
+        entries: BuildLogEntry[];
+        latest: string;
+        showOlder: string;
+      }
   );
 
 /** The case page's own content: everything on it but the project views. */
@@ -171,6 +176,7 @@ export function buildCaseContent(
       support: text.buildLog.support,
       entries: buildLog,
       latest: text.buildLog.latest,
+      showOlder: text.buildLog.showOlder,
     });
   }
 
