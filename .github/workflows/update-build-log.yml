@@ -1,0 +1,66 @@
+name: Update the build log
+
+on:
+  repository_dispatch:
+    types:
+      - build-log-merge
+  workflow_dispatch:
+
+concurrency:
+  group: update-build-log
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Fetch the merged pull requests
+        run: npm run update:build-log
+        env:
+          BUILD_LOG_TOKEN: ${{ secrets.BUILD_LOG_TOKEN }}
+
+      - name: Commit the build log if it changed
+        env:
+          SOURCE_REPOSITORY: ${{ github.event.client_payload.repository }}
+          SOURCE_PULL_REQUEST: ${{ github.event.client_payload.pull_request }}
+        run: |
+          build_log=src/data/build-log.json
+          if [ -z "$(git status --porcelain -- "$build_log")" ]; then
+            echo "The build log is unchanged: nothing to commit."
+            exit 0
+          fi
+
+          if [ -n "$SOURCE_REPOSITORY" ] && [ -n "$SOURCE_PULL_REQUEST" ]; then
+            source="$SOURCE_REPOSITORY#$SOURCE_PULL_REQUEST"
+          else
+            source="a manual run"
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$build_log"
+          git commit -m "Update build log from $source"
+
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main moved on while the build log was fetched: rebasing (attempt $attempt)."
+            git pull --rebase origin main
+          done
+          exit 1
