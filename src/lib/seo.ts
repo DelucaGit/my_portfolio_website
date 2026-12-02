@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
+import type { IdeaPage } from "@/lib/ideas";
 import type { CasePage } from "@/lib/projects";
 import type { Service } from "@/data/services";
 
@@ -85,6 +86,30 @@ export function getProjectMetadata(casePage: CasePage): Metadata {
     alternates: {
       canonical: caseHref,
     },
+  };
+}
+
+export function getIdeasIndexMetadata(): Metadata {
+  const { heading: title, seoDescription: description } = site.ideasPage;
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: "/ideer", type: "website" },
+    twitter: { card: "summary", title, description },
+    alternates: { canonical: "/ideer" },
+  };
+}
+
+export function getIdeaMetadata(idea: IdeaPage): Metadata {
+  const { name: title, sentence: description, href } = idea;
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: href, type: "article" },
+    twitter: { card: "summary", title, description },
+    alternates: { canonical: href },
   };
 }
 

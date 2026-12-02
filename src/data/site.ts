@@ -498,6 +498,23 @@ POST /api/posts/7/comments 201`,
   servicePage: {
     back: "← Till startsidan",
   },
+  ideasPage: {
+    back: "Tillbaka",
+    eyebrow: "Nästa steg",
+    heading: "Idéer",
+    text: "Saker jag vill bygga men inte har börjat på än. Varje idé har en egen sida om vad den är, varför jag vill bygga den och hur.",
+    seoDescription:
+      "Idéer som Marcel Deluca vill bygga: vad de är, varför och hur han tänker bygga dem.",
+  },
+  ideaPage: {
+    back: { name: "Alla idéer", href: "/ideer" },
+    eyebrow: "Idé",
+    parts: {
+      what: "Vad det är",
+      why: "Varför jag vill bygga det",
+      how: "Hur jag tänker bygga det",
+    },
+  },
   /** The sticky menu at the top of every page. */
   nav: {
     label: "Huvudmeny",

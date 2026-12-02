@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
+import { getIdeas } from "@/lib/ideas";
 import { getAllProjects } from "@/lib/projects";
 import { getServiceSlugs } from "@/lib/services";
 
@@ -22,6 +23,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
+  const ideaUrls = getIdeas().map((idea) => ({
+    url: `${baseUrl}${idea.href}/`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
   return [
     {
       url: `${baseUrl}/`,
@@ -36,6 +44,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     ...projectUrls,
+    {
+      url: `${baseUrl}/ideer/`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    ...ideaUrls,
     ...serviceUrls,
   ];
 }
