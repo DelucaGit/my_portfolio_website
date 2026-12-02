@@ -1,1 +1,262 @@
-{}
+{
+  "DelucaGit/UniClean-Website": [
+    {
+      "number": 54,
+      "mergedAt": "2026-11-12T22:00:04Z",
+      "line": "Task 01: Skapa Next.js-projektet",
+      "fromTitle": true
+    },
+    {
+      "number": 55,
+      "mergedAt": "2026-11-12T22:03:16Z",
+      "line": "Central konfiguration för länkar, kontakt och tjänster (task 03)",
+      "fromTitle": true
+    },
+    {
+      "number": 56,
+      "mergedAt": "2026-11-12T22:03:21Z",
+      "line": "Färger, typsnitt och baskomponenter (task 02)",
+      "fromTitle": true
+    },
+    {
+      "number": 57,
+      "mergedAt": "2026-11-12T22:05:40Z",
+      "line": "Lägg till sidskelett med tomma sektioner och bilder (task 04)",
+      "fromTitle": true
+    },
+    {
+      "number": 58,
+      "mergedAt": "2026-11-12T22:11:32Z",
+      "line": "Lägg till tjänstekort (task 08)",
+      "fromTitle": true
+    },
+    {
+      "number": 59,
+      "mergedAt": "2026-11-12T22:11:47Z",
+      "line": "Bygg sidfoten med länkkolumner (task 06)",
+      "fromTitle": true
+    },
+    {
+      "number": 60,
+      "mergedAt": "2026-11-12T22:12:01Z",
+      "line": "Bygg sektionen Du ser priset innan du bokar (task 09)",
+      "fromTitle": true
+    },
+    {
+      "number": 61,
+      "mergedAt": "2026-11-12T22:12:03Z",
+      "line": "Lägg till meny med mobilmeny (task 05)",
+      "fromTitle": true
+    },
+    {
+      "number": 62,
+      "mergedAt": "2026-11-12T22:12:10Z",
+      "line": "Så funkar det: klickbar rundtur (task 10)",
+      "fromTitle": true
+    },
+    {
+      "number": 63,
+      "mergedAt": "2026-11-12T22:12:12Z",
+      "line": "Bygg startvyn med växel och bokningsfält (task 07)",
+      "fromTitle": true
+    },
+    {
+      "number": 64,
+      "mergedAt": "2026-11-12T22:20:57Z",
+      "line": "Bygg Jobba hos oss med bild och textruta (task 14)",
+      "fromTitle": true
+    },
+    {
+      "number": 65,
+      "mergedAt": "2026-11-12T22:21:13Z",
+      "line": "Bygg sektionen Öppna appen med två kort (task 15)",
+      "fromTitle": true
+    },
+    {
+      "number": 66,
+      "mergedAt": "2026-11-12T22:21:16Z",
+      "line": "Bygg Hjälp-sektionen med e-post och telefon (task 16)",
+      "fromTitle": true
+    },
+    {
+      "number": 67,
+      "mergedAt": "2026-11-12T22:21:18Z",
+      "line": "Bygg Google-omdömen från innehållsfil (task 12)",
+      "fromTitle": true
+    },
+    {
+      "number": 68,
+      "mergedAt": "2026-11-12T22:21:19Z",
+      "line": "Bygg trygghetssektionen om BankID (task 11)",
+      "fromTitle": true
+    },
+    {
+      "number": 69,
+      "mergedAt": "2026-11-12T22:21:53Z",
+      "line": "Bygg videosektionen med klickbar spelare (task 13)",
+      "fromTitle": true
+    },
+    {
+      "number": 70,
+      "mergedAt": "2026-11-12T22:25:02Z",
+      "line": "Bygg supportformuläret med validering (task 17)",
+      "fromTitle": true
+    },
+    {
+      "number": 71,
+      "mergedAt": "2026-11-12T22:29:32Z",
+      "line": "Skicka supportärenden som mejl (task 18)",
+      "fromTitle": true
+    },
+    {
+      "number": 72,
+      "mergedAt": "2026-11-12T22:36:15Z",
+      "line": "Lägg till metadata, delningsbild, sitemap och strukturerad data (task 19)",
+      "fromTitle": true
+    },
+    {
+      "number": 73,
+      "mergedAt": "2026-11-12T22:36:29Z",
+      "line": "Peka om gamla WordPress-adresser (task 20)",
+      "fromTitle": true
+    },
+    {
+      "number": 74,
+      "mergedAt": "2026-11-12T22:39:36Z",
+      "line": "Lägg till integritetspolicy (task 21)",
+      "fromTitle": true
+    },
+    {
+      "number": 75,
+      "mergedAt": "2026-11-12T22:54:49Z",
+      "line": "Genomgång av tillgänglighet och prestanda (task 23)",
+      "fromTitle": true
+    },
+    {
+      "number": 78,
+      "mergedAt": "2026-11-12T23:03:47Z",
+      "line": "Slå på bildoptimering (task 34)",
+      "fromTitle": true
+    },
+    {
+      "number": 79,
+      "mergedAt": "2026-11-12T23:14:09Z",
+      "line": "Låt menylänkarna fungera från undersidor (task 35)",
+      "fromTitle": true
+    },
+    {
+      "number": 80,
+      "mergedAt": "2026-11-12T23:14:57Z",
+      "line": "Hoppa till ankaret när sidan öppnas med en hash (uppföljning task 35)",
+      "fromTitle": true
+    },
+    {
+      "number": 83,
+      "mergedAt": "2026-11-13T00:11:36Z",
+      "line": "Jämför meny till Så funkar det mot prototypen (task 24a)",
+      "fromTitle": true
+    },
+    {
+      "number": 84,
+      "mergedAt": "2026-11-13T00:14:33Z",
+      "line": "Jämför trygghet till sidfot mot prototypen (task 24b)",
+      "fromTitle": true
+    },
+    {
+      "number": 88,
+      "mergedAt": "2026-11-13T01:36:50Z",
+      "line": "Gör skärmbilderna från appen skarpa igen (task 36)",
+      "fromTitle": true
+    },
+    {
+      "number": 89,
+      "mergedAt": "2026-11-13T01:37:53Z",
+      "line": "Dölj Next.js-loggan i utvecklingsläget (task 37)",
+      "fromTitle": true
+    },
+    {
+      "number": 90,
+      "mergedAt": "2026-11-13T01:42:11Z",
+      "line": "Styla tjänstemenyn i hero så att den liknar sajten (task 38)",
+      "fromTitle": true
+    },
+    {
+      "number": 104,
+      "mergedAt": "2026-11-24T18:22:34Z",
+      "line": "Samlade ändringar inför lansering",
+      "fromTitle": true
+    },
+    {
+      "number": 106,
+      "mergedAt": "2026-11-24T18:34:58Z",
+      "line": "Dölj supportformuläret tills mejlen är klar (task 46)",
+      "fromTitle": true
+    },
+    {
+      "number": 108,
+      "mergedAt": "2026-11-24T18:44:09Z",
+      "line": "Bygg med webpack (task 47)",
+      "fromTitle": true
+    },
+    {
+      "number": 109,
+      "mergedAt": "2026-11-24T19:18:21Z",
+      "line": "Låt AGENTS.md utgå från den publicerade sajten",
+      "fromTitle": true
+    },
+    {
+      "number": 113,
+      "mergedAt": "2026-11-24T19:32:21Z",
+      "line": "Skriv om README och lägg till en driftguide",
+      "fromTitle": true
+    },
+    {
+      "number": 114,
+      "mergedAt": "2026-11-25T08:03:48Z",
+      "line": "Lägg in länken till partneransökan",
+      "fromTitle": true
+    },
+    {
+      "number": 115,
+      "mergedAt": "2026-11-25T09:22:05Z",
+      "line": "Ta bort partnerinloggningen från sajten",
+      "fromTitle": true
+    },
+    {
+      "number": 116,
+      "mergedAt": "2026-11-26T13:47:15Z",
+      "line": "Låt bara Boka städning och Boka nu leda till bokningen",
+      "fromTitle": true
+    },
+    {
+      "number": 117,
+      "mergedAt": "2026-11-26T13:48:56Z",
+      "line": "Låt Bli partner gå direkt till partneransökan",
+      "fromTitle": true
+    },
+    {
+      "number": 118,
+      "mergedAt": "2026-11-26T13:50:18Z",
+      "line": "Visa Så funkar det före Tjänster",
+      "fromTitle": true
+    },
+    {
+      "number": 119,
+      "mergedAt": "2026-11-27T05:03:47Z",
+      "line": "Låt båda bokningsknapparna använda site.links.app",
+      "fromTitle": true
+    },
+    {
+      "number": 121,
+      "mergedAt": "2026-11-27T05:31:03Z",
+      "line": "Samla sektionernas ankare och förenkla telefonnumret",
+      "fromTitle": true
+    },
+    {
+      "number": 120,
+      "mergedAt": "2026-11-27T05:32:33Z",
+      "line": "Ta bort priset för Fönsterputs i Tjänster",
+      "fromTitle": true
+    }
+  ]
+}
