@@ -3,6 +3,7 @@ import { site } from "@/data/site";
 import { getIdeas } from "@/lib/ideas";
 import shared from "@/styles/shared.module.css";
 import styles from "./Ideas.module.css";
+import InProgress from "./InProgress";
 
 export default function IdeasList() {
   const text = site.ideasPage;
@@ -22,6 +23,8 @@ export default function IdeasList() {
         </h1>
         <p className={styles.text}>{text.text}</p>
       </header>
+
+      <InProgress />
 
       <ol className={styles.list} aria-labelledby="ideer-heading">
         {getIdeas().map((idea) => (

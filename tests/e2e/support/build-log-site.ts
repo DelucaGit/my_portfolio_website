@@ -1,4 +1,5 @@
 import { FEATURED_SITE } from "./featured-site";
+import { NEW_PROJECT_REPOSITORY } from "./new-project";
 
 export const BUILD_LOG_SITE = FEATURED_SITE;
 
@@ -30,6 +31,20 @@ export const fixedBuildLog: Record<string, FixedMerge[]> = {
       number: 9,
       mergedAt: "2026-11-12T08:40:00Z",
       line: "Knappen Boka nu syns i menyn hela tiden",
+      fromTitle: false,
+    },
+  ],
+  [NEW_PROJECT_REPOSITORY]: [
+    {
+      number: 1,
+      mergedAt: "2026-11-20T10:00:00Z",
+      line: "Testbygget har fått sin första sida",
+      fromTitle: false,
+    },
+    {
+      number: 2,
+      mergedAt: "2026-11-27T16:30:00Z",
+      line: "Testbygget visar sin meny på mobilen",
       fromTitle: false,
     },
   ],

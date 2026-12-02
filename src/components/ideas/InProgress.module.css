@@ -1,0 +1,78 @@
+.part {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+.heading {
+  font: 0.68rem/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.list {
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.project {
+  display: grid;
+  gap: 0.35rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  justify-self: start;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.name span {
+  color: var(--mut);
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .name:hover span {
+    transform: translateX(0.2em);
+    color: var(--ink);
+  }
+}
+
+.sentence {
+  max-width: 38em;
+  color: var(--mut);
+  text-wrap: pretty;
+}
+
+.latest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.latestLabel,
+.latest time {
+  font: 0.68rem/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.latestLine {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
