@@ -3,6 +3,15 @@ import { NEW_PROJECT_REPOSITORY } from "./new-project";
 
 export const BUILD_LOG_SITE = FEATURED_SITE;
 
+export const OLDER_MERGE_COUNT = 20;
+
+const olderMerges = Array.from({ length: OLDER_MERGE_COUNT }, (_, index) => ({
+  number: 100 + index,
+  mergedAt: new Date(Date.UTC(2026, 7, 1 + index, 12)).toISOString(),
+  line: `Äldre ändring nummer ${index + 1}`,
+  fromTitle: false,
+}));
+
 export type FixedMerge = {
   number: number;
   mergedAt: string;
@@ -15,6 +24,7 @@ export const SWITCHED_OFF_REPOSITORY = "esam95/usc-nextjs";
 
 export const fixedBuildLog: Record<string, FixedMerge[]> = {
   [SWITCHED_ON_REPOSITORY]: [
+    ...olderMerges,
     {
       number: 3,
       mergedAt: "2026-09-28T09:15:00Z",

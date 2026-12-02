@@ -227,7 +227,11 @@ function Section({ section, host }: { section: CaseSection; host: string }) {
             heading={section.heading}
             support={section.support}
           />
-          <BuildLog entries={section.entries} latest={section.latest} />
+          <BuildLog
+            entries={section.entries}
+            latest={section.latest}
+            showOlder={section.showOlder}
+          />
         </section>
       );
   }

@@ -91,3 +91,18 @@
     column-gap: 2rem;
   }
 }
+
+.more {
+  margin-bottom: 1.5rem;
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .more:hover {
+    border-color: var(--ink);
+  }
+}
+
+.older {
+  display: none;
+}
