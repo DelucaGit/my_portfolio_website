@@ -35,3 +35,20 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 | Sektioner | case sections | The case page's parts, in order, with their fallback texts already chosen | `CaseSection` in `src/lib/case-page.ts`, `sections` in `CasePage` |
 | Sidans eget innehåll | case content | What a case page holds apart from the project views: search engine texts, the facts line, the summary, the landscape, the first picture, the sections. Built from the project's data; `getCasePage()` adds the project's view and the neighbours | `CaseContent`, `buildCaseContent()` in `src/lib/case-page.ts` |
 | Slug | slug | A project's id: its address, its folder and its file names | `ProjectSlug` |
+| Nytt projekt | new project | A project that has no picture yet, often one that was an idea until lately. Shown everywhere like any project, with its landscape in place of the picture and a mark, "Nytt · pågår", so the visitor knows why it looks bare. The mark goes away when the picture comes | Not built yet (#116) |
+
+## An idea
+
+| Swedish | English (in code) | Meaning | Where |
+|---|---|---|---|
+| Idé | idea | Something I want to build but have not started, told as what, why and how I plan to build it. When I start building it, it becomes a project with the same slug, and its old address sends the visitor on to the project. An idea that has not become a project never shares a slug with one | Not built yet (#115) |
+| Idéer | ideas | `/ideer`: every idea, reached from the menu right after Projekt | Not built yet (#115) |
+| Idésidan | idea page | One idea told in parts, always in this order: what, why, how I plan to build it | Not built yet (#115) |
+| Pågår just nu | in progress now | The new projects, listed above the ideas on `/ideer`, so the page shows what I have just started and what I want to build | Not built yet (#115) |
+
+## A build log
+
+| Swedish | English (in code) | Meaning | Where |
+|---|---|---|---|
+| Så har det byggts | build log | The last part of a case page: the pull requests merged in the project's repository, oldest at the top and the latest merge at the bottom, each told in one Swedish line. Only projects that are switched on in the data have one, never a repository where someone else does the work. Shown only when there is at least one merge. GitHub is the only source; nothing is written by hand | Not built yet (#116) |
+| Portfolioraden | portfolio line | The short Swedish line in a pull request that tells what was added. Shown in the build log; the pull request's title stands in when it is missing | Not built yet (#116) |
