@@ -258,5 +258,503 @@
       "line": "Ta bort priset för Fönsterputs i Tjänster",
       "fromTitle": true
     }
+  ],
+  "DelucaGit/sabaah-al-wuruud": [
+    {
+      "number": 28,
+      "mergedAt": "2026-11-12T05:40:23Z",
+      "line": "UI: Settings screen (theme, location, reminders, memorized page)",
+      "fromTitle": true
+    },
+    {
+      "number": 27,
+      "mergedAt": "2026-11-12T05:40:23Z",
+      "line": "Core: reminder schedule (Fajr+60, Asr+60, 22:00) that skips done sections",
+      "fromTitle": true
+    },
+    {
+      "number": 29,
+      "mergedAt": "2026-11-12T05:42:47Z",
+      "line": "Wave 2 + 3 integration (AFK issues)",
+      "fromTitle": true
+    },
+    {
+      "number": 20,
+      "mergedAt": "2026-11-12T05:42:49Z",
+      "line": "Scaffold: Vite + Vitest project, router and entrypoint stubs",
+      "fromTitle": true
+    },
+    {
+      "number": 30,
+      "mergedAt": "2026-11-12T05:57:18Z",
+      "line": "Quran data: Madinah 604 pages, Uthmani text, At-Tafsir al-Muyassar",
+      "fromTitle": true
+    },
+    {
+      "number": 31,
+      "mergedAt": "2026-11-12T05:57:22Z",
+      "line": "Data: morning, evening, sleep adhkar and Istikhara du'a (Hisn al-Muslim, Arabic)",
+      "fromTitle": true
+    },
+    {
+      "number": 32,
+      "mergedAt": "2026-11-12T05:59:50Z",
+      "line": "UI: Istikhara screen",
+      "fromTitle": true
+    },
+    {
+      "number": 33,
+      "mergedAt": "2026-11-12T06:00:49Z",
+      "line": "Adhkar section screen: cards, stars, 100× counter, Done",
+      "fromTitle": true
+    },
+    {
+      "number": 34,
+      "mergedAt": "2026-11-12T06:01:21Z",
+      "line": "Home screen (#13)",
+      "fromTitle": true
+    },
+    {
+      "number": 35,
+      "mergedAt": "2026-11-12T16:35:31Z",
+      "line": "Android: Capacitor project, permissions and setup docs",
+      "fromTitle": true
+    },
+    {
+      "number": 46,
+      "mergedAt": "2026-11-12T16:39:21Z",
+      "line": "Core: personal settings, read progress and day timeline",
+      "fromTitle": true
+    },
+    {
+      "number": 47,
+      "mergedAt": "2026-11-12T16:40:24Z",
+      "line": "Theme: new tokens, accents, Arabic scale and app frame",
+      "fromTitle": true
+    },
+    {
+      "number": 48,
+      "mergedAt": "2026-11-12T16:44:28Z",
+      "line": "Shared UI kit and tabbed router",
+      "fromTitle": true
+    },
+    {
+      "number": 49,
+      "mergedAt": "2026-11-12T16:47:28Z",
+      "line": "Adhkar tab (Your day timeline) and Qur'an tab",
+      "fromTitle": true
+    },
+    {
+      "number": 50,
+      "mergedAt": "2026-11-12T16:48:25Z",
+      "line": "Today screen: prayer times, verse with tafsir",
+      "fromTitle": true
+    },
+    {
+      "number": 51,
+      "mergedAt": "2026-11-12T16:48:49Z",
+      "line": "Istikhara screen and Me (settings)",
+      "fromTitle": true
+    },
+    {
+      "number": 52,
+      "mergedAt": "2026-11-12T16:49:25Z",
+      "line": "Adhkar reader: snap cards, read progress, 100x counter",
+      "fromTitle": true
+    },
+    {
+      "number": 53,
+      "mergedAt": "2026-11-12T16:54:18Z",
+      "line": "Cleanup, README and click-through fixes",
+      "fromTitle": true
+    },
+    {
+      "number": 54,
+      "mergedAt": "2026-11-12T16:54:30Z",
+      "line": "Android: fetch the Java 21 toolchain automatically",
+      "fromTitle": true
+    },
+    {
+      "number": 55,
+      "mergedAt": "2026-11-12T17:09:11Z",
+      "line": "Reminder sync and notification tap opens the section",
+      "fromTitle": true
+    },
+    {
+      "number": 56,
+      "mergedAt": "2026-11-12T17:09:40Z",
+      "line": "App icon (white rose on lavender), splash and favicon",
+      "fromTitle": true
+    },
+    {
+      "number": 58,
+      "mergedAt": "2026-11-12T17:13:23Z",
+      "line": "Docs: install guide PDF for the debug APK",
+      "fromTitle": true
+    },
+    {
+      "number": 60,
+      "mergedAt": "2026-11-12T22:35:35Z",
+      "line": "Release signing config and release guide (#19)",
+      "fromTitle": true
+    },
+    {
+      "number": 63,
+      "mergedAt": "2026-11-13T02:09:39Z",
+      "line": "Docs: install guide PDF for Aisha (#62)",
+      "fromTitle": true
+    },
+    {
+      "number": 65,
+      "mergedAt": "2026-11-13T05:36:29Z",
+      "line": "docs: add mushaf reader reference screenshots (pages 38-39) for #59",
+      "fromTitle": true
+    },
+    {
+      "number": 128,
+      "mergedAt": "2026-11-14T01:34:17Z",
+      "line": "Core: migrate accent to lavender (#95)",
+      "fromTitle": true
+    },
+    {
+      "number": 129,
+      "mergedAt": "2026-11-14T01:34:43Z",
+      "line": "Core: middle of the night and last third (#99)",
+      "fromTitle": true
+    },
+    {
+      "number": 130,
+      "mergedAt": "2026-11-14T01:35:07Z",
+      "line": "Data: Home and Travel adhkar (#90)",
+      "fromTitle": true
+    },
+    {
+      "number": 131,
+      "mergedAt": "2026-11-14T01:36:09Z",
+      "line": "UI: lavender only, remove accent picker (#96)",
+      "fromTitle": true
+    },
+    {
+      "number": 132,
+      "mergedAt": "2026-11-14T01:36:40Z",
+      "line": "UI: middle of the night and last third on Today (#100)",
+      "fromTitle": true
+    },
+    {
+      "number": 133,
+      "mergedAt": "2026-11-14T01:37:18Z",
+      "line": "UI: Adhkar tab as simple buttons, add Home and Travel (#91)",
+      "fromTitle": true
+    },
+    {
+      "number": 134,
+      "mergedAt": "2026-11-14T01:37:59Z",
+      "line": "Core+UI: optional last-third reminder (#101)",
+      "fromTitle": true
+    },
+    {
+      "number": 135,
+      "mergedAt": "2026-11-14T01:38:43Z",
+      "line": "UI: Home reader with headed parts (#92)",
+      "fromTitle": true
+    },
+    {
+      "number": 136,
+      "mergedAt": "2026-11-14T01:39:04Z",
+      "line": "Core: Quran goals state and Murajaa suggestion (#105)",
+      "fromTitle": true
+    },
+    {
+      "number": 137,
+      "mergedAt": "2026-11-14T01:42:50Z",
+      "line": "Core: goal reminders plan (#108)",
+      "fromTitle": true
+    },
+    {
+      "number": 138,
+      "mergedAt": "2026-11-14T01:43:27Z",
+      "line": "UI: Quran goals area (#106)",
+      "fromTitle": true
+    },
+    {
+      "number": 139,
+      "mergedAt": "2026-11-14T01:45:18Z",
+      "line": "UI: goal reminder settings in Me (#109)",
+      "fromTitle": true
+    },
+    {
+      "number": 140,
+      "mergedAt": "2026-11-14T01:45:27Z",
+      "line": "UI: offer to mark page memorized after Hifdh (#107)",
+      "fromTitle": true
+    },
+    {
+      "number": 141,
+      "mergedAt": "2026-11-14T02:01:46Z",
+      "line": "Core: dial geometry and prayer windows (#114)",
+      "fromTitle": true
+    },
+    {
+      "number": 142,
+      "mergedAt": "2026-11-14T02:02:52Z",
+      "line": "Data: encouragement messages (#120)",
+      "fromTitle": true
+    },
+    {
+      "number": 143,
+      "mergedAt": "2026-11-14T02:03:25Z",
+      "line": "Logo: three variations for Aisha to pick (#125)",
+      "fromTitle": true
+    },
+    {
+      "number": 144,
+      "mergedAt": "2026-11-14T02:06:44Z",
+      "line": "UI: full-circle prayer dial (#115)",
+      "fromTitle": true
+    },
+    {
+      "number": 145,
+      "mergedAt": "2026-11-14T02:08:28Z",
+      "line": "Core: daytime encouragement scheduler (#121)",
+      "fromTitle": true
+    },
+    {
+      "number": 146,
+      "mergedAt": "2026-11-14T02:10:47Z",
+      "line": "UI: time-of-day scenes behind the dial (#116)",
+      "fromTitle": true
+    },
+    {
+      "number": 147,
+      "mergedAt": "2026-11-14T02:10:53Z",
+      "line": "UI+sync: encouragement reminders setting (#122)",
+      "fromTitle": true
+    },
+    {
+      "number": 148,
+      "mergedAt": "2026-11-14T02:20:00Z",
+      "line": "UI: faceless figure walks in and sits (#117)",
+      "fromTitle": true
+    },
+    {
+      "number": 151,
+      "mergedAt": "2026-11-14T02:33:23Z",
+      "line": "Logo: round 2, three new variations (#149)",
+      "fromTitle": true
+    },
+    {
+      "number": 152,
+      "mergedAt": "2026-11-14T02:39:02Z",
+      "line": "Fix: one continuous figure from standing to sitting (#150)",
+      "fromTitle": true
+    },
+    {
+      "number": 153,
+      "mergedAt": "2026-11-14T02:45:10Z",
+      "line": "Android: Aisha's logo as app icon and splash (#126)",
+      "fromTitle": true
+    },
+    {
+      "number": 155,
+      "mergedAt": "2026-11-14T02:56:56Z",
+      "line": "UI: middle of the night and last third as dots on the ring (#154)",
+      "fromTitle": true
+    },
+    {
+      "number": 156,
+      "mergedAt": "2026-11-14T03:05:17Z",
+      "line": "Release 1.1.0 (versionCode 2)",
+      "fromTitle": true
+    },
+    {
+      "number": 160,
+      "mergedAt": "2026-11-14T03:34:08Z",
+      "line": "Add new logo source image for 1.1.1 (#159)",
+      "fromTitle": true
+    },
+    {
+      "number": 162,
+      "mergedAt": "2026-11-24T19:50:10Z",
+      "line": "Release 1.1.1: new logo and notification icon (#159, #161)",
+      "fromTitle": true
+    },
+    {
+      "number": 163,
+      "mergedAt": "2026-11-24T20:24:29Z",
+      "line": "Fix: Settings shows the real app version",
+      "fromTitle": true
+    },
+    {
+      "number": 164,
+      "mergedAt": "2026-11-24T20:33:26Z",
+      "line": "Release 1.1.2: Shurooq, another verse, pull to refresh",
+      "fromTitle": true
+    },
+    {
+      "number": 165,
+      "mergedAt": "2026-11-30T19:51:33Z",
+      "line": "Release 1.1.3: hide the silent-alif sign in Today's verse",
+      "fromTitle": true
+    },
+    {
+      "number": 166,
+      "mergedAt": "2026-11-30T19:56:32Z",
+      "line": "Release 1.1.4: another verse stays on the last memorized page",
+      "fromTitle": true
+    },
+    {
+      "number": 167,
+      "mergedAt": "2026-11-30T20:05:51Z",
+      "line": "Release 1.1.5: adhkar recited three times come first",
+      "fromTitle": true
+    },
+    {
+      "number": 168,
+      "mergedAt": "2026-11-30T20:23:41Z",
+      "line": "Remove the Hijri date from Today; version back to 1.1.3",
+      "fromTitle": true
+    }
+  ],
+  "DelucaGit/FC-Vaxjo-Website": [
+    {
+      "number": 1,
+      "mergedAt": "2026-11-04T01:40:17Z",
+      "line": "Switch Tailwind to PostCSS so the Hostinger production build can finish.",
+      "fromTitle": true
+    },
+    {
+      "number": 2,
+      "mergedAt": "2026-11-04T01:50:34Z",
+      "line": "Build the site with webpack so Hostinger can finish publishing it.",
+      "fromTitle": true
+    },
+    {
+      "number": 3,
+      "mergedAt": "2026-11-04T02:12:00Z",
+      "line": "Remove the sample match schedule so the live site does not show fake …",
+      "fromTitle": true
+    },
+    {
+      "number": 4,
+      "mergedAt": "2026-11-04T22:47:36Z",
+      "line": "Update training times and move the sessions to Centrumskolan.",
+      "fromTitle": true
+    },
+    {
+      "number": 5,
+      "mergedAt": "2026-11-04T23:20:54Z",
+      "line": "Cursor/fix form text color",
+      "fromTitle": true
+    },
+    {
+      "number": 6,
+      "mergedAt": "2026-11-04T23:25:07Z",
+      "line": "Reply to the email address the visitor typed in the form.",
+      "fromTitle": true
+    },
+    {
+      "number": 7,
+      "mergedAt": "2026-11-04T23:26:46Z",
+      "line": "Clear the form after a successful send without losing the confirmation.",
+      "fromTitle": true
+    },
+    {
+      "number": 8,
+      "mergedAt": "2026-11-04T23:34:48Z",
+      "line": "Style form emails with the club colours and crest.",
+      "fromTitle": true
+    },
+    {
+      "number": 9,
+      "mergedAt": "2026-11-05T00:36:49Z",
+      "line": "Show a map to Arabyvallen on the contact page.",
+      "fromTitle": true
+    },
+    {
+      "number": 10,
+      "mergedAt": "2026-11-05T00:39:51Z",
+      "line": "Remove the email address from Mirnes Muminovic.",
+      "fromTitle": true
+    },
+    {
+      "number": 11,
+      "mergedAt": "2026-11-05T00:48:19Z",
+      "line": "Point the contact map at Centrumskolan and update the directions.",
+      "fromTitle": true
+    },
+    {
+      "number": 12,
+      "mergedAt": "2026-11-05T00:52:38Z",
+      "line": "Replace the broken training photo with a map to Centrumskolan.",
+      "fromTitle": true
+    },
+    {
+      "number": 13,
+      "mergedAt": "2026-11-05T01:12:15Z",
+      "line": "Cursor/remove sponsor levels",
+      "fromTitle": true
+    },
+    {
+      "number": 14,
+      "mergedAt": "2026-11-05T09:43:11Z",
+      "line": "Use the club crest as the browser icon.",
+      "fromTitle": true
+    },
+    {
+      "number": 15,
+      "mergedAt": "2026-11-05T10:09:50Z",
+      "line": "Remove the stock photos from the news cards.",
+      "fromTitle": true
+    },
+    {
+      "number": 16,
+      "mergedAt": "2026-11-05T10:15:26Z",
+      "line": "Hide the news until the club has something to publish.",
+      "fromTitle": true
+    },
+    {
+      "number": 17,
+      "mergedAt": "2026-11-06T16:47:37Z",
+      "line": "Uppdatera lagtränare",
+      "fromTitle": true
+    },
+    {
+      "number": 18,
+      "mergedAt": "2026-11-06T17:00:40Z",
+      "line": "Korrigera P13 träningstider",
+      "fromTitle": true
+    },
+    {
+      "number": 19,
+      "mergedAt": "2026-11-09T16:44:14Z",
+      "line": "Lägg till kommande matcher.",
+      "fromTitle": true
+    },
+    {
+      "number": 20,
+      "mergedAt": "2026-11-09T19:38:13Z",
+      "line": "Uppdatera hero-sektionen med målbild och justerat rubrikavstånd",
+      "fromTitle": true
+    },
+    {
+      "number": 21,
+      "mergedAt": "2026-11-10T09:24:26Z",
+      "line": "Spelade matcher, resultatlayout och bläddring på /matcher",
+      "fromTitle": true
+    }
+  ],
+  "DelucaGit/the-andalus-calendar": [
+    {
+      "number": 1,
+      "mergedAt": "2026-04-11T21:29:51Z",
+      "line": "New merge",
+      "fromTitle": true
+    },
+    {
+      "number": 2,
+      "mergedAt": "2026-04-15T16:30:43Z",
+      "line": "Upload Architecture diagram",
+      "fromTitle": true
+    }
   ]
 }
