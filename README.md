@@ -79,7 +79,7 @@ The start page, in order:
 1. **Hero**: one sentence and the buttons "Läs CV" and "Se projekten" on one side, the hero flow on the other (under the text and buttons on a narrow screen). The hero flow is a calm panel, "Så jobbar jag", that shows one real piece of work from GitHub in six steps, from issue to published, with links to the issue and the repository. The steps come in one after the other once, in about six seconds, then the panel rests. With reduced motion, data saving or no JavaScript all six steps show at once and nothing moves. The work is a snapshot in `hero.flow` in `src/data/site.ts`; nothing is fetched from GitHub when the page is viewed.
 2. **Projekt** (`#projekt`): the featured project in a browser window that plays a recorded walkthrough, then "Fler projekt": the **split view** with the nine next projects (names on the left, a preview window on the right that stays in place and follows the scroll, the pointer and the keyboard) and a link to all projects. Below 1024 px the projects are rows.
 3. **Om mig** (`#om`): a short text that fills in word by word while you scroll.
-4. **Vad jag gör**: three cards, "Hemsidor åt kunder", "Egna produkter" and "Backend och cloud".
+4. **Vad jag gör**: three cards, "Hemsidor åt kunder", "Appar och produkter" and "Backend och cloud".
 5. **Teknik** (`#teknik`): languages and tools, grouped by use.
 6. **Vägen hit**: education and work on a timeline, read from the CV data.
 7. **Kontakt** (`#kontakt`): mail, phone, a button that copies the e-mail address, LinkedIn and GitHub.
@@ -115,7 +115,7 @@ Put another project's slug there. What follows by itself:
 
 - the card with the walkthrough at the top of the project section,
 - "bland annat …" in Om mig, with its link,
-- the card "Egna produkter" under Vad jag gör (name, the first two things it is built with, screenshot and link),
+- the card "Appar och produkter" under Vad jag gör (name, the first two things it is built with, screenshot and link),
 - the list under the card: the new featured project leaves it and the old one takes its place by year.
 
 A slug that no project has stops the build (TypeScript refuses it).
@@ -123,7 +123,7 @@ A slug that no project has stops the build (TypeScript refuses it).
 What does **not** follow:
 
 - **The card "Hemsidor åt kunder".** Its project is its own line, `whatIDo.clients.project`. The link, the address bar and the screenshot follow that line, but the sentence in `whatIDo.clients.text` names FC Växjö Reborn in plain words. Change both.
-- **The text on the card "Egna produkter".** `whatIDo.products.text` also mentions Sabaah Al-Wuruud, and `whatIDo.products.second` is the project in the small window on top. If the new featured project is that same project, the small window is hidden.
+- **The text on the card "Appar och produkter".** `whatIDo.products.text` also mentions Sabaah Al-Wuruud, and `whatIDo.products.second` is the project in the small window on top. If the new featured project is that same project, the small window is hidden.
 - **The CV.** `cv.experience` mentions projects by name.
 - **The film.** A project without a recorded walkthrough shows its screenshot (`image`) in the card instead. A film exists for `fcvaxjo-reborn`, and for `andalus-calendar`, which is commented out in `src/data/projects.ts` for now.
 

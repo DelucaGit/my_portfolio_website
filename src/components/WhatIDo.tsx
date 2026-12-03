@@ -113,7 +113,7 @@ function highlight(source: string, pattern: RegExp, classes: string[]) {
 
 /**
  * Vad jag gör: three cards, each with a text on one side and windows on a
- * painted landscape on the other. "Egna produkter" shows the featured project.
+ * painted landscape on the other. "Appar och produkter" shows the featured project.
  */
 export default function WhatIDo() {
   const { whatIDo } = site;

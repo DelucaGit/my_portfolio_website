@@ -130,8 +130,8 @@ export const site = {
      * och Expo".
      */
     products: {
-      heading: "Egna produkter",
-      text: "Jag driver egna produkter, till exempel {featured}. Till min fru byggde jag adhkar-appen Sabaah Al-Wuruud för Android.",
+      heading: "Appar och produkter",
+      text: "Jag bygger appar från idé till färdig produkt, till exempel {featured}. Till min fru byggde jag adhkar-appen Sabaah Al-Wuruud för Android.",
       /** The words between the name, the first technology and the second. */
       builtWith: "i",
       and: "och",
@@ -280,7 +280,7 @@ POST /api/posts/7/comments 201`,
         period: "2022 – nu",
         bullets: [
           "Bygger hemsidor och webbappar åt kunder, bland annat FC Växjö Reborn i Next.js.",
-          "Driver egna produkter, till exempel The Andalus Calendar i React och Firebase.",
+          "Bygger appar, till exempel FC Växjö App i React Native med ett eget Java-API.",
           "Jobbar med allt från design och frontend till publicering via GitHub och Hostinger.",
           "Har byggt hemsidor åt vänner sedan 2022 för att få erfarenhet. Många av företagen finns inte kvar, så jag kan inte visa alla projekt.",
         ],
