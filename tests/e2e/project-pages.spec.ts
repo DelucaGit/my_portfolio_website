@@ -206,6 +206,24 @@ test.describe("Projektsidorna", () => {
     }
   });
 
+  test("Job Looks film har ingen spelare, UniCleans har kvar sin", async ({
+    page,
+  }) => {
+    await page.goto(pageOf("job-look"));
+    const still = page.getByRole("main").locator("video");
+    await expect(still).toHaveCount(1);
+    await expect(still).not.toHaveAttribute("controls");
+    await expect(still).toHaveAttribute("disablepictureinpicture");
+    await expect(still).toHaveCSS("pointer-events", "none");
+    await expect(still).toHaveAttribute("autoplay");
+    await expect(still).toHaveAttribute("loop");
+
+    await page.goto(pageOf("uniclean-partners"));
+    const film = page.getByRole("main").locator("video");
+    await expect(film).toHaveAttribute("controls");
+    await expect(film).not.toHaveCSS("pointer-events", "none");
+  });
+
   test("bilden av hela sidan går att skrolla inne i sitt fönster (TakKoll)", async ({
     page,
   }) => {

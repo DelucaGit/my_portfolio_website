@@ -339,6 +339,11 @@
   background: var(--win-2);
 }
 
+/* A film without controls takes no clicks: no pausing, no right-click menu */
+.still {
+  pointer-events: none;
+}
+
 .gallery {
   display: grid;
   gap: 0.5rem;

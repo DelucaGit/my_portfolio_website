@@ -23,7 +23,7 @@ export type CaseSection = SectionTop &
     | { kind: "results"; paragraphs: string[] }
     | {
         kind: "video";
-        video: { src: string; poster: string; alt: string };
+        video: { src: string; poster: string; alt: string; controls?: false };
       }
     /** A picture beside its text; `flip` puts the text first on wide screens */
     | { kind: "row"; support: string; picture: Picture; flip: boolean }

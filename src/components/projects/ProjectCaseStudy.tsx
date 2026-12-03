@@ -108,7 +108,8 @@ function Section({ section, host }: { section: CaseSection; host: string }) {
         </section>
       );
 
-    case "video":
+    case "video": {
+      const controls = section.video.controls !== false;
       return (
         <section className={styles.part} aria-labelledby="video-heading">
           <PartHeading
@@ -119,11 +120,15 @@ function Section({ section, host }: { section: CaseSection; host: string }) {
           />
           <BrowserWindow title={host}>
             <video
-              className={styles.video}
+              className={
+                controls ? styles.video : `${styles.video} ${styles.still}`
+              }
               src={section.video.src}
               poster={section.video.poster}
               aria-label={section.video.alt}
-              controls
+              controls={controls}
+              disablePictureInPicture={!controls}
+              disableRemotePlayback={!controls}
               autoPlay
               muted
               loop
@@ -133,6 +138,7 @@ function Section({ section, host }: { section: CaseSection; host: string }) {
           </BrowserWindow>
         </section>
       );
+    }
 
     // A picture next to a short text. `flip` puts the text first on wide screens.
     case "row":
