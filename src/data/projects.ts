@@ -108,8 +108,7 @@ export const projects = defineProjects([
   {
     slug: "uniclean-partners",
     name: "UniClean Partners",
-    tagline:
-      "Ny hemsida för UniClean som vägleder kunder och städare till den nya appen.",
+    tagline: "En Next.js-hemsida för en städapp.",
     description:
       "UniClean har fått en app som fungerar som Uber fast för städning. Jag byggde den nya hemsidan i Next.js som vägleder kunder och städare dit.",
     siteUrl: "https://uniclean.nu",
@@ -229,8 +228,7 @@ export const projects = defineProjects([
   {
     slug: "sabaah-al-wuruud",
     name: "Sabaah Al-Wuruud",
-    tagline:
-      "En minimalistisk adhkar-app för Android som jag byggde till min fru. Utan reklam, utan konto och helt offline.",
+    tagline: "En adhkar-app för Android som jag byggde till min fru.",
     description:
       "Min frus favoritapp för adhkar hade fyllts med reklam. Jag byggde en egen till henne i hennes favoritfärger, med bara det hon använder, och levererade den som en signerad APK.",
     siteUrl: "",
@@ -331,8 +329,7 @@ export const projects = defineProjects([
   {
     slug: "zenith-kampsport",
     name: "Zenith Kampsport",
-    tagline:
-      "Underhåll och förbättring av en Next.js-klubbhemsida. Schema och layout för mindre laptopskärmar.",
+    tagline: "Underhåll av en Next.js-hemsida för en kampsportsklubb.",
     description:
       "Jag tog över Zenith Kampsports hemsida när den tidigare utvecklaren inte kunde fortsätta. Jobbar med schema, layout och publicering via GitHub och Vercel.",
     siteUrl: "https://www.zenithkampsport.se",
@@ -417,8 +414,7 @@ export const projects = defineProjects([
   {
     slug: "fcvaxjo-reborn",
     name: "FC Växjö Reborn",
-    tagline:
-      "Ny klubbhemsida i Next.js. Byggd för träningstider, nyheter och en kommande app.",
+    tagline: "En ny Next.js-hemsida för en fotbollsförening.",
     description:
       "Ombyggd hemsida för FC Växjö med Next.js, GitHub och Hostinger CI. Förberedd för schemauppdateringar från mobil.",
     siteUrl: "https://fcvaxjo.se",
@@ -515,7 +511,7 @@ export const projects = defineProjects([
   {
     slug: "andalus-calendar",
     name: "The Andalus Calendar",
-    tagline: "En kalender där bönetiden redan sitter i vyn, så du inte bokar över salah.",
+    tagline: "En kalenderapp med bönetider, byggd i React och Firebase.",
     description:
       "Personlig kalenderapp med gregoriansk och hijri-kalender, bönetider i UI:t och uppgifter i samma vy. Live beta.",
     siteUrl: "https://andaluscalendar.com/",
@@ -614,7 +610,7 @@ export const projects = defineProjects([
   {
     slug: "takkoll",
     name: "TakKoll",
-    tagline: "Skyddar svenska hem – ett tak i taget.",
+    tagline: "En WordPress-hemsida för ett takföretag.",
     description:
       "Hemsida för TakKoll: takmålning, omläggning, tvätt, isolering och service, med bokning och ROT synligt från start.",
     siteUrl: "https://takkoll.se",
@@ -695,7 +691,7 @@ export const projects = defineProjects([
   {
     slug: "bilservicekoll",
     name: "BilserviceKoll",
-    tagline: "Bilverkstaden i Gävle som gör det enkelt att serva bilen.",
+    tagline: "En WordPress-hemsida för en bilverkstad i Gävle.",
     description:
       "Hemsida för BilserviceKoll: service, oljebyten, däck och besiktningskontroll, med onlinebokning och bilupphämtning.",
     siteUrl: "https://bilservicekoll.se",
@@ -763,7 +759,7 @@ export const projects = defineProjects([
   {
     slug: "stadkoll",
     name: "Städkoll",
-    tagline: "Flyttstädning utan stress – till fast pris.",
+    tagline: "Frontend och UX/UI-design för en flyttstädfirma.",
     description:
       "Hemsida för Städkoll: professionell flyttstädning till fast pris, med 14 dagars garanti och RUT-avdrag.",
     siteUrl: "https://stadkoll.se",
@@ -817,7 +813,7 @@ export const projects = defineProjects([
   {
     slug: "brandsakerhetskoll",
     name: "Brand & Säkerhetskoll",
-    tagline: "Din lokala expert på brandskydd i Gävle.",
+    tagline: "Frontend och UX/UI-design för en brandskyddsfirma i Gävle.",
     description:
       "Hemsida för Brand & Säkerhetskoll: brandsläckare, brandvarnare och brandfiltar, med tydliga produkter och offert direkt på sidan.",
     siteUrl: "https://brandsakerhetskoll.se",
@@ -871,7 +867,7 @@ export const projects = defineProjects([
   {
     slug: "scooterkoll",
     name: "Scooterkoll",
-    tagline: "Elscootrar är smidiga. Tills de går sönder.",
+    tagline: "SEO, frontend och UX/UI-design för en scooterverkstad i Gävle.",
     description:
       "Hemsida för Scooterkoll i Gävle: reparation av alla märken, med tydlig bokning, FAQ och offert nära till hands.",
     siteUrl: "https://scooterkoll.se",
@@ -925,7 +921,7 @@ export const projects = defineProjects([
   {
     slug: "halimapearl",
     name: "HalimaPearl",
-    tagline: "Från lokalt rykte till en växande varumärkesresa.",
+    tagline: "En GoHighLevel-hemsida för ett modevarumärke.",
     description:
       "GoHighLevel-hemsida för HalimaPearl: en plattform som visar kollektionerna, stärker varumärket och öppnar nya marknader.",
     siteUrl: "https://halimapearl.com",
@@ -979,7 +975,7 @@ export const projects = defineProjects([
   {
     slug: "ventilationskoll",
     name: "Ventilationskoll",
-    tagline: "En hemsida som gör jobbet.",
+    tagline: "SEO, frontend och UX/UI-design för ett ventilationsföretag.",
     description:
       "Hemsida för Ventilationskoll: tydlig prisinformation och smidig onlinebokning, byggd för att dra in kunder.",
     siteUrl: "https://ventilationskoll.se",
@@ -1032,7 +1028,7 @@ export const projects = defineProjects([
   {
     slug: "premium-honey-blends",
     name: "Premium Honey Blends",
-    tagline: "Från meddelanden och kontakter till en butik som aldrig sover.",
+    tagline: "En Shopify-butik för en honungsleverantör.",
     description:
       "Shopify-butik för Premium Honey Blends: live lagerstatus och beställningar dygnet runt, utan att något försvinner i chatten.",
     siteUrl: "https://premiumhoneyblends.com",
@@ -1114,8 +1110,7 @@ export const projects = defineProjects([
   {
     slug: "alkama",
     name: "ALKAMA",
-    tagline:
-      "WooCommerce-butik på svenska, finska och norska, utan att tappa 20 års förtroende.",
+    tagline: "En flerspråkig WooCommerce-butik för ett industriföretag.",
     description:
       "Flerspråkig WooCommerce-butik för Alkama Industry: fakturabetalning, självbetjäning och lokal SEO i Norden.",
     siteUrl: "",
@@ -1169,7 +1164,7 @@ export const projects = defineProjects([
   {
     slug: "uniclean",
     name: "UniClean",
-    tagline: "Från samma frågor om och om igen, till en hemsida som onboardingar själv.",
+    tagline: "En WordPress-hemsida för ett städföretag.",
     description:
       "WordPress-hemsida för UniClean: tjänster, ungefärliga priser och förväntningar synliga från start, så teamet kan fokusera på jobbet.",
     siteUrl: "",
@@ -1251,8 +1246,7 @@ export const projects = defineProjects([
   {
     slug: "shanasheel",
     name: "Shanasheel",
-    tagline:
-      "Från första skissen till en tvåspråkig hemsida som berättar om Akkad, och om framtiden i Irak.",
+    tagline: "En tvåspråkig WordPress-hemsida för ett fastighetsbolag.",
     description:
       "Hemsida för Shanasheel Al-Asima: fastighet, hållbarhet och investeringar, byggd i WordPress med Elementor.",
     siteUrl: "https://shanasheel.se",
@@ -1333,7 +1327,7 @@ export const projects = defineProjects([
   {
     slug: "fcvaxjo",
     name: "FC Växjö",
-    tagline: "En digital hemmaplan för föreningen sedan 1989.",
+    tagline: "Den tidigare hemsidan för en fotbollsförening i Växjö.",
     description:
       "Hemsida för FC Växjö: nyheter, träningstider, galleri och kontakt, med klubbens svart-guld-identitet i centrum.",
     siteUrl: "https://fcvaxjo.se",
