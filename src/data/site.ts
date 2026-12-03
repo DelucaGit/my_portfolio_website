@@ -469,6 +469,11 @@ POST /api/posts/7/comments 201`,
       solution: "Lösningen",
     },
     results: { label: "Resultat", heading: "Vad det ledde till" },
+    /**
+     * The table of who may do what: the heading of its first column, and the
+     * word in a cell when the role may not do it.
+     */
+    roles: { action: "Vad", no: "Nej" },
     /** Used when the project has no texts of its own for the part. */
     video: { eyebrow: "Film", heading: "Se hemsidan i rörelse" },
     feature: { eyebrow: "Detalj", heading: "En viktig del av UI:t" },
