@@ -142,14 +142,14 @@ const card = (page: Page, name: string) =>
   whatIDo(page).getByRole("article", { name });
 
 test.describe("Vad jag gör", () => {
-  test("har tre kort: hemsidor åt kunder, egna produkter, backend och cloud", async ({
+  test("har tre kort: hemsidor åt kunder, appar och produkter, backend och cloud", async ({
     page,
   }) => {
     await page.goto("/");
     const cards = whatIDo(page).getByRole("article");
     await expect(cards).toHaveCount(3);
     await expect(cards.nth(0)).toHaveAccessibleName("Hemsidor åt kunder");
-    await expect(cards.nth(1)).toHaveAccessibleName("Egna produkter");
+    await expect(cards.nth(1)).toHaveAccessibleName("Appar och produkter");
     await expect(cards.nth(2)).toHaveAccessibleName("Backend och cloud");
 
     await expect(
@@ -169,11 +169,11 @@ test.describe("Vad jag gör", () => {
     ).toBeVisible();
   });
 
-  test("kortet Egna produkter visar och länkar till det utvalda projektet @webkit", async ({
+  test("kortet Appar och produkter visar och länkar till det utvalda projektet @webkit", async ({
     page,
   }) => {
     await page.goto("/");
-    const products = card(page, "Egna produkter");
+    const products = card(page, "Appar och produkter");
     await products.scrollIntoViewIfNeeded();
 
     await expect(

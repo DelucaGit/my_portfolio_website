@@ -28,7 +28,7 @@ const featuredCardFor = (page: Page, name: string) =>
 test.describe("Byte av utvalt projekt", () => {
   test.use({ baseURL: FEATURED_SITE });
 
-  test("slår igenom på genomgångskortet, i Om mig och på kortet Egna produkter @webkit", async ({
+  test("slår igenom på genomgångskortet, i Om mig och på kortet Appar och produkter @webkit", async ({
     page,
   }) => {
     expect(other.slug).not.toBe(usual.slug);
@@ -54,10 +54,10 @@ test.describe("Byte av utvalt projekt", () => {
     ).toHaveAttribute("href", `/projects/${other.slug}/`);
     await expect(about.getByText(usual.name)).toHaveCount(0);
 
-    // 3. The card "Egna produkter" under Vad jag gör.
+    // 3. The card "Appar och produkter" under Vad jag gör.
     const products = page
       .getByRole("region", { name: "Vad jag gör" })
-      .getByRole("article", { name: "Egna produkter" });
+      .getByRole("article", { name: "Appar och produkter" });
     await products.scrollIntoViewIfNeeded();
     await expect(
       products.getByText(`till exempel ${other.name}`),
