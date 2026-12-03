@@ -17,6 +17,11 @@ export type ProjectVideo = {
   poster: string;
   /** Describes what the recording shows, for screen readers */
   alt: string;
+  /**
+   * false plays the film as a silent loop that cannot be paused, scrubbed or
+   * clicked. Leave it out to show the browser's player controls.
+   */
+  controls?: false;
 };
 
 export type MediaSectionCopy = {
@@ -282,6 +287,7 @@ export const projects = defineProjects([
           src: "walkthrough.mp4",
           poster: "walkthrough-poster.jpg",
           alt: "Inspelning där någon klickar runt i Job Look: väljer en kontakt, kortar utkastet, markerar det som skickat, går igenom flikarna och lägger till en annons från en länk",
+          controls: false,
         },
         videoCopy: {
           eyebrow: "Film",
