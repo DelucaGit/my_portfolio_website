@@ -3,758 +3,758 @@
     {
       "number": 54,
       "mergedAt": "2026-11-12T22:00:04Z",
-      "line": "Task 01: Skapa Next.js-projektet",
-      "fromTitle": true
+      "line": "Skapa Next.js-projektet",
+      "fromTitle": false
     },
     {
       "number": 55,
       "mergedAt": "2026-11-12T22:03:16Z",
-      "line": "Central konfiguration för länkar, kontakt och tjänster (task 03)",
-      "fromTitle": true
+      "line": "Samla länkar, kontakt och tjänster i en central konfiguration",
+      "fromTitle": false
     },
     {
       "number": 56,
       "mergedAt": "2026-11-12T22:03:21Z",
-      "line": "Färger, typsnitt och baskomponenter (task 02)",
-      "fromTitle": true
+      "line": "Lägg till färger, typsnitt och baskomponenter",
+      "fromTitle": false
     },
     {
       "number": 57,
       "mergedAt": "2026-11-12T22:05:40Z",
-      "line": "Lägg till sidskelett med tomma sektioner och bilder (task 04)",
-      "fromTitle": true
+      "line": "Lägg till sidskelett med tomma sektioner och bilder",
+      "fromTitle": false
     },
     {
       "number": 58,
       "mergedAt": "2026-11-12T22:11:32Z",
-      "line": "Lägg till tjänstekort (task 08)",
-      "fromTitle": true
+      "line": "Lägg till tjänstekort",
+      "fromTitle": false
     },
     {
       "number": 59,
       "mergedAt": "2026-11-12T22:11:47Z",
-      "line": "Bygg sidfoten med länkkolumner (task 06)",
-      "fromTitle": true
+      "line": "Bygg sidfoten med länkkolumner",
+      "fromTitle": false
     },
     {
       "number": 60,
       "mergedAt": "2026-11-12T22:12:01Z",
-      "line": "Bygg sektionen Du ser priset innan du bokar (task 09)",
-      "fromTitle": true
+      "line": "Bygg sektionen ”Du ser priset innan du bokar”",
+      "fromTitle": false
     },
     {
       "number": 61,
       "mergedAt": "2026-11-12T22:12:03Z",
-      "line": "Lägg till meny med mobilmeny (task 05)",
-      "fromTitle": true
+      "line": "Lägg till menyn med mobilmeny",
+      "fromTitle": false
     },
     {
       "number": 62,
       "mergedAt": "2026-11-12T22:12:10Z",
-      "line": "Så funkar det: klickbar rundtur (task 10)",
-      "fromTitle": true
+      "line": "Bygg ”Så funkar det” som en klickbar rundtur",
+      "fromTitle": false
     },
     {
       "number": 63,
       "mergedAt": "2026-11-12T22:12:12Z",
-      "line": "Bygg startvyn med växel och bokningsfält (task 07)",
-      "fromTitle": true
+      "line": "Bygg startvyn med växel och bokningsfält",
+      "fromTitle": false
     },
     {
       "number": 64,
       "mergedAt": "2026-11-12T22:20:57Z",
-      "line": "Bygg Jobba hos oss med bild och textruta (task 14)",
-      "fromTitle": true
+      "line": "Bygg ”Jobba hos oss” med bild och textruta",
+      "fromTitle": false
     },
     {
       "number": 65,
       "mergedAt": "2026-11-12T22:21:13Z",
-      "line": "Bygg sektionen Öppna appen med två kort (task 15)",
-      "fromTitle": true
+      "line": "Bygg sektionen ”Öppna appen” med två kort",
+      "fromTitle": false
     },
     {
       "number": 66,
       "mergedAt": "2026-11-12T22:21:16Z",
-      "line": "Bygg Hjälp-sektionen med e-post och telefon (task 16)",
-      "fromTitle": true
+      "line": "Bygg hjälpsektionen med e-post och telefon",
+      "fromTitle": false
     },
     {
       "number": 67,
       "mergedAt": "2026-11-12T22:21:18Z",
-      "line": "Bygg Google-omdömen från innehållsfil (task 12)",
-      "fromTitle": true
+      "line": "Visa Google-omdömen från en innehållsfil",
+      "fromTitle": false
     },
     {
       "number": 68,
       "mergedAt": "2026-11-12T22:21:19Z",
-      "line": "Bygg trygghetssektionen om BankID (task 11)",
-      "fromTitle": true
+      "line": "Bygg trygghetssektionen om BankID",
+      "fromTitle": false
     },
     {
       "number": 69,
       "mergedAt": "2026-11-12T22:21:53Z",
-      "line": "Bygg videosektionen med klickbar spelare (task 13)",
-      "fromTitle": true
+      "line": "Bygg videosektionen med klickbar spelare",
+      "fromTitle": false
     },
     {
       "number": 70,
       "mergedAt": "2026-11-12T22:25:02Z",
-      "line": "Bygg supportformuläret med validering (task 17)",
-      "fromTitle": true
+      "line": "Bygg supportformuläret med validering",
+      "fromTitle": false
     },
     {
       "number": 71,
       "mergedAt": "2026-11-12T22:29:32Z",
-      "line": "Skicka supportärenden som mejl (task 18)",
-      "fromTitle": true
+      "line": "Skicka supportärenden som mejl",
+      "fromTitle": false
     },
     {
       "number": 72,
       "mergedAt": "2026-11-12T22:36:15Z",
-      "line": "Lägg till metadata, delningsbild, sitemap och strukturerad data (task 19)",
-      "fromTitle": true
+      "line": "Lägg till metadata, delningsbild, sitemap och strukturerad data",
+      "fromTitle": false
     },
     {
       "number": 73,
       "mergedAt": "2026-11-12T22:36:29Z",
-      "line": "Peka om gamla WordPress-adresser (task 20)",
-      "fromTitle": true
+      "line": "Skicka gamla WordPress-adresser vidare till de nya sidorna",
+      "fromTitle": false
     },
     {
       "number": 74,
       "mergedAt": "2026-11-12T22:39:36Z",
-      "line": "Lägg till integritetspolicy (task 21)",
-      "fromTitle": true
+      "line": "Lägg till integritetspolicy",
+      "fromTitle": false
     },
     {
       "number": 75,
       "mergedAt": "2026-11-12T22:54:49Z",
-      "line": "Genomgång av tillgänglighet och prestanda (task 23)",
-      "fromTitle": true
+      "line": "Gå igenom tillgänglighet och prestanda",
+      "fromTitle": false
     },
     {
       "number": 78,
       "mergedAt": "2026-11-12T23:03:47Z",
-      "line": "Slå på bildoptimering (task 34)",
-      "fromTitle": true
+      "line": "Slå på bildoptimering",
+      "fromTitle": false
     },
     {
       "number": 79,
       "mergedAt": "2026-11-12T23:14:09Z",
-      "line": "Låt menylänkarna fungera från undersidor (task 35)",
-      "fromTitle": true
+      "line": "Låt menylänkarna fungera från undersidor",
+      "fromTitle": false
     },
     {
       "number": 80,
       "mergedAt": "2026-11-12T23:14:57Z",
-      "line": "Hoppa till ankaret när sidan öppnas med en hash (uppföljning task 35)",
-      "fromTitle": true
+      "line": "Hoppa till rätt sektion när sidan öppnas med en länk dit",
+      "fromTitle": false
     },
     {
       "number": 83,
       "mergedAt": "2026-11-13T00:11:36Z",
-      "line": "Jämför meny till Så funkar det mot prototypen (task 24a)",
-      "fromTitle": true
+      "line": "Jämför sektionerna från menyn till ”Så funkar det” med prototypen",
+      "fromTitle": false
     },
     {
       "number": 84,
       "mergedAt": "2026-11-13T00:14:33Z",
-      "line": "Jämför trygghet till sidfot mot prototypen (task 24b)",
-      "fromTitle": true
+      "line": "Jämför sektionerna från trygghet till sidfot med prototypen",
+      "fromTitle": false
     },
     {
       "number": 88,
       "mergedAt": "2026-11-13T01:36:50Z",
-      "line": "Gör skärmbilderna från appen skarpa igen (task 36)",
-      "fromTitle": true
+      "line": "Gör skärmbilderna från appen skarpa igen",
+      "fromTitle": false
     },
     {
       "number": 89,
       "mergedAt": "2026-11-13T01:37:53Z",
-      "line": "Dölj Next.js-loggan i utvecklingsläget (task 37)",
-      "fromTitle": true
+      "line": "Dölj Next.js-loggan i utvecklingsläget",
+      "fromTitle": false
     },
     {
       "number": 90,
       "mergedAt": "2026-11-13T01:42:11Z",
-      "line": "Styla tjänstemenyn i hero så att den liknar sajten (task 38)",
-      "fromTitle": true
+      "line": "Ge tjänstemenyn i hero samma stil som resten av sajten",
+      "fromTitle": false
     },
     {
       "number": 104,
       "mergedAt": "2026-11-24T18:22:34Z",
-      "line": "Samlade ändringar inför lansering",
-      "fromTitle": true
+      "line": "Samla ändringarna inför lanseringen",
+      "fromTitle": false
     },
     {
       "number": 106,
       "mergedAt": "2026-11-24T18:34:58Z",
-      "line": "Dölj supportformuläret tills mejlen är klar (task 46)",
-      "fromTitle": true
+      "line": "Dölj supportformuläret tills mejlen fungerar",
+      "fromTitle": false
     },
     {
       "number": 108,
       "mergedAt": "2026-11-24T18:44:09Z",
-      "line": "Bygg med webpack (task 47)",
-      "fromTitle": true
+      "line": "Bygg sajten med webpack",
+      "fromTitle": false
     },
     {
       "number": 109,
       "mergedAt": "2026-11-24T19:18:21Z",
       "line": "Låt AGENTS.md utgå från den publicerade sajten",
-      "fromTitle": true
+      "fromTitle": false
     },
     {
       "number": 113,
       "mergedAt": "2026-11-24T19:32:21Z",
       "line": "Skriv om README och lägg till en driftguide",
-      "fromTitle": true
+      "fromTitle": false
     },
     {
       "number": 114,
       "mergedAt": "2026-11-25T08:03:48Z",
       "line": "Lägg in länken till partneransökan",
-      "fromTitle": true
+      "fromTitle": false
     },
     {
       "number": 115,
       "mergedAt": "2026-11-25T09:22:05Z",
       "line": "Ta bort partnerinloggningen från sajten",
-      "fromTitle": true
+      "fromTitle": false
     },
     {
       "number": 116,
       "mergedAt": "2026-11-26T13:47:15Z",
-      "line": "Låt bara Boka städning och Boka nu leda till bokningen",
-      "fromTitle": true
+      "line": "Låt bara ”Boka städning” och ”Boka nu” leda till bokningen",
+      "fromTitle": false
     },
     {
       "number": 117,
       "mergedAt": "2026-11-26T13:48:56Z",
-      "line": "Låt Bli partner gå direkt till partneransökan",
-      "fromTitle": true
+      "line": "Låt ”Bli partner” gå direkt till partneransökan",
+      "fromTitle": false
     },
     {
       "number": 118,
       "mergedAt": "2026-11-26T13:50:18Z",
-      "line": "Visa Så funkar det före Tjänster",
-      "fromTitle": true
+      "line": "Visa ”Så funkar det” före ”Tjänster”",
+      "fromTitle": false
     },
     {
       "number": 119,
       "mergedAt": "2026-11-27T05:03:47Z",
-      "line": "Låt båda bokningsknapparna använda site.links.app",
-      "fromTitle": true
+      "line": "Låt båda bokningsknapparna använda samma applänk",
+      "fromTitle": false
     },
     {
       "number": 121,
       "mergedAt": "2026-11-27T05:31:03Z",
       "line": "Samla sektionernas ankare och förenkla telefonnumret",
-      "fromTitle": true
+      "fromTitle": false
     },
     {
       "number": 120,
       "mergedAt": "2026-11-27T05:32:33Z",
-      "line": "Ta bort priset för Fönsterputs i Tjänster",
-      "fromTitle": true
+      "line": "Ta bort priset för fönsterputs under ”Tjänster”",
+      "fromTitle": false
     }
   ],
   "DelucaGit/sabaah-al-wuruud": [
     {
       "number": 28,
       "mergedAt": "2026-11-12T05:40:23Z",
-      "line": "UI: Settings screen (theme, location, reminders, memorized page)",
-      "fromTitle": true
+      "line": "Bygg inställningarna för tema, plats, påminnelser och memorerad sida",
+      "fromTitle": false
     },
     {
       "number": 27,
       "mergedAt": "2026-11-12T05:40:23Z",
-      "line": "Core: reminder schedule (Fajr+60, Asr+60, 22:00) that skips done sections",
-      "fromTitle": true
+      "line": "Schemalägg påminnelser som hoppar över avklarade delar",
+      "fromTitle": false
     },
     {
       "number": 29,
       "mergedAt": "2026-11-12T05:42:47Z",
-      "line": "Wave 2 + 3 integration (AFK issues)",
-      "fromTitle": true
+      "line": "Sätt ihop appens första byggstenar till en helhet",
+      "fromTitle": false
     },
     {
       "number": 20,
       "mergedAt": "2026-11-12T05:42:49Z",
-      "line": "Scaffold: Vite + Vitest project, router and entrypoint stubs",
-      "fromTitle": true
+      "line": "Skapa projektet med Vite, Vitest och en router",
+      "fromTitle": false
     },
     {
       "number": 30,
       "mergedAt": "2026-11-12T05:57:18Z",
-      "line": "Quran data: Madinah 604 pages, Uthmani text, At-Tafsir al-Muyassar",
-      "fromTitle": true
+      "line": "Lägg till Koranen med Medina-mushafens 604 sidor och tafsir al-Muyassar",
+      "fromTitle": false
     },
     {
       "number": 31,
       "mergedAt": "2026-11-12T05:57:22Z",
-      "line": "Data: morning, evening, sleep adhkar and Istikhara du'a (Hisn al-Muslim, Arabic)",
-      "fromTitle": true
+      "line": "Lägg till morgon-, kvälls- och sömnadhkar samt istikhara-duan",
+      "fromTitle": false
     },
     {
       "number": 32,
       "mergedAt": "2026-11-12T05:59:50Z",
-      "line": "UI: Istikhara screen",
-      "fromTitle": true
+      "line": "Bygg istikhara-skärmen",
+      "fromTitle": false
     },
     {
       "number": 33,
       "mergedAt": "2026-11-12T06:00:49Z",
-      "line": "Adhkar section screen: cards, stars, 100× counter, Done",
-      "fromTitle": true
+      "line": "Bygg adhkar-skärmen med kort, stjärnor och räknare till 100",
+      "fromTitle": false
     },
     {
       "number": 34,
       "mergedAt": "2026-11-12T06:01:21Z",
-      "line": "Home screen (#13)",
-      "fromTitle": true
+      "line": "Bygg startskärmen",
+      "fromTitle": false
     },
     {
       "number": 35,
       "mergedAt": "2026-11-12T16:35:31Z",
-      "line": "Android: Capacitor project, permissions and setup docs",
-      "fromTitle": true
+      "line": "Gör appen till en Android-app med Capacitor",
+      "fromTitle": false
     },
     {
       "number": 46,
       "mergedAt": "2026-11-12T16:39:21Z",
-      "line": "Core: personal settings, read progress and day timeline",
-      "fromTitle": true
+      "line": "Spara personliga inställningar, läsframsteg och dagens tidslinje",
+      "fromTitle": false
     },
     {
       "number": 47,
       "mergedAt": "2026-11-12T16:40:24Z",
-      "line": "Theme: new tokens, accents, Arabic scale and app frame",
-      "fromTitle": true
+      "line": "Ny design med färgtokens, accentfärger och större arabisk text",
+      "fromTitle": false
     },
     {
       "number": 48,
       "mergedAt": "2026-11-12T16:44:28Z",
-      "line": "Shared UI kit and tabbed router",
-      "fromTitle": true
+      "line": "Lägg till gemensamma UI-komponenter och navigering med flikar",
+      "fromTitle": false
     },
     {
       "number": 49,
       "mergedAt": "2026-11-12T16:47:28Z",
-      "line": "Adhkar tab (Your day timeline) and Qur'an tab",
-      "fromTitle": true
+      "line": "Bygg flikarna Adhkar och Koranen",
+      "fromTitle": false
     },
     {
       "number": 50,
       "mergedAt": "2026-11-12T16:48:25Z",
-      "line": "Today screen: prayer times, verse with tafsir",
-      "fromTitle": true
+      "line": "Bygg Idag-skärmen med bönetider och en vers med tafsir",
+      "fromTitle": false
     },
     {
       "number": 51,
       "mergedAt": "2026-11-12T16:48:49Z",
-      "line": "Istikhara screen and Me (settings)",
-      "fromTitle": true
+      "line": "Bygg istikhara-skärmen och inställningarna under Jag",
+      "fromTitle": false
     },
     {
       "number": 52,
       "mergedAt": "2026-11-12T16:49:25Z",
-      "line": "Adhkar reader: snap cards, read progress, 100x counter",
-      "fromTitle": true
+      "line": "Bygg adhkar-läsaren med kort, läsframsteg och räknare",
+      "fromTitle": false
     },
     {
       "number": 53,
       "mergedAt": "2026-11-12T16:54:18Z",
-      "line": "Cleanup, README and click-through fixes",
-      "fromTitle": true
+      "line": "Städa koden, skriv README och rätta fel från genomklickningen",
+      "fromTitle": false
     },
     {
       "number": 54,
       "mergedAt": "2026-11-12T16:54:30Z",
-      "line": "Android: fetch the Java 21 toolchain automatically",
-      "fromTitle": true
+      "line": "Hämta Java 21 automatiskt i Android-bygget",
+      "fromTitle": false
     },
     {
       "number": 55,
       "mergedAt": "2026-11-12T17:09:11Z",
-      "line": "Reminder sync and notification tap opens the section",
-      "fromTitle": true
+      "line": "Synka påminnelser och öppna rätt del när man trycker på en notis",
+      "fromTitle": false
     },
     {
       "number": 56,
       "mergedAt": "2026-11-12T17:09:40Z",
-      "line": "App icon (white rose on lavender), splash and favicon",
-      "fromTitle": true
+      "line": "Lägg till appikon (vit ros på lavendel), startbild och favicon",
+      "fromTitle": false
     },
     {
       "number": 58,
       "mergedAt": "2026-11-12T17:13:23Z",
-      "line": "Docs: install guide PDF for the debug APK",
-      "fromTitle": true
+      "line": "Skriv en installationsguide som PDF för test-APK:n",
+      "fromTitle": false
     },
     {
       "number": 60,
       "mergedAt": "2026-11-12T22:35:35Z",
-      "line": "Release signing config and release guide (#19)",
-      "fromTitle": true
+      "line": "Signera release-byggen och skriv en releaseguide",
+      "fromTitle": false
     },
     {
       "number": 63,
       "mergedAt": "2026-11-13T02:09:39Z",
-      "line": "Docs: install guide PDF for Aisha (#62)",
-      "fromTitle": true
+      "line": "Skriv en installationsguide som PDF för Aisha",
+      "fromTitle": false
     },
     {
       "number": 65,
       "mergedAt": "2026-11-13T05:36:29Z",
-      "line": "docs: add mushaf reader reference screenshots (pages 38-39) for #59",
-      "fromTitle": true
+      "line": "Lägg till referensbilder för mushaf-läsaren",
+      "fromTitle": false
     },
     {
       "number": 128,
       "mergedAt": "2026-11-14T01:34:17Z",
-      "line": "Core: migrate accent to lavender (#95)",
-      "fromTitle": true
+      "line": "Byt accentfärg till lavendel",
+      "fromTitle": false
     },
     {
       "number": 129,
       "mergedAt": "2026-11-14T01:34:43Z",
-      "line": "Core: middle of the night and last third (#99)",
-      "fromTitle": true
+      "line": "Räkna ut nattens mitt och sista tredjedel",
+      "fromTitle": false
     },
     {
       "number": 130,
       "mergedAt": "2026-11-14T01:35:07Z",
-      "line": "Data: Home and Travel adhkar (#90)",
-      "fromTitle": true
+      "line": "Lägg till adhkar för hemmet och resan",
+      "fromTitle": false
     },
     {
       "number": 131,
       "mergedAt": "2026-11-14T01:36:09Z",
-      "line": "UI: lavender only, remove accent picker (#96)",
-      "fromTitle": true
+      "line": "Använd bara lavendel och ta bort valet av accentfärg",
+      "fromTitle": false
     },
     {
       "number": 132,
       "mergedAt": "2026-11-14T01:36:40Z",
-      "line": "UI: middle of the night and last third on Today (#100)",
-      "fromTitle": true
+      "line": "Visa nattens mitt och sista tredjedel på Idag",
+      "fromTitle": false
     },
     {
       "number": 133,
       "mergedAt": "2026-11-14T01:37:18Z",
-      "line": "UI: Adhkar tab as simple buttons, add Home and Travel (#91)",
-      "fromTitle": true
+      "line": "Gör Adhkar-fliken till enkla knappar och lägg till Hem och Resa",
+      "fromTitle": false
     },
     {
       "number": 134,
       "mergedAt": "2026-11-14T01:37:59Z",
-      "line": "Core+UI: optional last-third reminder (#101)",
-      "fromTitle": true
+      "line": "Lägg till en valfri påminnelse inför nattens sista tredjedel",
+      "fromTitle": false
     },
     {
       "number": 135,
       "mergedAt": "2026-11-14T01:38:43Z",
-      "line": "UI: Home reader with headed parts (#92)",
-      "fromTitle": true
+      "line": "Visa hemmets adhkar uppdelade under rubriker",
+      "fromTitle": false
     },
     {
       "number": 136,
       "mergedAt": "2026-11-14T01:39:04Z",
-      "line": "Core: Quran goals state and Murajaa suggestion (#105)",
-      "fromTitle": true
+      "line": "Spara Koranmål och föreslå repetition (muraja'a)",
+      "fromTitle": false
     },
     {
       "number": 137,
       "mergedAt": "2026-11-14T01:42:50Z",
-      "line": "Core: goal reminders plan (#108)",
-      "fromTitle": true
+      "line": "Planera påminnelser för Koranmålen",
+      "fromTitle": false
     },
     {
       "number": 138,
       "mergedAt": "2026-11-14T01:43:27Z",
-      "line": "UI: Quran goals area (#106)",
-      "fromTitle": true
+      "line": "Bygg en yta för Koranmålen",
+      "fromTitle": false
     },
     {
       "number": 139,
       "mergedAt": "2026-11-14T01:45:18Z",
-      "line": "UI: goal reminder settings in Me (#109)",
-      "fromTitle": true
+      "line": "Lägg till inställningar för målpåminnelser under Jag",
+      "fromTitle": false
     },
     {
       "number": 140,
       "mergedAt": "2026-11-14T01:45:27Z",
-      "line": "UI: offer to mark page memorized after Hifdh (#107)",
-      "fromTitle": true
+      "line": "Erbjud att markera sidan som memorerad efter hifdh",
+      "fromTitle": false
     },
     {
       "number": 141,
       "mergedAt": "2026-11-14T02:01:46Z",
-      "line": "Core: dial geometry and prayer windows (#114)",
-      "fromTitle": true
+      "line": "Räkna ut urtavlans geometri och tiden för varje bön",
+      "fromTitle": false
     },
     {
       "number": 142,
       "mergedAt": "2026-11-14T02:02:52Z",
-      "line": "Data: encouragement messages (#120)",
-      "fromTitle": true
+      "line": "Lägg till uppmuntrande meddelanden",
+      "fromTitle": false
     },
     {
       "number": 143,
       "mergedAt": "2026-11-14T02:03:25Z",
-      "line": "Logo: three variations for Aisha to pick (#125)",
-      "fromTitle": true
+      "line": "Ta fram tre logotypförslag för Aisha att välja mellan",
+      "fromTitle": false
     },
     {
       "number": 144,
       "mergedAt": "2026-11-14T02:06:44Z",
-      "line": "UI: full-circle prayer dial (#115)",
-      "fromTitle": true
+      "line": "Bygg en hel urtavla med bönetiderna",
+      "fromTitle": false
     },
     {
       "number": 145,
       "mergedAt": "2026-11-14T02:08:28Z",
-      "line": "Core: daytime encouragement scheduler (#121)",
-      "fromTitle": true
+      "line": "Schemalägg uppmuntrande meddelanden under dagen",
+      "fromTitle": false
     },
     {
       "number": 146,
       "mergedAt": "2026-11-14T02:10:47Z",
-      "line": "UI: time-of-day scenes behind the dial (#116)",
-      "fromTitle": true
+      "line": "Visa en bild för tiden på dygnet bakom urtavlan",
+      "fromTitle": false
     },
     {
       "number": 147,
       "mergedAt": "2026-11-14T02:10:53Z",
-      "line": "UI+sync: encouragement reminders setting (#122)",
-      "fromTitle": true
+      "line": "Lägg till en inställning för uppmuntrande påminnelser",
+      "fromTitle": false
     },
     {
       "number": 148,
       "mergedAt": "2026-11-14T02:20:00Z",
-      "line": "UI: faceless figure walks in and sits (#117)",
-      "fromTitle": true
+      "line": "Animera en ansiktslös figur som går in och sätter sig",
+      "fromTitle": false
     },
     {
       "number": 151,
       "mergedAt": "2026-11-14T02:33:23Z",
-      "line": "Logo: round 2, three new variations (#149)",
-      "fromTitle": true
+      "line": "Ta fram tre nya logotypförslag (runda 2)",
+      "fromTitle": false
     },
     {
       "number": 152,
       "mergedAt": "2026-11-14T02:39:02Z",
-      "line": "Fix: one continuous figure from standing to sitting (#150)",
-      "fromTitle": true
+      "line": "Låt figuren röra sig i ett svep från stående till sittande",
+      "fromTitle": false
     },
     {
       "number": 153,
       "mergedAt": "2026-11-14T02:45:10Z",
-      "line": "Android: Aisha's logo as app icon and splash (#126)",
-      "fromTitle": true
+      "line": "Använd Aishas logotyp som appikon och startbild",
+      "fromTitle": false
     },
     {
       "number": 155,
       "mergedAt": "2026-11-14T02:56:56Z",
-      "line": "UI: middle of the night and last third as dots on the ring (#154)",
-      "fromTitle": true
+      "line": "Visa nattens mitt och sista tredjedel som prickar på ringen",
+      "fromTitle": false
     },
     {
       "number": 156,
       "mergedAt": "2026-11-14T03:05:17Z",
-      "line": "Release 1.1.0 (versionCode 2)",
-      "fromTitle": true
+      "line": "Släpp version 1.1.0",
+      "fromTitle": false
     },
     {
       "number": 160,
       "mergedAt": "2026-11-14T03:34:08Z",
-      "line": "Add new logo source image for 1.1.1 (#159)",
-      "fromTitle": true
+      "line": "Lägg till originalbilden för den nya logotypen",
+      "fromTitle": false
     },
     {
       "number": 162,
       "mergedAt": "2026-11-24T19:50:10Z",
-      "line": "Release 1.1.1: new logo and notification icon (#159, #161)",
-      "fromTitle": true
+      "line": "Släpp version 1.1.1 med ny logotyp och notisikon",
+      "fromTitle": false
     },
     {
       "number": 163,
       "mergedAt": "2026-11-24T20:24:29Z",
-      "line": "Fix: Settings shows the real app version",
-      "fromTitle": true
+      "line": "Visa appens riktiga version i inställningarna",
+      "fromTitle": false
     },
     {
       "number": 164,
       "mergedAt": "2026-11-24T20:33:26Z",
-      "line": "Release 1.1.2: Shurooq, another verse, pull to refresh",
-      "fromTitle": true
+      "line": "Släpp version 1.1.2 med shuruq, ny vers på begäran och dra för att uppdatera",
+      "fromTitle": false
     },
     {
       "number": 165,
       "mergedAt": "2026-11-30T19:51:33Z",
-      "line": "Release 1.1.3: hide the silent-alif sign in Today's verse",
-      "fromTitle": true
+      "line": "Släpp version 1.1.3 som döljer det stumma alif-tecknet i dagens vers",
+      "fromTitle": false
     },
     {
       "number": 166,
       "mergedAt": "2026-11-30T19:56:32Z",
-      "line": "Release 1.1.4: another verse stays on the last memorized page",
-      "fromTitle": true
+      "line": "Släpp version 1.1.4: ny vers hämtas från den senast memorerade sidan",
+      "fromTitle": false
     },
     {
       "number": 167,
       "mergedAt": "2026-11-30T20:05:51Z",
-      "line": "Release 1.1.5: adhkar recited three times come first",
-      "fromTitle": true
+      "line": "Släpp version 1.1.5: adhkar som läses tre gånger visas först",
+      "fromTitle": false
     },
     {
       "number": 168,
       "mergedAt": "2026-11-30T20:23:41Z",
-      "line": "Remove the Hijri date from Today; version back to 1.1.3",
-      "fromTitle": true
+      "line": "Ta bort hijri-datumet från Idag och gå tillbaka till version 1.1.3",
+      "fromTitle": false
     }
   ],
   "DelucaGit/FC-Vaxjo-Website": [
     {
       "number": 1,
       "mergedAt": "2026-11-04T01:40:17Z",
-      "line": "Switch Tailwind to PostCSS so the Hostinger production build can finish.",
-      "fromTitle": true
+      "line": "Byt till Tailwind via PostCSS så att bygget på Hostinger går igenom",
+      "fromTitle": false
     },
     {
       "number": 2,
       "mergedAt": "2026-11-04T01:50:34Z",
-      "line": "Build the site with webpack so Hostinger can finish publishing it.",
-      "fromTitle": true
+      "line": "Bygg sajten med webpack så att publiceringen på Hostinger går igenom",
+      "fromTitle": false
     },
     {
       "number": 3,
       "mergedAt": "2026-11-04T02:12:00Z",
-      "line": "Remove the sample match schedule so the live site does not show fake …",
-      "fromTitle": true
+      "line": "Ta bort exempelschemat så att sajten inte visar påhittade matcher",
+      "fromTitle": false
     },
     {
       "number": 4,
       "mergedAt": "2026-11-04T22:47:36Z",
-      "line": "Update training times and move the sessions to Centrumskolan.",
-      "fromTitle": true
+      "line": "Uppdatera träningstiderna och flytta träningarna till Centrumskolan",
+      "fromTitle": false
     },
     {
       "number": 5,
       "mergedAt": "2026-11-04T23:20:54Z",
-      "line": "Cursor/fix form text color",
-      "fromTitle": true
+      "line": "Rätta textfärgen i formuläret",
+      "fromTitle": false
     },
     {
       "number": 6,
       "mergedAt": "2026-11-04T23:25:07Z",
-      "line": "Reply to the email address the visitor typed in the form.",
-      "fromTitle": true
+      "line": "Svara till e-postadressen som besökaren skrev i formuläret",
+      "fromTitle": false
     },
     {
       "number": 7,
       "mergedAt": "2026-11-04T23:26:46Z",
-      "line": "Clear the form after a successful send without losing the confirmation.",
-      "fromTitle": true
+      "line": "Töm formuläret efter skickat meddelande utan att bekräftelsen försvinner",
+      "fromTitle": false
     },
     {
       "number": 8,
       "mergedAt": "2026-11-04T23:34:48Z",
-      "line": "Style form emails with the club colours and crest.",
-      "fromTitle": true
+      "line": "Ge formulärmejlen klubbens färger och klubbmärke",
+      "fromTitle": false
     },
     {
       "number": 9,
       "mergedAt": "2026-11-05T00:36:49Z",
-      "line": "Show a map to Arabyvallen on the contact page.",
-      "fromTitle": true
+      "line": "Visa en karta till Arabyvallen på kontaktsidan",
+      "fromTitle": false
     },
     {
       "number": 10,
       "mergedAt": "2026-11-05T00:39:51Z",
-      "line": "Remove the email address from Mirnes Muminovic.",
-      "fromTitle": true
+      "line": "Ta bort en e-postadress från kontaktsidan",
+      "fromTitle": false
     },
     {
       "number": 11,
       "mergedAt": "2026-11-05T00:48:19Z",
-      "line": "Point the contact map at Centrumskolan and update the directions.",
-      "fromTitle": true
+      "line": "Flytta kontaktkartan till Centrumskolan och uppdatera vägbeskrivningen",
+      "fromTitle": false
     },
     {
       "number": 12,
       "mergedAt": "2026-11-05T00:52:38Z",
-      "line": "Replace the broken training photo with a map to Centrumskolan.",
-      "fromTitle": true
+      "line": "Byt ut den trasiga träningsbilden mot en karta till Centrumskolan",
+      "fromTitle": false
     },
     {
       "number": 13,
       "mergedAt": "2026-11-05T01:12:15Z",
-      "line": "Cursor/remove sponsor levels",
-      "fromTitle": true
+      "line": "Ta bort sponsornivåerna",
+      "fromTitle": false
     },
     {
       "number": 14,
       "mergedAt": "2026-11-05T09:43:11Z",
-      "line": "Use the club crest as the browser icon.",
-      "fromTitle": true
+      "line": "Använd klubbmärket som ikon i webbläsaren",
+      "fromTitle": false
     },
     {
       "number": 15,
       "mergedAt": "2026-11-05T10:09:50Z",
-      "line": "Remove the stock photos from the news cards.",
-      "fromTitle": true
+      "line": "Ta bort arkivbilderna från nyhetskorten",
+      "fromTitle": false
     },
     {
       "number": 16,
       "mergedAt": "2026-11-05T10:15:26Z",
-      "line": "Hide the news until the club has something to publish.",
-      "fromTitle": true
+      "line": "Dölj nyheterna tills klubben har något att publicera",
+      "fromTitle": false
     },
     {
       "number": 17,
       "mergedAt": "2026-11-06T16:47:37Z",
-      "line": "Uppdatera lagtränare",
-      "fromTitle": true
+      "line": "Uppdatera lagtränarna",
+      "fromTitle": false
     },
     {
       "number": 18,
       "mergedAt": "2026-11-06T17:00:40Z",
-      "line": "Korrigera P13 träningstider",
-      "fromTitle": true
+      "line": "Rätta träningstiderna för P13",
+      "fromTitle": false
     },
     {
       "number": 19,
       "mergedAt": "2026-11-09T16:44:14Z",
-      "line": "Lägg till kommande matcher.",
-      "fromTitle": true
+      "line": "Lägg till kommande matcher på startsidan och en egen matchsida",
+      "fromTitle": false
     },
     {
       "number": 20,
       "mergedAt": "2026-11-09T19:38:13Z",
       "line": "Uppdatera hero-sektionen med målbild och justerat rubrikavstånd",
-      "fromTitle": true
+      "fromTitle": false
     },
     {
       "number": 21,
       "mergedAt": "2026-11-10T09:24:26Z",
-      "line": "Spelade matcher, resultatlayout och bläddring på /matcher",
-      "fromTitle": true
+      "line": "Visa spelade matcher och resultat med bläddring på matchsidan",
+      "fromTitle": false
     }
   ],
   "DelucaGit/the-andalus-calendar": [
     {
       "number": 1,
       "mergedAt": "2026-04-11T21:29:51Z",
-      "line": "New merge",
-      "fromTitle": true
+      "line": "Bygg inloggning och registrering i backend med Spring Boot",
+      "fromTitle": false
     },
     {
       "number": 2,
       "mergedAt": "2026-04-15T16:30:43Z",
-      "line": "Upload Architecture diagram",
-      "fromTitle": true
+      "line": "Lägg till arkitekturdiagrammet och en demo av Flyway",
+      "fromTitle": false
     }
   ]
 }
