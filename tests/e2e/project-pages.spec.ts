@@ -122,9 +122,7 @@ test.describe("Projektsidorna", () => {
       main.getByRole("heading", { level: 1, name: "UniClean Partners" }),
     ).toBeVisible();
     await expect(
-      main.getByText(
-        "Ny hemsida för UniClean som vägleder kunder och städare till den nya appen.",
-      ),
+      main.getByText("En Next.js-hemsida för en städapp."),
     ).toBeVisible();
     for (const name of [
       "Det här använde jag",
