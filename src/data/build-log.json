@@ -273,6 +273,698 @@
       "fromTitle": true
     }
   ],
+  "DelucaGit/FC-Vaxjo-Mobile-App": [
+    {
+      "number": 5,
+      "mergedAt": "2026-09-07T21:31:58Z",
+      "line": "Skapa projektets grundstruktur",
+      "fromTitle": false
+    },
+    {
+      "number": 4,
+      "mergedAt": "2026-09-07T21:31:59Z",
+      "line": "Planera API-lagren och rollerna innan koden skrivs",
+      "fromTitle": false
+    },
+    {
+      "number": 10,
+      "mergedAt": "2026-09-07T22:36:00Z",
+      "line": "Skapa projektets grundstruktur",
+      "fromTitle": false
+    },
+    {
+      "number": 11,
+      "mergedAt": "2026-09-07T22:43:21Z",
+      "line": "Lägg till ett Spring Boot-API med användare, roller och designskisser",
+      "fromTitle": false
+    },
+    {
+      "number": 13,
+      "mergedAt": "2026-09-09T12:27:04Z",
+      "line": "Lägg till databaslagret som hämtar användare och roller",
+      "fromTitle": false
+    },
+    {
+      "number": 17,
+      "mergedAt": "2026-09-09T17:33:01Z",
+      "line": "Lägg till tjänsten för användare",
+      "fromTitle": false
+    },
+    {
+      "number": 18,
+      "mergedAt": "2026-09-09T18:05:34Z",
+      "line": "Lägg till tjänsten för användare",
+      "fromTitle": false
+    },
+    {
+      "number": 19,
+      "mergedAt": "2026-09-15T20:53:11Z",
+      "line": "Lägg till API:ets controllers",
+      "fromTitle": false
+    },
+    {
+      "number": 21,
+      "mergedAt": "2026-09-18T14:04:40Z",
+      "line": "Lägg till API:ets controllers",
+      "fromTitle": false
+    },
+    {
+      "number": 22,
+      "mergedAt": "2026-10-06T15:00:58Z",
+      "line": "Sök efter en spelare på tröjnummer",
+      "fromTitle": false
+    },
+    {
+      "number": 23,
+      "mergedAt": "2026-10-27T07:53:54Z",
+      "line": "Lägg till API för lag",
+      "fromTitle": false
+    },
+    {
+      "number": 24,
+      "mergedAt": "2026-11-05T09:54:43Z",
+      "line": "Dokumentera API:ets kontrakt",
+      "fromTitle": false
+    },
+    {
+      "number": 25,
+      "mergedAt": "2026-11-05T09:55:27Z",
+      "line": "Flytta lösenord och hemliga nycklar ur Git och stoppa dem vid commit",
+      "fromTitle": false
+    },
+    {
+      "number": 26,
+      "mergedAt": "2026-11-05T09:55:59Z",
+      "line": "Lägg till rollen ordförande och låt bara admin och ordförande skapa lag",
+      "fromTitle": false
+    },
+    {
+      "number": 31,
+      "mergedAt": "2026-11-05T10:16:20Z",
+      "line": "Testa och dokumentera vilken roll som får se vad",
+      "fromTitle": false
+    },
+    {
+      "number": 28,
+      "mergedAt": "2026-11-05T10:19:31Z",
+      "line": "Spara inloggningen säkert i telefonens nyckelring",
+      "fromTitle": false
+    },
+    {
+      "number": 29,
+      "mergedAt": "2026-11-05T11:03:49Z",
+      "line": "Stäng ute inaktiva konton och den som har bytt roll direkt",
+      "fromTitle": false
+    },
+    {
+      "number": 30,
+      "mergedAt": "2026-11-05T11:04:09Z",
+      "line": "Stoppa spelare och föräldrar från att läsa andras kontaktuppgifter",
+      "fromTitle": false
+    },
+    {
+      "number": 32,
+      "mergedAt": "2026-11-05T11:04:24Z",
+      "line": "Låt ordföranden koppla tränare till alla lag",
+      "fromTitle": false
+    },
+    {
+      "number": 27,
+      "mergedAt": "2026-11-05T11:04:38Z",
+      "line": "Låt tränare bara hantera spelare i sina egna lag",
+      "fromTitle": false
+    },
+    {
+      "number": 34,
+      "mergedAt": "2026-11-05T11:04:55Z",
+      "line": "Låt ordföranden skapa tränare och göra en spelare till tränare",
+      "fromTitle": false
+    },
+    {
+      "number": 35,
+      "mergedAt": "2026-11-05T11:05:14Z",
+      "line": "Låt ordföranden skapa och ändra träningar för alla lag",
+      "fromTitle": false
+    },
+    {
+      "number": 33,
+      "mergedAt": "2026-11-05T11:10:18Z",
+      "line": "Appen känner igen ordförande och gömmer Skapa lag för tränare",
+      "fromTitle": true
+    },
+    {
+      "number": 40,
+      "mergedAt": "2026-11-05T13:56:08Z",
+      "line": "Kör serverns tester automatiskt vid varje ändring",
+      "fromTitle": false
+    },
+    {
+      "number": 36,
+      "mergedAt": "2026-11-05T13:56:29Z",
+      "line": "Ta bort ett dubblerat testbibliotek",
+      "fromTitle": false
+    },
+    {
+      "number": 37,
+      "mergedAt": "2026-11-05T13:56:49Z",
+      "line": "Visa inte telefonnumret i felmeddelandet när ingen hittas",
+      "fromTitle": false
+    },
+    {
+      "number": 38,
+      "mergedAt": "2026-11-05T13:57:09Z",
+      "line": "Låt tränare bara se personer i sina egna lag",
+      "fromTitle": false
+    },
+    {
+      "number": 41,
+      "mergedAt": "2026-11-05T13:57:12Z",
+      "line": "Testa fler fall av vem som får se vad",
+      "fromTitle": false
+    },
+    {
+      "number": 39,
+      "mergedAt": "2026-11-05T13:57:33Z",
+      "line": "Dölj inaktiva användare",
+      "fromTitle": false
+    },
+    {
+      "number": 42,
+      "mergedAt": "2026-11-05T13:57:57Z",
+      "line": "Gör inloggningen säkrare",
+      "fromTitle": false
+    },
+    {
+      "number": 43,
+      "mergedAt": "2026-11-06T07:18:32Z",
+      "line": "Ge samma svar för en användare som saknas och en som är dold",
+      "fromTitle": false
+    },
+    {
+      "number": 44,
+      "mergedAt": "2026-11-06T07:19:01Z",
+      "line": "Dölj inaktiva föräldrar och begränsa vilka föräldrar en tränare får skapa",
+      "fromTitle": false
+    },
+    {
+      "number": 45,
+      "mergedAt": "2026-11-06T07:19:18Z",
+      "line": "Logga ut gamla inloggningar när ett lösenord ändras",
+      "fromTitle": false
+    },
+    {
+      "number": 46,
+      "mergedAt": "2026-11-06T07:19:34Z",
+      "line": "Låt inte en tränare se att en person finns i ett annat lag",
+      "fromTitle": false
+    },
+    {
+      "number": 47,
+      "mergedAt": "2026-11-06T07:19:50Z",
+      "line": "Dölj förälderns uppgifter för spelaren",
+      "fromTitle": false
+    },
+    {
+      "number": 48,
+      "mergedAt": "2026-11-06T07:20:07Z",
+      "line": "Visa inte det sökta tröjnumret i felsvaret och neka inaktiva konton ny inloggning",
+      "fromTitle": false
+    },
+    {
+      "number": 49,
+      "mergedAt": "2026-11-06T07:20:24Z",
+      "line": "Stäng av loggningen av databasfrågor utom vid utveckling",
+      "fromTitle": false
+    },
+    {
+      "number": 50,
+      "mergedAt": "2026-11-06T07:20:41Z",
+      "line": "Ge ett tydligt fel när ett tröjnummer redan finns",
+      "fromTitle": false
+    },
+    {
+      "number": 51,
+      "mergedAt": "2026-11-06T07:20:57Z",
+      "line": "Låt sökningen efter användare skicka uppgifterna dolt i stället för i adressen",
+      "fromTitle": false
+    },
+    {
+      "number": 52,
+      "mergedAt": "2026-11-06T07:21:14Z",
+      "line": "Låt appen söka efter användare på det nya säkrare sättet",
+      "fromTitle": false
+    },
+    {
+      "number": 56,
+      "mergedAt": "2026-11-09T22:38:41Z",
+      "line": "Lägg till en projektguide för Claude Code",
+      "fromTitle": false
+    },
+    {
+      "number": 53,
+      "mergedAt": "2026-11-10T07:44:29Z",
+      "line": "Lägg till matcher med samma lagregler som träningar",
+      "fromTitle": false
+    },
+    {
+      "number": 54,
+      "mergedAt": "2026-11-10T07:44:44Z",
+      "line": "Visa klubbens offentliga uppgifter med förälderns samtycke",
+      "fromTitle": false
+    },
+    {
+      "number": 55,
+      "mergedAt": "2026-11-10T07:47:32Z",
+      "line": "Ändra och ställ in träningar",
+      "fromTitle": false
+    },
+    {
+      "number": 71,
+      "mergedAt": "2026-11-10T07:48:56Z",
+      "line": "Dokumentera besluten för Fas 1 (pilot)",
+      "fromTitle": true
+    },
+    {
+      "number": 72,
+      "mergedAt": "2026-11-10T07:58:38Z",
+      "line": "Låt ett matchresultat tas bort",
+      "fromTitle": false
+    },
+    {
+      "number": 73,
+      "mergedAt": "2026-11-10T08:02:42Z",
+      "line": "Visa inga spelaruppgifter offentligt",
+      "fromTitle": false
+    },
+    {
+      "number": 74,
+      "mergedAt": "2026-11-10T08:12:55Z",
+      "line": "Låt en inställd träning aktiveras igen",
+      "fromTitle": false
+    },
+    {
+      "number": 76,
+      "mergedAt": "2026-11-10T08:53:05Z",
+      "line": "Lås inloggningen efter fem misslyckade försök",
+      "fromTitle": false
+    },
+    {
+      "number": 78,
+      "mergedAt": "2026-11-10T09:41:30Z",
+      "line": "Behåll ändrade lösenord i demodatan vid omstart",
+      "fromTitle": false
+    },
+    {
+      "number": 81,
+      "mergedAt": "2026-11-10T09:56:33Z",
+      "line": "Skriv appens hjälptexter på svenska",
+      "fromTitle": false
+    },
+    {
+      "number": 82,
+      "mergedAt": "2026-11-10T09:56:57Z",
+      "line": "Visa tränarens kontaktuppgifter för spelare och föräldrar",
+      "fromTitle": false
+    },
+    {
+      "number": 87,
+      "mergedAt": "2026-11-10T10:30:20Z",
+      "line": "Spara när en medlem började och slutade",
+      "fromTitle": false
+    },
+    {
+      "number": 88,
+      "mergedAt": "2026-11-10T10:30:23Z",
+      "line": "Godkänn beslutet om att visa tränarens kontaktuppgifter",
+      "fromTitle": false
+    },
+    {
+      "number": 89,
+      "mergedAt": "2026-11-10T10:44:11Z",
+      "line": "Lås närvarolistan efter en träning",
+      "fromTitle": false
+    },
+    {
+      "number": 90,
+      "mergedAt": "2026-11-10T10:54:56Z",
+      "line": "Lägg till närvaro för matcher med låsta listor",
+      "fromTitle": false
+    },
+    {
+      "number": 101,
+      "mergedAt": "2026-11-10T14:47:38Z",
+      "line": "Skriv designspec och kravbeskrivning för appens första version",
+      "fromTitle": false
+    },
+    {
+      "number": 102,
+      "mergedAt": "2026-11-10T14:51:39Z",
+      "line": "Koppla appen till API:et och lägg in reglerna för vad varje roll får göra",
+      "fromTitle": false
+    },
+    {
+      "number": 103,
+      "mergedAt": "2026-11-10T14:56:34Z",
+      "line": "Lägg till ett designsystem och navigering som följer användarens roll",
+      "fromTitle": false
+    },
+    {
+      "number": 104,
+      "mergedAt": "2026-11-10T15:16:57Z",
+      "line": "Skapa en ny match och skriv in resultatet",
+      "fromTitle": false
+    },
+    {
+      "number": 109,
+      "mergedAt": "2026-11-10T15:19:34Z",
+      "line": "Lägg till spelarprofil, ny spelare och val av förälder",
+      "fromTitle": false
+    },
+    {
+      "number": 105,
+      "mergedAt": "2026-11-10T15:22:43Z",
+      "line": "Markera närvaro för träningar och matcher",
+      "fromTitle": false
+    },
+    {
+      "number": 106,
+      "mergedAt": "2026-11-10T15:29:15Z",
+      "line": "Ge inloggning och konto den nya designen",
+      "fromTitle": false
+    },
+    {
+      "number": 107,
+      "mergedAt": "2026-11-10T15:29:30Z",
+      "line": "Sök efter användare, visa en lista och öppna en användare",
+      "fromTitle": false
+    },
+    {
+      "number": 108,
+      "mergedAt": "2026-11-10T15:34:58Z",
+      "line": "Visa lag och tränare i appen",
+      "fromTitle": false
+    },
+    {
+      "number": 110,
+      "mergedAt": "2026-11-10T15:35:14Z",
+      "line": "Visa aktiviteter och träningar",
+      "fromTitle": false
+    },
+    {
+      "number": 111,
+      "mergedAt": "2026-11-10T15:40:59Z",
+      "line": "Visa schemat och tränarens kontaktuppgifter för spelare och föräldrar",
+      "fromTitle": false
+    },
+    {
+      "number": 112,
+      "mergedAt": "2026-11-10T15:43:37Z",
+      "line": "Skapa nya användare för alla roller",
+      "fromTitle": false
+    },
+    {
+      "number": 114,
+      "mergedAt": "2026-11-11T13:32:27Z",
+      "line": "Låt appen starta i Expo Go igen",
+      "fromTitle": false
+    },
+    {
+      "number": 119,
+      "mergedAt": "2026-11-11T14:45:47Z",
+      "line": "Ge appens tester mer tid vid första körningen",
+      "fromTitle": false
+    },
+    {
+      "number": 120,
+      "mergedAt": "2026-11-11T14:48:34Z",
+      "line": "Stoppa träningar och matcher som läggs i det förflutna",
+      "fromTitle": false
+    },
+    {
+      "number": 121,
+      "mergedAt": "2026-11-11T14:53:59Z",
+      "line": "Visa bara kommande aktiviteter i schemat och samla tidigare under Mer",
+      "fromTitle": false
+    },
+    {
+      "number": 122,
+      "mergedAt": "2026-11-11T14:55:50Z",
+      "line": "Visa en spelare utan att redigera direkt",
+      "fromTitle": false
+    },
+    {
+      "number": 123,
+      "mergedAt": "2026-11-11T15:04:24Z",
+      "line": "Välj träningstyp, fotbollsträning eller fysträning, i stället för fri titel",
+      "fromTitle": false
+    },
+    {
+      "number": 135,
+      "mergedAt": "2026-11-12T01:10:11Z",
+      "line": "Låt en match ändras i API:et",
+      "fromTitle": false
+    },
+    {
+      "number": 136,
+      "mergedAt": "2026-11-12T01:16:19Z",
+      "line": "Låt ett lösenord återställas i API:et",
+      "fromTitle": false
+    },
+    {
+      "number": 137,
+      "mergedAt": "2026-11-12T01:19:24Z",
+      "line": "Låt en match ändras i appen",
+      "fromTitle": false
+    },
+    {
+      "number": 138,
+      "mergedAt": "2026-11-12T01:33:37Z",
+      "line": "Skapa en serie träningar som återkommer varje vecka",
+      "fromTitle": false
+    },
+    {
+      "number": 139,
+      "mergedAt": "2026-11-12T01:34:46Z",
+      "line": "Lägg till en knapp som återställer en användares lösenord",
+      "fromTitle": false
+    },
+    {
+      "number": 140,
+      "mergedAt": "2026-11-12T01:40:24Z",
+      "line": "Låt en ny träning upprepas varje vecka",
+      "fromTitle": false
+    },
+    {
+      "number": 141,
+      "mergedAt": "2026-11-12T01:46:42Z",
+      "line": "Visa FC Växjös logga och namn överst i appen",
+      "fromTitle": false
+    },
+    {
+      "number": 142,
+      "mergedAt": "2026-11-12T01:53:27Z",
+      "line": "Lägg till en röd plusknapp med meny på Aktiviteter",
+      "fromTitle": false
+    },
+    {
+      "number": 143,
+      "mergedAt": "2026-11-12T01:59:19Z",
+      "line": "Öppna närvaron 30 minuter före start",
+      "fromTitle": false
+    },
+    {
+      "number": 144,
+      "mergedAt": "2026-11-12T02:07:21Z",
+      "line": "Låt en match ställas in och aktiveras igen i API:et",
+      "fromTitle": false
+    },
+    {
+      "number": 145,
+      "mergedAt": "2026-11-12T02:12:28Z",
+      "line": "Låt en match ställas in i appen och visa den som inställd",
+      "fromTitle": false
+    },
+    {
+      "number": 156,
+      "mergedAt": "2026-11-12T03:58:49Z",
+      "line": "Dra ner för att uppdatera listor",
+      "fromTitle": false
+    },
+    {
+      "number": 157,
+      "mergedAt": "2026-11-12T03:59:01Z",
+      "line": "Visa platshållare medan en skärm laddas",
+      "fromTitle": false
+    },
+    {
+      "number": 155,
+      "mergedAt": "2026-11-12T03:59:14Z",
+      "line": "Visa ett kort besked när något har sparats",
+      "fromTitle": false
+    },
+    {
+      "number": 75,
+      "mergedAt": "2026-11-13T21:13:17Z",
+      "line": "Lägg till en Docker-image för API:et",
+      "fromTitle": false
+    },
+    {
+      "number": 160,
+      "mergedAt": "2026-11-13T21:43:04Z",
+      "line": "Förbered servern för drift på Render och Neon",
+      "fromTitle": false
+    },
+    {
+      "number": 186,
+      "mergedAt": "2026-11-14T14:45:24Z",
+      "line": "Kör servern gratis på Render under testfasen och skriv en guide för uppsättningen",
+      "fromTitle": false
+    },
+    {
+      "number": 187,
+      "mergedAt": "2026-11-14T21:53:08Z",
+      "line": "Uppdatera projektguiden: utvecklaren skriver koden",
+      "fromTitle": false
+    },
+    {
+      "number": 193,
+      "mergedAt": "2026-11-22T13:55:35Z",
+      "line": "Spara EAS-projektets id och Androids paketnamn",
+      "fromTitle": false
+    },
+    {
+      "number": 226,
+      "mergedAt": "2026-11-22T13:55:44Z",
+      "line": "Låt spelare och föräldrar skicka, se och ta tillbaka ledighetsbegäran i API:et",
+      "fromTitle": false
+    },
+    {
+      "number": 229,
+      "mergedAt": "2026-11-22T13:55:51Z",
+      "line": "Låt tränaren godkänna eller avslå en ledighetsbegäran i API:et",
+      "fromTitle": false
+    },
+    {
+      "number": 232,
+      "mergedAt": "2026-11-22T13:56:01Z",
+      "line": "Spara klubbens platser i API:et så att alla lag kan välja dem",
+      "fromTitle": false
+    },
+    {
+      "number": 234,
+      "mergedAt": "2026-11-22T13:56:08Z",
+      "line": "Låt en match få en sluttid",
+      "fromTitle": false
+    },
+    {
+      "number": 221,
+      "mergedAt": "2026-11-22T13:56:16Z",
+      "line": "Ge de gemensamma komponenterna ett vitt tema",
+      "fromTitle": false
+    },
+    {
+      "number": 222,
+      "mergedAt": "2026-11-22T13:56:23Z",
+      "line": "Byt flikarna mot en meny som följer användarens roll",
+      "fromTitle": false
+    },
+    {
+      "number": 223,
+      "mergedAt": "2026-11-22T13:56:31Z",
+      "line": "Lägg till en profilmeny och ta bort sidan Mer",
+      "fromTitle": false
+    },
+    {
+      "number": 224,
+      "mergedAt": "2026-11-22T13:56:38Z",
+      "line": "Bygg startsidan för spelare och föräldrar",
+      "fromTitle": false
+    },
+    {
+      "number": 225,
+      "mergedAt": "2026-11-22T13:56:45Z",
+      "line": "Bygg startsidan för tränare och admin",
+      "fromTitle": false
+    },
+    {
+      "number": 227,
+      "mergedAt": "2026-11-22T13:56:53Z",
+      "line": "Visa spelarlistan och spara närvaron med en knapp som låser",
+      "fromTitle": false
+    },
+    {
+      "number": 228,
+      "mergedAt": "2026-11-22T13:57:00Z",
+      "line": "Låt spelare och föräldrar begära ledigt från en kommande aktivitet",
+      "fromTitle": false
+    },
+    {
+      "number": 230,
+      "mergedAt": "2026-11-22T13:57:07Z",
+      "line": "Lägg till Mina ledighetsbegäran där en begäran kan tas tillbaka",
+      "fromTitle": false
+    },
+    {
+      "number": 231,
+      "mergedAt": "2026-11-22T13:57:14Z",
+      "line": "Låt tränaren svara på ledighetsbegäran i appen",
+      "fromTitle": false
+    },
+    {
+      "number": 233,
+      "mergedAt": "2026-11-22T13:57:24Z",
+      "line": "Bygg en månadskalender och ett tidshjul",
+      "fromTitle": false
+    },
+    {
+      "number": 235,
+      "mergedAt": "2026-11-22T13:57:40Z",
+      "line": "Bygg en guide i sex steg för en ny träning",
+      "fromTitle": false
+    },
+    {
+      "number": 236,
+      "mergedAt": "2026-11-22T13:57:48Z",
+      "line": "Välj, lägg till och ta bort sparade platser när en träning skapas",
+      "fromTitle": false
+    },
+    {
+      "number": 237,
+      "mergedAt": "2026-11-22T13:57:56Z",
+      "line": "Bygg guiden för en ny match",
+      "fromTitle": false
+    },
+    {
+      "number": 238,
+      "mergedAt": "2026-11-24T17:37:04Z",
+      "line": "Lägg till agentfärdigheter, ordlista och designfiler",
+      "fromTitle": false
+    },
+    {
+      "number": 254,
+      "mergedAt": "2026-11-29T13:18:19Z",
+      "line": "Samla regler som fanns i flera kopior i egna moduler",
+      "fromTitle": false
+    },
+    {
+      "number": 255,
+      "mergedAt": "2026-11-29T14:29:47Z",
+      "line": "Höj appens version till 1.1.0 med nya ikoner",
+      "fromTitle": false
+    },
+    {
+      "number": 256,
+      "mergedAt": "2026-11-29T14:38:55Z",
+      "line": "Sätt tillbaka appens version till 1.0.0",
+      "fromTitle": false
+    },
+    {
+      "number": 264,
+      "mergedAt": "2026-11-30T21:52:54Z",
+      "line": "Låt alla roller öppna detaljerna för en aktivitet",
+      "fromTitle": false
+    }
+  ],
   "DelucaGit/sabaah-al-wuruud": [
     {
       "number": 28,
