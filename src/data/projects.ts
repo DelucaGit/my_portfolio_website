@@ -345,6 +345,112 @@ export const projects = defineProjects([
     },
   },
   {
+    slug: "fcvaxjo-app",
+    name: "FC Växjö App",
+    tagline: "En klubbapp för träningar, matcher och ledighet.",
+    description:
+      "Tränarna i FC Växjö lägger upp träningar och matcher i appen, och spelarna begär ledigt från dem på samma ställe. Appen är byggd i React Native med ett eget Java-API bakom.",
+    siteUrl: "",
+    githubUrl: "https://github.com/DelucaGit/FC-Vaxjo-Mobile-App",
+    buildLog: { repository: "DelucaGit/FC-Vaxjo-Mobile-App" },
+    tags: ["React Native", "Java", "Förening"],
+    year: 2026,
+    stack: [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "Java",
+      "Spring Boot",
+      "PostgreSQL",
+      "Docker",
+      "GitHub Actions",
+    ],
+    image: "hero.webp",
+    imageAlt:
+      "Tre telefoner med FC Växjö-appen: en träning som upprepas varje vecka, veckans aktiviteter och en ledighetsbegäran",
+    detail: {
+      overview: [
+        "FC Växjö är fotbollsklubben jag redan byggt hemsidan åt. Nu bygger jag klubbens app: tränare, spelare, föräldrar och styrelse i samma app, var och en med sin egen vy.",
+        "Appen är byggd i React Native med Expo. Bakom den finns ett eget API i Java och Spring Boot med en PostgreSQL-databas.",
+      ],
+      challenge: [
+        "En klubb med flera lag behöver ett ställe där alla ser samma schema: när och var laget tränar, vad som har ändrats och vem som inte kommer.",
+        "En hel termin med träningar ska kunna läggas upp snabbt, från telefonen, av en tränare som står vid planen.",
+        "Spelarna är barn. Deras namn och uppgifter får aldrig hamna någonstans där de inte hör hemma.",
+      ],
+      solution: [
+        "Startsidan visar nästa aktivitet och kommande vecka. Tränaren filtrerar på sina lag och lägger till en fotbollsträning, fysträning eller match med en knapp.",
+        "En ny träning läggs upp i sex korta steg: lag, dag, tid, plats och om den ska upprepas. Väljer man varje vecka räknar appen ut hur många träningar som skapas fram till sista dagen.",
+        "Spelaren begär ledigt från en träning och väljer en orsak: sjuk, skola, familj, skada eller annat. Tränaren ser begäran direkt och godkänner eller nekar.",
+        "Behörigheterna följer klubbens roller: admin, ordförande, tränare, spelare och förälder. En tränare kan bara ändra sina egna lag, och en förälder ser sina barn.",
+        "Inga spelardata visas publikt, aldrig. Ett automatiskt test anropar alla publika adresser i API:et och kontrollerar att inget namn, mejl, telefonnummer eller tröjnummer läcker ut.",
+        "Närvarolistan fryses efter träningen, så att historiken stämmer även när laget ändras. Inloggningen spärras efter för många felaktiga försök.",
+        "Varje del började som ett issue på GitHub och byggdes i en egen pull request. Besluten skrivs ner som ADR:er, och API:et beskrivs i ett OpenAPI-kontrakt.",
+      ],
+      results: [
+        "Appen fungerar i hela flödet, från en ny träningsserie till en godkänd ledighet. En pilot med klubben planeras i december 2026.",
+        "Appen och API:et har automatiska tester, och GitHub Actions kör API:ets tester vid varje pull request.",
+        "Tidslinjen nedan visar varje pull request som har byggt appen.",
+      ],
+      role: "Design & utveckling",
+      client: "FC Växjö",
+      industry: "Fotbollsförening",
+      media: {
+        hero: {
+          src: "hero.webp",
+          alt: "En träning som upprepas varje vecka, veckans aktiviteter och en ledighetsbegäran som väntar på svar",
+        },
+        mobile: [
+          {
+            src: "activities.webp",
+            alt: "Aktiviteter: nästa träning i ett rött kort och kommande vecka, filtrerat på alla lag",
+          },
+          {
+            src: "add-menu.webp",
+            alt: "Plusknappen öppnad: lägg till fotbollsträning, fysträning eller ny match",
+          },
+          {
+            src: "new-team.webp",
+            alt: "Ny träning, steg 1: vilket lag?",
+          },
+          {
+            src: "new-day.webp",
+            alt: "Steg 2: vilken dag? En kalender där passerade dagar är gråa",
+          },
+          {
+            src: "new-time.webp",
+            alt: "Steg 3: start- och sluttid med en rullväljare",
+          },
+          {
+            src: "new-place.webp",
+            alt: "Steg 4: var ska ni vara? Klubbens sparade platser",
+          },
+          {
+            src: "new-repeat.webp",
+            alt: "Steg 5: upprepa varje vecka till en sista dag, och appen visar att 5 träningar skapas",
+          },
+          {
+            src: "player-leave-request.webp",
+            alt: "Spelarens vy: begär ledigt från en träning med orsaken skada",
+          },
+          {
+            src: "leave-requests.webp",
+            alt: "Tränarens vy: ledighetsbegäran som väntar på svar, med knapparna Godkänn och Neka",
+          },
+          {
+            src: "menu.webp",
+            alt: "Menyn: aktiviteter, ledighetsbegäran, lag, användare, ny användare och tidigare aktiviteter",
+          },
+        ],
+      },
+      seo: {
+        title: "FC Växjö App. React Native och Spring Boot",
+        description:
+          "Case: en klubbapp för FC Växjö där tränare lägger upp träningar och matcher och spelare begär ledigt. React Native med Expo och ett Java Spring Boot-API.",
+      },
+    },
+  },
+  {
     slug: "sabaah-al-wuruud",
     name: "Sabaah Al-Wuruud",
     tagline: "En adhkar-app för Android som jag byggde till min fru.",
