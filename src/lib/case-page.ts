@@ -21,6 +21,24 @@ export type CaseSection = SectionTop &
         solution: { title: string; points: string[] } | null;
       }
     | { kind: "results"; paragraphs: string[] }
+    | { kind: "numbers"; items: { value: string; label: string }[] }
+    /** The parts of the system as boxes in a row, and a link to the code */
+    | {
+        kind: "flow";
+        steps: { name: string; text: string; builtWith: string }[];
+        link: { name: string; href: string } | null;
+      }
+    /** Who may do what. A cell is false when the role may not do it. */
+    | {
+        kind: "roles";
+        /** The heading of the first column */
+        action: string;
+        roles: string[];
+        rows: { action: string; cells: (string | false)[] }[];
+        /** The word shown in a cell that is false */
+        no: string;
+        note?: string;
+      }
     | {
         kind: "video";
         video: { src: string; poster: string; alt: string; controls?: false };
@@ -77,6 +95,26 @@ export function buildCaseContent(
     },
   ];
 
+  if (detail.numbers) {
+    sections.push({
+      kind: "numbers",
+      label: detail.numbers.eyebrow,
+      heading: detail.numbers.heading,
+      items: detail.numbers.items,
+    });
+  }
+
+  if (detail.flow) {
+    sections.push({
+      kind: "flow",
+      label: detail.flow.eyebrow,
+      heading: detail.flow.heading,
+      support: detail.flow.support,
+      steps: detail.flow.steps,
+      link: detail.flow.link ?? null,
+    });
+  }
+
   if (detail.challenge || detail.solution) {
     sections.push({
       kind: "duo",
@@ -88,6 +126,20 @@ export function buildCaseContent(
       solution: detail.solution
         ? { title: text.duo.solution, points: detail.solution }
         : null,
+    });
+  }
+
+  if (detail.roles) {
+    sections.push({
+      kind: "roles",
+      label: detail.roles.eyebrow,
+      heading: detail.roles.heading,
+      support: detail.roles.support,
+      action: text.roles.action,
+      roles: detail.roles.roles,
+      rows: detail.roles.rows,
+      no: text.roles.no,
+      note: detail.roles.note,
     });
   }
 

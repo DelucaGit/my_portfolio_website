@@ -8,11 +8,14 @@ import { featuredProject, homeProjects, viewOf, type Project } from "./site";
  *
  * `build-test-sites.ts` builds it into out-ended/ before the tests start and
  * the suite serves it on its own port. It is the real site built by the real
- * `next build`, with two inputs changed:
+ * `next build`, with these inputs changed:
  *  - one project is marked as ended by hand: E2E_ENDED_PROJECT gives it
  *    `siteStatus: "ended"`, as if the line were in src/data/projects.ts, and
  *  - the link check's result file says another project's site is gone and
- *    that a third could not be reached.
+ *    that a third could not be reached, and
+ *  - when the featured project has no live site (an app, for example),
+ *    E2E_FEATURED_PROJECT features the project marked as ended instead, so
+ *    the featured card still shows the button.
  */
 export const ENDED_SITE = `http://127.0.0.1:${ENDED_PORT}`;
 
@@ -27,18 +30,21 @@ function pick(projects: Project[], part: string): Project {
  * tests follow when the featured project or the order changes.
  */
 export function endedCast() {
-  const featured = featuredProject();
+  const isLive = (project: Project) => viewOf(project).site.state === "live";
+  const markedEnded = pick(
+    [featuredProject(), ...homeProjects()].filter(isLive),
+    "marked as ended",
+  );
   const others = homeProjects().filter(
-    (project) =>
-      viewOf(project).site.state === "live" &&
-      project.siteUrl !== featured.siteUrl,
+    (project) => isLive(project) && project.siteUrl !== markedEnded.siteUrl,
   );
   return {
-    /** Marked as ended by hand. The featured project, so the card shows it. */
-    markedEnded: pick(
-      viewOf(featured).site.state === "live" ? [featured] : [],
-      "marked as ended",
-    ),
+    /**
+     * Marked as ended by hand, and the featured project of the copy, so the
+     * card shows it: the featured project itself when it has a live site,
+     * otherwise the newest project that has one.
+     */
+    markedEnded,
     /** The link check found its site gone. In the start page's split view. */
     foundEnded: pick(others, "found ended"),
     /** The link check could not reach its site: the button must stay. */

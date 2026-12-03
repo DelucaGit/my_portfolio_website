@@ -108,7 +108,7 @@ A new project needs an entry in `src/data/projects.ts` and its two files in `pub
 One line in `src/data/site.ts`:
 
 ```ts
-featuredProject: "andalus-calendar" satisfies ProjectSlug,
+featuredProject: "fcvaxjo-app" satisfies ProjectSlug,
 ```
 
 Put another project's slug there. What follows by itself:
@@ -125,7 +125,7 @@ What does **not** follow:
 - **The card "Hemsidor åt kunder".** Its project is its own line, `whatIDo.clients.project`. The link, the address bar and the screenshot follow that line, but the sentence in `whatIDo.clients.text` names FC Växjö Reborn in plain words. Change both.
 - **The text on the card "Egna produkter".** `whatIDo.products.text` also mentions Sabaah Al-Wuruud, and `whatIDo.products.second` is the project in the small window on top. If the new featured project is that same project, the small window is hidden.
 - **The CV.** `cv.experience` mentions projects by name.
-- **The film.** A project without a recorded walkthrough shows its screenshot (`image`) in the card instead. Films exist for `andalus-calendar` and `fcvaxjo-reborn`.
+- **The film.** A project without a recorded walkthrough shows its screenshot (`image`) in the card instead. A film exists for `fcvaxjo-reborn`, and for `andalus-calendar`, which is commented out in `src/data/projects.ts` for now.
 
 `homeProjectCount` in the same file is how many projects the start page shows: the featured one plus the newest of the others.
 
@@ -186,7 +186,7 @@ The first time: `npx playwright install chromium webkit`.
 
 - Chromium runs everything. WebKit (Safari's engine) runs the tests tagged `@webkit`: a small set that checks each part of the site once.
 - The suite builds two more copies of the site before it starts (about a minute each, and only when `out/` is newer). Both are built by the real `next build` with a few environment variables set:
-  - `out-ended/`, in which two projects have ended (`E2E_ENDED_PROJECT`).
+  - `out-ended/`, in which two projects have ended (`E2E_ENDED_PROJECT`). The one marked as ended is also its featured project (`E2E_FEATURED_PROJECT`), so the featured card shows the button even when the real featured project has no live site.
   - `out-featured/`, which sets four variables: `E2E_FEATURED_PROJECT` makes another project the featured one, `E2E_NEW_PROJECT` adds a new project without a picture, `E2E_BUILD_LOG_FILE` reads the build log from a fixed file, and `E2E_FORWARDED_IDEA` turns one idea into a project.
 
   `E2E_ENDED_PROJECT` and `E2E_FEATURED_PROJECT` also send each build to its own folder, so `out/` is never overwritten. Hostinger's build sets none of the variables, so they never reach the published site.

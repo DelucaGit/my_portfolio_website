@@ -126,8 +126,8 @@ export const site = {
     },
     /**
      * This card shows the featured project. {featured} becomes its name and
-     * the first two things it is built with: "The Andalus Calendar i React
-     * och Firebase".
+     * the first two things it is built with: "FC Växjö App i React Native
+     * och Expo".
      */
     products: {
       heading: "Egna produkter",
@@ -348,7 +348,7 @@ POST /api/posts/7/comments 201`,
    * Change this one line to feature another project. A slug that does not
    * exist stops the build.
    */
-  featuredProject: "andalus-calendar" satisfies ProjectSlug,
+  featuredProject: "fcvaxjo-app" satisfies ProjectSlug,
   /**
    * How many projects the start page shows: the featured one plus the newest
    * of the others. The rest are on /projects.
@@ -469,6 +469,11 @@ POST /api/posts/7/comments 201`,
       solution: "Lösningen",
     },
     results: { label: "Resultat", heading: "Vad det ledde till" },
+    /**
+     * The table of who may do what: the heading of its first column, and the
+     * word in a cell when the role may not do it.
+     */
+    roles: { action: "Vad", no: "Nej" },
     /** Used when the project has no texts of its own for the part. */
     video: { eyebrow: "Film", heading: "Se hemsidan i rörelse" },
     feature: { eyebrow: "Detalj", heading: "En viktig del av UI:t" },

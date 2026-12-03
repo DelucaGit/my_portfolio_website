@@ -285,28 +285,76 @@
   flex: none;
   width: 12.5rem;
   scroll-snap-align: start;
-  padding: 0.55rem;
-  border-radius: 1.75rem;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  /* The metal band around the phone: lit at the edges, dark in the middle */
+  --phone-rim: color-mix(in srgb, var(--panel-mut) 62%, var(--panel));
+  --phone-band: color-mix(in srgb, var(--panel-mut) 22%, var(--panel));
+  padding: 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 1.85rem;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(
+        90deg,
+        var(--phone-rim),
+        var(--phone-band) 5%,
+        var(--panel) 16% 84%,
+        var(--phone-band) 95%,
+        var(--phone-rim)
+      )
+      border-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    var(--shadow);
 }
 
-.phoneNotch {
+/*
+ * The buttons on the sides: volume to the left, power to the right. Nothing
+ * lies over the screenshot, since some of them have a status bar of their own
+ * and some do not.
+ */
+.phone::before,
+.phone::after {
+  content: "";
   position: absolute;
-  top: 0.7rem;
-  left: 50%;
-  z-index: 1;
-  width: 4.25rem;
-  height: 1.05rem;
-  border-radius: 999px;
-  background: var(--panel);
-  transform: translateX(-50%);
+  width: 3px;
+  background: var(--phone-band);
+}
+
+.phone::before {
+  left: -4px;
+  top: 21%;
+  height: 8%;
+  border-radius: 2px 0 0 2px;
+  box-shadow: 0 2.6rem 0 var(--phone-band);
+}
+
+.phone::after {
+  right: -4px;
+  top: 27%;
+  height: 12%;
+  border-radius: 0 2px 2px 0;
 }
 
 .phoneScreen {
+  position: relative;
   overflow: hidden;
-  border-radius: 1.3rem;
+  border-radius: 1.35rem;
   background: var(--card);
+}
+
+/* Light on the glass, faint enough to leave the screenshot readable */
+.phoneScreen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.09),
+    rgba(255, 255, 255, 0) 28%
+  );
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
 }
 
 .phoneScreen img {
@@ -525,5 +573,178 @@
 
   .row:not(.rowFlip) {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+/* ── Numbers, the system's parts and the role table ──
+   Parts a project can add (`numbers`, `flow` and `roles` in its entry). They
+   have this block to themselves, with their own rules for wider screens. */
+
+/* A few big numbers: one card, right under the technologies */
+.numbers {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 0.5rem;
+  padding: 1.25rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+
+.numbers > div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.numberList {
+  display: grid;
+  gap: 1rem;
+}
+
+.numberList li {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.numberValue {
+  font-weight: 450;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.numberLabel {
+  max-width: 17em;
+  color: var(--mut);
+}
+
+/* The system's parts: boxes in a column, with an arrow in every gap */
+.flow {
+  display: grid;
+  gap: 2rem;
+}
+
+.flowStep {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding: 1.25rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+
+.flowText {
+  color: var(--mut);
+}
+
+/* The arrow: two sides of a small square, turned to point at the next box */
+.flowStep + .flowStep::before {
+  content: "";
+  position: absolute;
+  top: -1.45rem;
+  left: calc(50% - 0.3rem);
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 1.5px solid var(--mut);
+  border-bottom: 1.5px solid var(--mut);
+  transform: rotate(45deg);
+}
+
+.flowLink {
+  margin-top: 1rem;
+}
+
+/* Who may do what: a table that scrolls sideways when the screen is narrow,
+   with the first column standing still */
+.roles {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+
+.rolesTable {
+  width: 100%;
+  min-width: 38rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.rolesTable th,
+.rolesTable td {
+  padding: 0.8rem 0.9rem;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rolesTable thead th {
+  border-top: 0;
+  font: 0.68rem/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+.rolesTable th:first-child {
+  position: sticky;
+  left: 0;
+  width: 9.5rem;
+  min-width: 9.5rem;
+  background: var(--card);
+  /* The line to the right of the column that stands still */
+  box-shadow: inset -1px 0 var(--line);
+}
+
+.rolesTable tbody th {
+  font-weight: 450;
+}
+
+/* "Nej" is quieter than a right, and the word itself says which it is */
+.rolesNo {
+  color: var(--mut);
+}
+
+.rolesNote {
+  max-width: 38em;
+  margin-top: 0.75rem;
+  color: var(--mut);
+}
+
+@media (min-width: 620px) {
+  .numbers {
+    padding: 1.5rem 1.75rem;
+  }
+
+  .numberList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .rolesTable th:first-child {
+    width: 15rem;
+    min-width: 12rem;
+  }
+}
+
+@media (min-width: 760px) {
+  .flow {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .flowStep {
+    padding: 1.5rem;
+  }
+
+  /* Side by side, the arrow points to the right */
+  .flowStep + .flowStep::before {
+    top: calc(50% - 0.3rem);
+    left: -1.45rem;
+    transform: rotate(-45deg);
   }
 }

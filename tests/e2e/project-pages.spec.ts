@@ -155,6 +155,74 @@ test.describe("Projektsidorna", () => {
     );
   });
 
+  test("ett case kan ha siffror, systemets delar och en rolltabell (FC Växjö App)", async ({
+    page,
+  }) => {
+    await page.goto(pageOf("fcvaxjo-app"));
+    const main = page.getByRole("main");
+
+    await expect(
+      main.getByText("En klubbapp där allt bakom skärmen är byggt i Java."),
+    ).toBeVisible();
+    const stack = main.getByRole("region", { name: "Det här använde jag" });
+    await expect(stack.getByRole("listitem").first()).toHaveText("Java");
+
+    const numbers = main.getByRole("region", { name: "Så stort är bygget" });
+    await expect(numbers.getByRole("listitem")).toHaveText([
+      "Över 20 000 rader Java, testerna inräknade",
+      "Över 800 automatiska tester av Java-delen",
+      "Över 100 ändringar, var och en i en egen pull request",
+    ]);
+
+    const flow = main.getByRole("region", {
+      name: "Tre delar, och Java i mitten",
+    });
+    await expect(flow.getByRole("heading", { level: 3 })).toHaveText([
+      "Appen i telefonen",
+      "Mitt Java-API",
+      "Databasen",
+    ]);
+    const javaCode = flow.getByRole("link", { name: "Se Java-koden på GitHub" });
+    await expect(javaCode).toHaveAttribute(
+      "href",
+      "https://github.com/DelucaGit/FC-Vaxjo-Mobile-App/tree/master/API",
+    );
+    await expect(javaCode).toHaveAttribute("target", "_blank");
+
+    const roles = main.getByRole("table", { name: "Vem får göra vad" });
+    await expect(roles.getByRole("columnheader")).toHaveText([
+      "Vad",
+      "Tränare",
+      "Spelare",
+      "Förälder",
+      "Ordförande",
+      "Admin",
+    ]);
+    await expect(roles.getByRole("rowheader")).toHaveCount(7);
+    // A right says how far it reaches, and "Nej" is a word, not just a colour.
+    await expect(
+      roles.getByRole("row", { name: /^Begära ledigt/ }).getByRole("cell"),
+    ).toHaveText(["Nej", "För sig själv", "För sina barn", "Nej", "Nej"]);
+    await expect(
+      roles
+        .getByRole("row", { name: /^Lägga till spelare/ })
+        .getByRole("cell"),
+    ).toHaveText(["Sina lag", "Nej", "Nej", "Alla lag", "Alla lag"]);
+
+    // On a phone the table scrolls inside its own frame, not the page.
+    await page.setViewportSize({ width: WIDTHS[0], height: 900 });
+    await expect(roles).toBeVisible();
+    await expectNoSidewaysScroll(page);
+
+    // A project without these parts has none of them.
+    await page.goto(pageOf("uniclean-partners"));
+    await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(main.getByRole("table")).toHaveCount(0);
+    await expect(
+      main.getByRole("region", { name: "Så stort är bygget" }),
+    ).toHaveCount(0);
+  });
+
   test("knapparna till hemsidan och koden finns bara när projektet har dem", async ({
     page,
   }) => {

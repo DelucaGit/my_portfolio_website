@@ -134,11 +134,17 @@ export function featuredWalkthrough(): ProjectView["walkthrough"] {
   return getFeaturedProject().walkthrough;
 }
 
-/** The card for the featured project at the top of the project section. */
-export function featuredCard(page: Page): Locator {
+/**
+ * The card for the featured project at the top of the project section. A
+ * copy of the site that features another project names that project.
+ */
+export function featuredCard(
+  page: Page,
+  project: Project = featuredProject(),
+): Locator {
   return page
     .locator("#projekt")
-    .getByRole("article", { name: featuredProject().name })
+    .getByRole("article", { name: project.name })
     .filter({ hasText: "Utvalt" });
 }
 
