@@ -95,7 +95,11 @@ export default function buildTestSites() {
   buildCopy(
     "out-ended",
     "the site with ended projects",
-    { E2E_ENDED_PROJECT: markedEnded.slug, SITE_CHECK_FILE: checkFile },
+    {
+      E2E_ENDED_PROJECT: markedEnded.slug,
+      E2E_FEATURED_PROJECT: markedEnded.slug,
+      SITE_CHECK_FILE: checkFile,
+    },
     JSON.stringify({ markedEnded: markedEnded.slug, sites }),
   );
 

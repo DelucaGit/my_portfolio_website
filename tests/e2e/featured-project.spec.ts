@@ -39,9 +39,13 @@ test.describe("Utvalt projekt", () => {
       "href",
       `/projects/${project.slug}/`,
     );
-    await expect(
-      card.getByRole("link", { name: /Besök sidan/ }),
-    ).toHaveAttribute("href", project.siteUrl);
+    // A project without a live site, an app for example, has no such button.
+    const visit = card.getByRole("link", { name: /Besök sidan/ });
+    if (project.siteUrl) {
+      await expect(visit).toHaveAttribute("href", project.siteUrl);
+    } else {
+      await expect(visit).toHaveCount(0);
+    }
   });
 
   test("Läs caset öppnar projektets sida", async ({ page }) => {

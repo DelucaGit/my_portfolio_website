@@ -72,7 +72,7 @@ test.describe("Kunden har avslutat projektet", () => {
     page,
   }) => {
     await page.goto("/");
-    const card = featuredCard(page);
+    const card = featuredCard(page, markedEnded);
     await expectEnded(card, markedEnded);
     // The case itself is still there to read.
     await expect(card.getByRole("link", { name: /Läs caset/ })).toHaveAttribute(
@@ -131,7 +131,7 @@ test.describe("Kunden har avslutat projektet", () => {
     context,
   }) => {
     await page.goto("/");
-    const card = featuredCard(page);
+    const card = featuredCard(page, markedEnded);
     const button = endedButton(card, markedEnded);
 
     // Tab goes from "Läs caset" past the button, out of the card.
@@ -154,7 +154,9 @@ test.describe("Kunden har avslutat projektet", () => {
       await page.setViewportSize({ width: 1440, height: 900 });
 
       await page.goto("/");
-      await expectReadableText(endedButton(featuredCard(page), markedEnded));
+      await expectReadableText(
+        endedButton(featuredCard(page, markedEnded), markedEnded),
+      );
 
       await page.goto(`/projects/${markedEnded.slug}/`);
       await expectReadableText(endedButton(page.getByRole("main"), markedEnded));
@@ -170,7 +172,9 @@ test.describe("Kunden har avslutat projektet", () => {
       await page.setViewportSize({ width, height: 900 });
 
       await page.goto("/");
-      await expect(endedButton(featuredCard(page), markedEnded)).toBeVisible();
+      await expect(
+        endedButton(featuredCard(page, markedEnded), markedEnded),
+      ).toBeVisible();
       await expectNoSidewaysScroll(page);
 
       await page.goto(`/projects/${markedEnded.slug}/`);
