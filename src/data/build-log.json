@@ -259,6 +259,20 @@
       "fromTitle": false
     }
   ],
+  "DelucaGit/job-hunt-assistant": [
+    {
+      "number": 43,
+      "mergedAt": "2026-12-03T16:22:31Z",
+      "line": "Feat/add job ad",
+      "fromTitle": true
+    },
+    {
+      "number": 14,
+      "mergedAt": "2026-12-03T16:22:31Z",
+      "line": "Job Hunt Assistant v1",
+      "fromTitle": true
+    }
+  ],
   "DelucaGit/sabaah-al-wuruud": [
     {
       "number": 28,
