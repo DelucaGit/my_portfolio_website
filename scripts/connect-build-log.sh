@@ -103,6 +103,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECTS_FILE="$SCRIPT_DIR/../src/data/projects.ts"
 NOTIFY_TEMPLATE="$SCRIPT_DIR/../templates/notify-portfolio.yml"
 NOTIFY_PATH=".github/workflows/notify-portfolio.yml"
+CHECK_TEMPLATE="$SCRIPT_DIR/../templates/check-portfolio-line.yml"
+CHECK_PATH=".github/workflows/check-portfolio-line.yml"
 
 repositories_with_a_build_log() {
   grep -o 'buildLog: { repository: "[^"]*"' "$PROJECTS_FILE" | sed 's/.*repository: "\(.*\)"/\1/' | sort -u
@@ -116,8 +118,12 @@ has_secret() {
   gh secret list --repo "$1" 2>/dev/null | grep -q '^BUILD_LOG_TOKEN[[:space:]]'
 }
 
+has_file() {
+  gh api "repos/$1/contents/$2" --jq .sha >/dev/null 2>&1
+}
+
 has_action() {
-  gh api "repos/$1/contents/$NOTIFY_PATH" --jq .sha >/dev/null 2>&1
+  has_file "$1" "$NOTIFY_PATH" && has_file "$1" "$CHECK_PATH"
 }
 
 is_repo_name() {
@@ -143,15 +149,27 @@ set_secret_in() {
   fi
 }
 
-copy_notify_workflow() {
-  local repo="$1" content sha
-  content=$(base64 < "$NOTIFY_TEMPLATE" | tr -d '\n')
-  sha=$(gh api "repos/$repo/contents/$NOTIFY_PATH" --jq .sha 2>/dev/null || true)
-  local args=(-X PUT "repos/$repo/contents/$NOTIFY_PATH"
-    -f message="Tell the portfolio about every merged pull request"
+copy_workflow() {
+  local repo="$1" template="$2" path="$3" message="$4" content sha
+  content=$(base64 < "$template" | tr -d '\n')
+  sha=$(gh api "repos/$repo/contents/$path" --jq .sha 2>/dev/null || true)
+  local args=(-X PUT "repos/$repo/contents/$path"
+    -f message="$message"
     -f content="$content")
   [[ -n "$sha" ]] && args+=(-f sha="$sha")
   gh api "${args[@]}" >/dev/null 2>&1
+}
+
+copy_actions() {
+  local repo="$1"
+  if ! has_file "$repo" "$NOTIFY_PATH"; then
+    copy_workflow "$repo" "$NOTIFY_TEMPLATE" "$NOTIFY_PATH" \
+      "Tell the portfolio about every merged pull request" || return 1
+  fi
+  if ! has_file "$repo" "$CHECK_PATH"; then
+    copy_workflow "$repo" "$CHECK_TEMPLATE" "$CHECK_PATH" \
+      "Check that every pull request has a Portfolio line" || return 1
+  fi
 }
 
 run_wizard() {
@@ -284,13 +302,15 @@ else
 fi
 pause
 
-stage "Copy the Action into the projects"
-say "Each project needs $NOTIFY_PATH: on every merged pull request it tells"
-say "the portfolio to update the build log. The original is templates/notify-portfolio.yml."
+stage "Copy the Actions into the projects"
+say "Each project needs two workflows, whose originals are in templates/:"
+say "$NOTIFY_PATH tells the portfolio to update the build log on every"
+say "merged pull request, and $CHECK_PATH fails a pull request until"
+say "its description has a \"Portfolio: ...\" line in Swedish, the line the build log shows."
 NEW_ACTION=()
 for repo in "${PROJECT_REPOS[@]}"; do
   if has_action "$repo"; then
-    done_line "$repo has it already"
+    done_line "$repo has both already"
   else
     NEW_ACTION+=("$repo")
   fi
@@ -302,18 +322,18 @@ if (( ${#NEW_ACTION[@]} )); then
   note "If a repository wants an issue and a pull request for it, say no and copy it by hand."
   if confirm "Commit it to these now?"; then
     for repo in "${NEW_ACTION[@]}"; do
-      if copy_notify_workflow "$repo"; then
+      if copy_actions "$repo"; then
         done_line "committed to $repo"
       else
         warn "GitHub refused the commit to $repo."
         note "Writing a workflow file needs the workflow scope: gh auth refresh -s workflow"
         note "That lets your gh login write workflow files from now on."
-        SKIPPED+=("copy templates/notify-portfolio.yml to $NOTIFY_PATH in $repo")
+        SKIPPED+=("copy the workflows in templates/ to .github/workflows/ in $repo")
       fi
     done
   else
     for repo in "${NEW_ACTION[@]}"; do
-      SKIPPED+=("copy templates/notify-portfolio.yml to $NOTIFY_PATH in $repo")
+      SKIPPED+=("copy the workflows in templates/ to .github/workflows/ in $repo")
     done
   fi
 fi
