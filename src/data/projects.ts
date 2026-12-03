@@ -226,6 +226,125 @@ export const projects = defineProjects([
     },
   },
   {
+    slug: "job-look",
+    name: "Job Look",
+    tagline: "En egen app som hittar jobben och personerna bakom dem.",
+    description:
+      "Varje morgon letar Job Look upp nya utvecklarjobb, tar reda på vem som rekryterar och skriver ett första utkast till ett personligt meddelande. Jag byggde den för mitt eget jobbsökande.",
+    siteUrl: "",
+    githubUrl: "https://github.com/DelucaGit/job-hunt-assistant",
+    buildLog: { repository: "DelucaGit/job-hunt-assistant" },
+    tags: ["Next.js", "Claude Agent SDK", "Personligt projekt"],
+    year: 2026,
+    stack: [
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "SQLite",
+      "Claude Agent SDK",
+      "Vitest",
+      "Claude Code",
+    ],
+    image: "hero.webp",
+    imageAlt:
+      "Job Look med en lista över kontakter till vänster och ett färdigt mejlutkast till höger",
+    detail: {
+      overview: [
+        "Job Look är en app jag byggde för mitt eget jobbsökande. Den körs lokalt på min dator. Varje morgon gör den en sökning, Daily Run, som hittar nya jobbannonser för utvecklare, tar reda på vem som rekryterar och skriver ett första utkast till ett meddelande till den personen.",
+        "Appen är byggd som en lugn mejlklient för jobbsökandet: en lista till vänster, en person i taget till höger och meddelandet i mitten av allt.",
+      ],
+      challenge: [
+        "Att söka jobb tar mycket tid. Annonserna ligger utspridda på Platsbanken och på företagens egna karriärsidor, och det står sällan vem man ska prata med.",
+        "Ett personligt meddelande fungerar bättre än en ansökan i högen, men att skriva ett nytt till varje person från noll räcker inte tiden till.",
+        "Samtidigt ville jag inte bygga något som loggar in på LinkedIn eller samlar data på fel sätt. Allt skulle komma från publika källor.",
+      ],
+      solution: [
+        "Daily Run hämtar annonser från Platsbanken som matchar min målprofil: roller, nivå, Växjö först, sedan distans och resten av Sverige. En agent byggd med Claude Agent SDK läser dessutom karriärsidorna hos de företag jag vill jobba på.",
+        "Agenten letar upp personen bakom varje annons och samlar några fakta om personen, var och en med en länk till källan. Den letar också efter en utvecklingschef eller tech lead hos intressanta företag som inte har någon annons ute just nu.",
+        "Allt hamnar i flikar: Ad Contacts för personer bakom annonser, Cold Contacts för personer utan annons, Orphan Ads för annonser där ingen person hittades, Follow Up när någon inte har svarat på en vecka, och History.",
+        "Utkasten skrivs utifrån min profil, annonsen och det agenten vet om personen. Jag kan be om en kortare eller mer formell version, byta till ett LinkedIn-meddelande eller ett annat språk. Nya utkast lär sig av hur jag har ändrat de meddelanden jag faktiskt skickat.",
+        "Annonser som Daily Run inte hittar, till exempel hos konsultförmedlare, lägger jag till med en länk. Agenten läser sidan och fyller i formuläret, och jag kontrollerar varje fält innan något sparas.",
+        "Kärnan i appen pratar bara med gränssnitt. Platsbanken, agenten, klockan och databasen är utbytbara delar, så testerna kör hela flöden mot fejkade versioner av dem. Datan ligger i SQLite via Nodes inbyggda node:sqlite.",
+        "Varje del började som en issue på GitHub och byggdes i en egen pull request tillsammans med Claude Code.",
+      ],
+      results: [
+        "Jag använder Job Look i mitt eget jobbsökande. Appen är ett aktivt projekt, och byggdagboken nedan visar varje del som har kommit till.",
+        "Kärnan täcks av 63 automatiska tester som kör hela flöden, från Daily Run till skickat meddelande.",
+        "Bilderna och filmen visar påhittade företag och personer. Appen körs bara lokalt och finns inte att prova på nätet.",
+      ],
+      industry: "Personligt verktyg",
+      media: {
+        hero: {
+          src: "hero.webp",
+          alt: "Ad Contacts med fyra kontakter och ett färdigt mejlutkast till en rekryterare",
+        },
+        video: {
+          src: "walkthrough.mp4",
+          poster: "walkthrough-poster.jpg",
+          alt: "Inspelning där någon klickar runt i Job Look: väljer en kontakt, kortar utkastet, markerar det som skickat, går igenom flikarna och lägger till en annons från en länk",
+        },
+        videoCopy: {
+          eyebrow: "Film",
+          heading: "En morgon i Job Look.",
+          support:
+            "Från dagens kontakter till ett skickat mejl, och en annons som läggs till med en länk.",
+        },
+        feature: {
+          src: "follow-up.webp",
+          alt: "Follow Up: tre kontakter som inte har svarat, med ett nytt utkast till uppföljning",
+        },
+        mobile: [],
+        desktop: {
+          src: "add-job-ad.webp",
+          alt: "Add Job Ad: en länk har klistrats in och agenten har fyllt i titel, arbetsgivare, ort och datum",
+        },
+        desktopCopy: {
+          eyebrow: "Lägg till en annons",
+          heading: "Klistra in en länk, kontrollera fälten.",
+          support:
+            "Agenten läser annonsen och fyller i formuläret. Inget sparas förrän jag har gått igenom det.",
+        },
+        gallery: [
+          {
+            src: "draft-shorter.webp",
+            alt: "Ett utkast till en rekryterare efter knappen Shorter, nu på fyra rader",
+          },
+          {
+            src: "cold-contacts.webp",
+            alt: "Cold Contacts: en IT-rekryterare på ett företag utan annons, med ett eget utkast",
+          },
+          {
+            src: "orphan-ads.webp",
+            alt: "Orphan Ads: tre annonser där ingen kontaktperson hittades ännu",
+          },
+          {
+            src: "target-companies.webp",
+            alt: "Target Companies: företagen där appen letar efter kontakter, med knappar för att ta bort och blockera",
+          },
+          {
+            src: "target-profile.webp",
+            alt: "Target Profile: roller, nivå, orter och om distansjobb räknas",
+          },
+          {
+            src: "dark.webp",
+            alt: "Samma vy som ovan i mörkt tema",
+          },
+        ],
+        galleryCopy: {
+          eyebrow: "Flikarna",
+          heading: "En person i taget, och meddelandet i mitten.",
+          support:
+            "Färg betyder alltid något: en ny kontakt, en status eller ett fel. Resten är lugnt.",
+        },
+      },
+      seo: {
+        title: "Job Look. En app som hittar jobben och personerna bakom dem",
+        description:
+          "Case: en lokal Next.js-app som varje morgon hittar utvecklarjobb, personerna bakom dem och skriver ett första utkast till ett meddelande. Byggd med Claude Agent SDK.",
+      },
+    },
+  },
+  {
     slug: "sabaah-al-wuruud",
     name: "Sabaah Al-Wuruud",
     tagline: "En adhkar-app för Android som jag byggde till min fru.",
