@@ -8,7 +8,7 @@ const heroFlowRepo = `${github}/FC-Vaxjo-Mobile-App`;
 
 export const site = {
   name: "Marcel Deluca",
-  title: "Webbutvecklare",
+  title: "Fullstack-utvecklare",
   description:
     "Jag bygger appar för webb och mobil med React och Java. Jag söker en fast anställning där jag får växa i ett team.",
   url: "https://marceldeluca.se",
@@ -270,12 +270,12 @@ POST /api/posts/7/comments 201`,
     portrait: "/cv-portrait.jpg",
     portraitAlt: "Marcel Deluca Nygren i kavaj och polotröja",
     location: "Växjö",
-    roleLine: "Fullstack Webbutvecklare",
+    roleLine: "Fullstack-utvecklare",
     summary:
       "Jag bygger hemsidor och webbappar med React, Next.js och Java. Jag söker en fast anställning där jag får koda, lära mig mer och ta ansvar i ett team. Jag är också intresserad av datasäkerhet eftersom jag har jobbat några år på Avarn och Loomis.",
     experience: [
       {
-        title: "Webbutvecklare",
+        title: "Fullstack-utvecklare",
         place: "Egna projekt och kunduppdrag",
         period: "2022 – nu",
         bullets: [
@@ -552,7 +552,7 @@ POST /api/posts/7/comments 201`,
     menuButton: { open: "Öppna menyn", close: "Stäng menyn" },
   },
   footer: {
-    lead: "Webbutvecklare i Växjö. Öppen för jobb.",
+    lead: "Fullstack-utvecklare i Växjö. Öppen för jobb.",
     columns: [
       {
         heading: "Sidan",

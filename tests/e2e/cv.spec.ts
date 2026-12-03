@@ -34,7 +34,10 @@ test.describe("CV-sidan", () => {
           await expect(
             main.getByRole("heading", { level: 1, name: "Marcel Deluca Nygren" }),
           ).toBeVisible();
-          await expect(main.getByText("Fullstack Webbutvecklare")).toBeVisible();
+          // The role line; the experience heading below has the same text.
+          await expect(
+            main.locator("p").getByText("Fullstack-utvecklare", { exact: true }),
+          ).toBeVisible();
           await expect(
             main.getByRole("img", { name: "Marcel Deluca Nygren i kavaj och polotröja" }),
           ).toBeVisible();
@@ -42,7 +45,7 @@ test.describe("CV-sidan", () => {
             await expect(main.getByRole("heading", { name, exact: true })).toBeVisible();
           }
           await expect(
-            main.getByRole("heading", { name: "Webbutvecklare", exact: true }),
+            main.getByRole("heading", { name: "Fullstack-utvecklare", exact: true }),
           ).toBeVisible();
           await expect(main.getByText("JENSEN yrkeshögskola")).toBeVisible();
           await expect(main.getByText("TypeScript", { exact: true })).toBeVisible();

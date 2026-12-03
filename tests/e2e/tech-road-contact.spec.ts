@@ -60,7 +60,7 @@ test.describe("Vägen hit", () => {
 
     const expected = [
       ["2022 – 2024", "Utbildning", "Webmaster", "Högskolan Väst (distans)"],
-      ["2022 – nu", "Arbete", "Webbutvecklare", "Egna projekt och kunduppdrag"],
+      ["2022 – nu", "Arbete", "Fullstack-utvecklare", "Egna projekt och kunduppdrag"],
       [
         "2025 – 2027",
         "Utbildning",
