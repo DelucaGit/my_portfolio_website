@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Project } from "@/data/projects";
 import type { BuildLogFile } from "./build-log";
 import type { CheckedSite, SiteCheckResult } from "./site-check";
+import type { WalkthroughFile } from "./walkthrough";
 
 export type BuildInputs = {
   endedForTest?: string;
@@ -11,6 +12,7 @@ export type BuildInputs = {
   forwardedIdeaForTest?: string;
   checkedSites: Record<string, CheckedSite>;
   buildLog: BuildLogFile;
+  walkthroughs: WalkthroughFile;
 };
 
 let inputs: BuildInputs | undefined;
@@ -24,6 +26,7 @@ export function getBuildInputs(): BuildInputs {
     forwardedIdeaForTest: process.env.E2E_FORWARDED_IDEA || undefined,
     checkedSites: readCheckedSites(),
     buildLog: readBuildLog(),
+    walkthroughs: readWalkthroughs(),
   };
   return inputs;
 }
@@ -58,4 +61,10 @@ function readBuildLog(): BuildLogFile {
     process.env.E2E_BUILD_LOG_FILE ||
     join(process.cwd(), "src", "data", "build-log.json");
   return JSON.parse(readFileSync(file, "utf8")) as BuildLogFile;
+}
+
+/** The recorded walkthroughs, written by `npm run record:walkthrough`. */
+function readWalkthroughs(): WalkthroughFile {
+  const file = join(process.cwd(), "src", "data", "walkthroughs.json");
+  return JSON.parse(readFileSync(file, "utf8")) as WalkthroughFile;
 }

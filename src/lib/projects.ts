@@ -21,8 +21,12 @@ import {
   getProjectFiles,
   type Picture,
   type ProjectPreview,
-  type WalkthroughFilms,
 } from "./project-files";
+import {
+  getWalkthrough,
+  type Walkthrough,
+  type WalkthroughStep,
+} from "./walkthrough";
 
 export type {
   BuildLogEntry,
@@ -31,6 +35,8 @@ export type {
   Picture,
   ProjectSlug,
   ProjectPreview,
+  Walkthrough,
+  WalkthroughStep,
 };
 
 /**
@@ -103,35 +109,6 @@ export function getHomeProjects(): ProjectView[] {
 /** The project `featuredProject` in src/data/site.ts points at. */
 export function getFeaturedProject(): ProjectView {
   return getProject(featuredSlug());
-}
-
-/** A recorded walkthrough, ready to play: the files plus what happens when. */
-export type Walkthrough = WalkthroughFilms & {
-  /** Seconds */
-  duration: number;
-  steps: WalkthroughStep[];
-};
-
-export type WalkthroughStep = {
-  /** The second the step starts */
-  at: number;
-  text: string;
-};
-
-/**
- * The project's recorded walkthrough, or null when it has none (the caller
- * then shows the project's screenshot).
- */
-function getProjectWalkthrough(
-  project: Project,
-  films: WalkthroughFilms | null,
-): Walkthrough | null {
-  if (!project.walkthrough || !films) return null;
-  return {
-    ...films,
-    duration: project.walkthrough.duration,
-    steps: project.walkthrough.steps.map(([at, text]) => ({ at, text })),
-  };
 }
 
 /**
@@ -224,7 +201,7 @@ function toProjectView(project: Project): ProjectView {
     image: files.image ? { src: files.image, alt: project.imageAlt ?? "" } : null,
     isNew: !files.image,
     landscape: landscapes.get(project.slug) ?? PAINTING_PALETTE_NAMES[0],
-    walkthrough: getProjectWalkthrough(project, files.films),
+    walkthrough: getWalkthrough(project, files.films),
     facts: {
       type: project.tags.join(" · "),
       builtWith: project.stack.join(" · "),

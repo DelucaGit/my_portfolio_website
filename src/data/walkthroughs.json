@@ -1,0 +1,68 @@
+{
+  "andalus-calendar": {
+    "duration": 19.7,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Öppnar startsidan"
+      },
+      {
+        "at": 2.5,
+        "text": "Läser om dubbla kalendrar"
+      },
+      {
+        "at": 5.3,
+        "text": "Tittar på bönetiderna i vyn"
+      },
+      {
+        "at": 8.1,
+        "text": "Tittar på uppgiftslistan"
+      },
+      {
+        "at": 11,
+        "text": "Läser om integritet"
+      },
+      {
+        "at": 13.8,
+        "text": "Stannar vid knappen Get Started Now"
+      },
+      {
+        "at": 16.8,
+        "text": "Skrollar tillbaka till toppen"
+      }
+    ]
+  },
+  "fcvaxjo-reborn": {
+    "duration": 17.8,
+    "steps": [
+      {
+        "at": 0,
+        "text": "Öppnar startsidan"
+      },
+      {
+        "at": 1.4,
+        "text": "Skrollar till kommande matcher"
+      },
+      {
+        "at": 4,
+        "text": "Öppnar Matcher i menyn"
+      },
+      {
+        "at": 6.9,
+        "text": "Växlar till spelade matcher och resultat"
+      },
+      {
+        "at": 9.4,
+        "text": "Skrollar bland resultaten"
+      },
+      {
+        "at": 11.4,
+        "text": "Öppnar Träningstider"
+      },
+      {
+        "at": 14.3,
+        "text": "Går tillbaka till startsidan"
+      }
+    ]
+  }
+}
