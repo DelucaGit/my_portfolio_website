@@ -39,7 +39,19 @@ const OUT = join(ROOT, "out");
 
 const builtAt = (dir: string) => statSync(join(dir, "index.html")).mtimeMs;
 
-/** Builds one copy of the site for the scenario, unless it is up to date. */
+/** Which copy each folder holds in this run (see `buildCopy`). */
+const copyIn = new Map<string, string>();
+
+/**
+ * Builds one copy of the site for the scenario, unless it is up to date.
+ *
+ * `outputDirOf` picks the folder from what the scenario changes, so two
+ * scenarios can be sent to the same folder (every scenario that ends no
+ * project goes to out-featured/). The second would overwrite the first, and
+ * the tests of the first would run against the wrong copy; so that stops
+ * the run here instead. Give the new scenario a folder of its own in
+ * `outputDirOf`.
+ */
 function buildCopy(
   what: string,
   scenario: TestScenario,
@@ -48,6 +60,14 @@ function buildCopy(
 ) {
   const folder = outputDirOf(scenario);
   if (!folder) throw new Error(`The scenario for ${what} changes nothing`);
+  const other = copyIn.get(folder);
+  if (other) {
+    throw new Error(
+      `${what} would be built into ${folder}/, which already holds ${other}. ` +
+        "Give the scenario a folder of its own in outputDirOf (src/lib/build-inputs.ts).",
+    );
+  }
+  copyIn.set(folder, what);
   const inputs = JSON.stringify({ scenario, fileContents });
   const dir = join(ROOT, folder);
   const stamp = join(dir, "e2e-inputs.json");
@@ -80,6 +100,7 @@ function buildCopy(
 }
 
 export default function buildTestSites() {
+  copyIn.clear();
   if (existsSync(join(ROOT, "site-check.json"))) {
     console.warn(
       "\nsite-check.json exists. If it marks a site as ended, out/ shows that " +

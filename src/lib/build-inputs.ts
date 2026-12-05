@@ -90,6 +90,8 @@ export function getOutputDir(): string | undefined {
  *  - out-ended/ when the scenario ends a project's site,
  *  - out-featured/ for every other scenario,
  *  - undefined (Next's own default, out/) without a scenario.
+ * Two scenarios built in one test run must not share a folder:
+ * tests/e2e/support/build-test-sites.ts stops the run when they would.
  */
 export function outputDirOf(testScenario: TestScenario): string | undefined {
   if (testScenario.endedProject) return "out-ended";
