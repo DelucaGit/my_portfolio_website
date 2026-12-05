@@ -1,8 +1,4 @@
-import {
-  projects as projectData,
-  type Project,
-  type ProjectSlug,
-} from "@/data/projects";
+import type { Project, ProjectSlug } from "@/data/projects";
 import { site } from "@/data/site";
 import { getAdjacent } from "./adjacent";
 import { getBuildInputs } from "./build-inputs";
@@ -41,30 +37,11 @@ export type {
  * that needs something new of a project gets a new field in the view.
  */
 
-const projects: Project[] = (() => {
-  const { endedForTest, newProjectForTest } = getBuildInputs();
-  const listed: Project[] = newProjectForTest
-    ? [newProjectForTest, ...projectData]
-    : projectData;
-  if (!endedForTest) return listed;
-  return listed.map((project) =>
-    project.slug === endedForTest
-      ? { ...project, siteStatus: "ended" as const }
-      : project,
-  );
-})();
+const { projects } = getBuildInputs();
 
-/**
- * The slug of the featured project: `featuredProject` in src/data/site.ts.
- * This is the only place that reads that line.
- */
+/** The slug of the featured project (see `featuredProject` in build-inputs.ts). */
 function featuredSlug(): ProjectSlug {
-  // Only in the tests' own build to out-featured/: it stands in for a
-  // changed line. The type cannot check it, so `getProject` stops the build
-  // if it names no project.
-  const { featuredForTest } = getBuildInputs();
-  if (featuredForTest) return featuredForTest as ProjectSlug;
-  return site.featuredProject;
+  return getBuildInputs().featuredProject;
 }
 
 const projectsNewestFirst: readonly Project[] = [...projects].sort(
