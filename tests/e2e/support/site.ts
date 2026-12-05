@@ -261,6 +261,47 @@ export async function previewedProject(page: Page): Promise<string> {
 }
 
 /**
+ * Notes every project the preview window shows from now on, in order, the
+ * one it shows right now first. Returns a function that hands out the list
+ * so far.
+ *
+ * It listens inside the page for every change of the "Läs caset: …" button,
+ * so a project that is active for a single frame is in the list. Looking
+ * from the test with `previewedProject` now and then can miss such a project.
+ * A project stands twice in the list if the window came back to it.
+ */
+export async function notePreviewedProjects(
+  page: Page,
+): Promise<() => Promise<string[]>> {
+  await previewWindow(page).evaluate((pane, readCase) => {
+    const seen: string[] = [];
+    const look = () => {
+      const label = pane
+        .querySelector(`a[aria-label^="${readCase}"]`)
+        ?.getAttribute("aria-label");
+      if (!label) return;
+      const name = label.slice(readCase.length);
+      if (seen.at(-1) !== name) seen.push(name);
+    };
+    look();
+    new MutationObserver(look).observe(pane, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-label"],
+    });
+    (window as unknown as { previewedProjects: string[] }).previewedProjects =
+      seen;
+  }, READ_CASE);
+  return () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { previewedProjects: string[] })
+          .previewedProjects,
+    );
+}
+
+/**
  * The preview window shows this project: its buttons are about it, its
  * screenshot is on screen and its name is the marked one in the list.
  */
@@ -323,6 +364,39 @@ export async function wheelUntil(
     await page.waitForTimeout(pause);
   }
   throw new Error("wheelUntil: turned the wheel to the end without getting there");
+}
+
+/**
+ * The visitor turns the wheel one notch and waits until the page has all but
+ * stopped: until it moves less than a pixel from one frame to the next.
+ *
+ * The smooth scroll glides towards where the wheel has sent it, and a slow
+ * frame can cover all that is left of the glide at once. Waiting here keeps
+ * what is left to about `step` px, however slow the machine is, so a walk
+ * with notches smaller than a stretch of the page cannot jump over the
+ * stretch. `wheelUntil` does not wait, and several of its notches can add up.
+ */
+export async function wheelAndGlide(page: Page, step: number) {
+  const from = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, step);
+  await page.evaluate(
+    (from) =>
+      new Promise<void>((resolve) => {
+        let last = window.scrollY;
+        let frames = 0;
+        const look = () => {
+          const now = window.scrollY;
+          frames++;
+          // At the end of the page the wheel moves nothing: stop waiting.
+          const moved = now !== from || frames > 30;
+          if (moved && Math.abs(now - last) < 1) return resolve();
+          last = now;
+          requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+    from,
+  );
 }
 
 /**

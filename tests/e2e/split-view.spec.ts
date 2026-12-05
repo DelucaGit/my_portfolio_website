@@ -4,13 +4,14 @@ import {
   expectPreviewing,
   featuredProject,
   homeProjects,
+  notePreviewedProjects,
   previewWindow,
   previewedProject,
   projectLinks,
   projectList,
   scrollSettled,
+  wheelAndGlide,
   wheelToProject,
-  wheelToProjectList,
   wheelUntil,
 } from "./support/site";
 
@@ -187,11 +188,9 @@ test.describe("Delad vy: skroll", () => {
   }) => {
     test.slow(); // See LONG_JOURNEY.
     await page.goto("/");
-    const seen: string[] = [];
-    const note = async () => {
-      const name = await previewedProject(page);
-      if (seen.at(-1) !== name) seen.push(name);
-    };
+    const names = projects.map((project) => project.name);
+    const firstName = projectLinks(page).first();
+    const height = page.viewportSize()!.height;
     const atTheEnd = () =>
       page.evaluate(
         () =>
@@ -199,23 +198,29 @@ test.describe("Delad vy: skroll", () => {
           document.documentElement.scrollHeight - 2,
       );
 
-    // Down to the list, slowly past every name, and on to the end of the page.
-    await note();
-    await wheelToProjectList(page);
-    await wheelUntil(page, async () => {
-      await note();
-      return seen.at(-1) === projects.at(-1)!.name;
-    });
+    // Every project the window shows from here on is noted inside the page,
+    // also one that is active only for a moment while the page glides. A
+    // look from here once per notch of the wheel missed such a project.
+    const seen = await notePreviewedProjects(page);
+
+    // Down to the list. Each notch waits for the glide, so the page comes to
+    // rest with the first name low in the window, still under the scroll
+    // line: no name has been passed yet.
+    while ((await firstName.boundingBox())!.y > height * 0.9) {
+      await wheelAndGlide(page, 200);
+    }
+    expect(await seen()).toEqual(names.slice(0, 1));
+
+    // Slowly past every name. A project with a name on one line is the
+    // active one for about 104 px of the page; these notches are less than
+    // half of that, and each waits for the glide.
+    for (let notch = 0; (await seen()).at(-1) !== names.at(-1); notch++) {
+      expect(notch, `såg bara: ${(await seen()).join(", ")}`).toBeLessThan(300);
+      await wheelAndGlide(page, 45);
+    }
     // The rest of the page is long: big turns of the wheel from here on.
-    await wheelUntil(
-      page,
-      async () => {
-        await note();
-        return atTheEnd();
-      },
-      { step: 1200 },
-    );
-    expect(seen).toEqual(projects.map((project) => project.name));
+    await wheelUntil(page, atTheEnd, { step: 1200 });
+    expect(await seen()).toEqual(names);
     await expectPreviewing(page, projects.at(-1)!);
 
     await wheelUntil(page, () => page.evaluate(() => window.scrollY === 0), {
