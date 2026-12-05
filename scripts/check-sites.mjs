@@ -44,15 +44,19 @@ async function projectSites() {
   return [...new Set(projects.map((project) => project.siteUrl).filter(Boolean))];
 }
 
+/** @type {{ out: string; timeout: number; urls: string[] } | undefined} */
+let args;
 try {
-  const args = readArgs(process.argv.slice(2));
-  const urls = args.urls.length > 0 ? args.urls : await projectSites();
-  await runLinkCheck({ urls, out: args.out, timeout: args.timeout });
+  args = readArgs(process.argv.slice(2));
+  if (args.urls.length === 0) args.urls = await projectSites();
 } catch (error) {
-  // Never stop the deploy: without a result file every button stays.
-  console.error(`check-sites: the check did not finish (${error instanceof Error ? error.message : error}).`);
-  console.error("check-sites: no result was written, so no site is marked as ended.");
+  // runLinkCheck never stops the deploy once it runs. This catches only what
+  // goes wrong before it: a broken argument or a data file that does not load.
+  console.error(`link check: the check did not start (${error instanceof Error ? error.message : error}).`);
+  console.error("link check: no result was written, so no site is marked as ended.");
+  args = undefined;
 }
+if (args) await runLinkCheck(args);
 // No process.exit() here: on Windows it can crash Node while fetch is closing
 // its connections. Every request has a time limit, so the script always ends.
 process.exitCode = 0;

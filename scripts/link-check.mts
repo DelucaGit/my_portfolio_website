@@ -27,10 +27,15 @@ export type LinkCheckOptions = {
   out: string;
   /** How long a site (and a name server) may take to answer, in ms */
   timeout: number;
-  fetch: (url: string, init: RequestInit) => Promise<Response>;
-  /** True only when the name servers answer "no such domain" for the host */
-  domainIsGone: (hostname: string, timeout: number) => Promise<boolean>;
-  console: Pick<Console, "log" | "error">;
+  /** Defaults to the real `fetch` */
+  fetch?: (url: string, init: RequestInit) => Promise<Response>;
+  /**
+   * True only when the name servers answer "no such domain" for the host.
+   * Defaults to asking the real name servers.
+   */
+  domainIsGone?: (hostname: string, timeout: number) => Promise<boolean>;
+  /** Where the findings are printed; defaults to the real console */
+  console?: Pick<Console, "log" | "error">;
 };
 
 /** A generic name: it tells the site what is asking, nothing about who. */
@@ -45,8 +50,7 @@ export async function runLinkCheck({
   fetch = globalThis.fetch,
   domainIsGone = askNameServers,
   console = globalThis.console,
-}: Pick<LinkCheckOptions, "urls" | "out" | "timeout"> &
-  Partial<LinkCheckOptions>): Promise<void> {
+}: LinkCheckOptions): Promise<void> {
   try {
     const answers = await Promise.all(
       urls.map((url) => checkSite(url, { timeout, fetch, domainIsGone })),
@@ -67,10 +71,10 @@ export async function runLinkCheck({
   } catch (error) {
     // Never stop the deploy: without a result file every button stays.
     console.error(
-      `check-sites: the check did not finish (${error instanceof Error ? error.message : error}).`,
+      `link check: the check did not finish (${error instanceof Error ? error.message : error}).`,
     );
     console.error(
-      "check-sites: no result was written, so no site is marked as ended.",
+      "link check: no result was written, so no site is marked as ended.",
     );
   }
 }
@@ -81,7 +85,7 @@ async function checkSite(
     timeout,
     fetch,
     domainIsGone,
-  }: Pick<LinkCheckOptions, "timeout" | "fetch" | "domainIsGone">,
+  }: Required<Pick<LinkCheckOptions, "timeout" | "fetch" | "domainIsGone">>,
 ): Promise<CheckedSite> {
   try {
     const response = await fetch(url, {
@@ -113,7 +117,7 @@ async function checkSite(
   }
 }
 
-/** The error code at the bottom of a failed fetch ("ENOTFOUND", "ECONNREFUSED" â€¦). */
+/** The error code at the bottom of a failed fetch ("ENOTFOUND", "ECONNREFUSED" …). */
 function errorCode(error: unknown): string {
   for (let e = error as { code?: unknown; cause?: unknown } | undefined; e; ) {
     if (typeof e.code === "string") return e.code;
