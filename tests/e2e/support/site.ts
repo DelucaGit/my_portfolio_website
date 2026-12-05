@@ -6,10 +6,10 @@ import {
   type Project,
   type ProjectMedia,
 } from "@/data/projects";
+import { site } from "@/data/site";
 import {
   getAllProjects,
   getFeaturedProject,
-  getHomeProjects,
   type ProjectView,
 } from "@/lib/projects";
 
@@ -19,7 +19,7 @@ import {
  * data file (lint enforces it); the specs get the type and the projects from
  * here. It hands out the data file's entries unchanged. The project layer
  * gives one project `siteStatus: "ended"` in the tests' build with an ended
- * project (E2E_ENDED_PROJECT); that status is not in what this file hands
+ * project (the test scenario's `endedProject`); that status is not in what this file hands
  * out.
  */
 export type { Project };
@@ -204,19 +204,31 @@ export async function scrollUntilShowing(
 export const SPLIT_FROM = 1024;
 
 /**
- * The projects under the featured one on the start page, in the project
- * layer's order, each with its data.
+ * How many projects the start page lists under the featured one: the start
+ * page shows `homeProjectCount` (src/data/site.ts), the featured one included.
  */
-export function homeProjects(): Project[] {
-  return getHomeProjects().map(dataOf);
+export const HOME_LIST_LENGTH = site.homeProjectCount - 1;
+
+/**
+ * The projects a start page lists under `featured`, worked out here from the
+ * data and not asked of the project layer: newest first by year, without the
+ * featured project, `HOME_LIST_LENGTH` of them. `listedFirst` stands before
+ * the data file's projects, as a test scenario's new project does; among
+ * projects of the same year the one listed first comes first.
+ */
+export function homeListFrom(
+  featured: Project,
+  listedFirst: readonly Project[] = [],
+): Project[] {
+  return [...listedFirst, ...projectData]
+    .sort((a, b) => b.year - a.year)
+    .filter((project) => project.slug !== featured.slug)
+    .slice(0, HOME_LIST_LENGTH);
 }
 
-export function projectBuiltIn(repository: string): Project {
-  const project = projectData.find(
-    (candidate) => candidate.githubUrl === `https://github.com/${repository}`,
-  );
-  if (!project) throw new Error(`No project is built in "${repository}"`);
-  return project;
+/** The projects under the featured one on the start page, with their data. */
+export function homeProjects(): Project[] {
+  return homeListFrom(featuredProject());
 }
 
 /** The name of the split view's list in the project archive (/projects/). */

@@ -1,12 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fixedBuildLog } from "./support/build-log-site";
+import { newProjectMerges } from "./support/build-log-site";
 import { FEATURED_SITE } from "./support/featured-site";
 import { IDEAS_PAGE, ideaList } from "./support/ideas";
-import { NEW_PROJECT_REPOSITORY, newProject } from "./support/new-project";
+import { newProject } from "./support/new-project";
 
 const HEADING = "Pågår just nu";
 const fresh = newProject();
-const merges = fixedBuildLog[NEW_PROJECT_REPOSITORY];
 
 const inProgress = (page: Page) =>
   page.getByRole("main").getByRole("region", { name: HEADING });
@@ -39,8 +38,8 @@ test.describe("Pågår just nu", () => {
       await page.goto(IDEAS_PAGE);
       const item = inProgress(page).getByRole("listitem").first();
       await expect(item).toContainText(fresh.tagline);
-      await expect(item).toContainText(merges.at(-1)!.line);
-      for (const older of merges.slice(0, -1)) {
+      await expect(item).toContainText(newProjectMerges.at(-1)!.line);
+      for (const older of newProjectMerges.slice(0, -1)) {
         await expect(item).not.toContainText(older.line);
       }
     });

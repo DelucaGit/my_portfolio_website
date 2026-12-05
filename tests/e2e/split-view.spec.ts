@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  HOME_LIST_LENGTH,
   SPLIT_FROM,
   expectPreviewing,
   featuredProject,
@@ -154,13 +155,13 @@ async function expectHeldWhenFocusedMidGlide(
  */
 
 test.describe("Fler projekt på startsidan", () => {
-  test("listar nio projekt till, nyast först och utan det utvalda", async ({
+  test("listar startsidans övriga projekt, nyast först och utan det utvalda", async ({
     page,
   }) => {
     await page.goto("/");
     const links = projectLinks(page);
 
-    await expect(links).toHaveCount(9);
+    await expect(links).toHaveCount(HOME_LIST_LENGTH);
     await expect(links).toHaveText(listed);
     await expect(
       projectList(page).getByText(featured.name, { exact: true }),
@@ -209,7 +210,7 @@ test.describe("Fler projekt på startsidan", () => {
       await page.goto("/");
       const links = projectLinks(page);
 
-      await expect(links).toHaveCount(9);
+      await expect(links).toHaveCount(HOME_LIST_LENGTH);
       for (const [index, project] of projects.entries()) {
         await expect(links.nth(index)).toBeVisible();
         await expect(links.nth(index)).toContainText(project.name);
@@ -341,9 +342,11 @@ test.describe("Delad vy: skroll", () => {
 });
 
 test.describe("Delad vy: peka", () => {
-  test("pekaren tar över, och skrollen tar tillbaka först efter en bit", async ({
-    page,
-  }) => {
+  // How far the page has to scroll, and the pointer to move, before the
+  // other one decides again is tested on the rules themselves
+  // (src/lib/active-project.test.mts). These tests prove that the split view
+  // hears the pointer and the wheel of a real browser.
+  test("pekaren tar över, och skrollen tar tillbaka", async ({ page }) => {
     test.slow(); // See LONG_JOURNEY.
     await page.goto("/");
     await wheelToProject(page, projects[3]);
@@ -357,12 +360,7 @@ test.describe("Delad vy: peka", () => {
     await page.mouse.move(spot.x, spot.y, { steps: 8 });
     await expectPreviewing(page, projects[pointed]);
 
-    // A short scroll changes nothing: the pointer still decides.
-    await page.mouse.wheel(0, 30);
-    await scrollSettled(page);
-    await expectPreviewing(page, projects[pointed]);
-
-    // A longer one hands the choice back to the scroll.
+    // A scroll of a few projects hands the choice back to the scroll.
     await page.mouse.wheel(0, 200);
     await scrollSettled(page);
     const backWithScroll = await previewed(page);
@@ -390,12 +388,7 @@ test.describe("Delad vy: peka", () => {
     expect(underPointer.name).not.toBe(scrolledTo.name);
     await expectPreviewing(page, scrolledTo);
 
-    // A twitch of the mouse is not pointing either.
-    await page.mouse.move(spot.x + 2, spot.y + 1);
-    await page.mouse.move(spot.x + 3, spot.y + 1);
-    await expectPreviewing(page, scrolledTo);
-
-    // Moving it for real is.
+    // Moving it is.
     await page.mouse.move(spot.x + 60, spot.y, { steps: 6 });
     await expectPreviewing(page, underPointer);
   });
@@ -684,7 +677,7 @@ test.describe("Delad vy: smal skärm", () => {
     const links = projectLinks(page);
 
     await expect(previewWindow(page)).toBeHidden();
-    await expect(links).toHaveCount(9);
+    await expect(links).toHaveCount(HOME_LIST_LENGTH);
     for (const [index, project] of projects.entries()) {
       const row = links.nth(index);
       await row.scrollIntoViewIfNeeded();

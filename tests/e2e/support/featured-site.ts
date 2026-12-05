@@ -1,6 +1,6 @@
 import { newProject } from "./new-project";
 import { FEATURED_PORT } from "./ports";
-import { allProjects, homeProjects, viewOf, type Project } from "./site";
+import { homeListFrom, homeProjects, viewOf, type Project } from "./site";
 
 /**
  * A third copy of the site, built only for the tests, in which another
@@ -9,8 +9,8 @@ import { allProjects, homeProjects, viewOf, type Project } from "./site";
  *
  * `build-test-sites.ts` builds it into out-featured/ before the tests start
  * and the suite serves it on its own port. It is the real site built by the
- * real `next build`; E2E_FEATURED_PROJECT stands in for the changed line (see
- * `featuredSlug` in src/lib/projects.ts).
+ * real `next build`; the test scenario's `featuredProject` stands in for the
+ * changed line (see `TestScenario` in src/lib/build-inputs.ts).
  */
 export const FEATURED_SITE = `http://127.0.0.1:${FEATURED_PORT}`;
 
@@ -29,12 +29,10 @@ export function otherFeaturedProject(): Project {
 
 /**
  * The projects the start page of that copy lists under the featured one:
- * newest first, without the new featured project, nine of them. Worked out
- * here from the whole list, not by the site's own helper.
+ * newest first (the new project first of all), without the new featured
+ * project. Worked out from the scenario and the data, not by the site's own
+ * helper.
  */
 export function homeProjectsWhenChanged(): Project[] {
-  const other = otherFeaturedProject();
-  return [newProject(), ...allProjects()]
-    .filter((project) => project.slug !== other.slug)
-    .slice(0, 9);
+  return homeListFrom(otherFeaturedProject(), [newProject()]);
 }

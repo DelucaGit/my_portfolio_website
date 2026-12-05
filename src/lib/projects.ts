@@ -1,8 +1,4 @@
-import {
-  projects as projectData,
-  type Project,
-  type ProjectSlug,
-} from "@/data/projects";
+import type { Project, ProjectSlug } from "@/data/projects";
 import { site } from "@/data/site";
 import { getAdjacent } from "./adjacent";
 import { getBuildInputs } from "./build-inputs";
@@ -21,8 +17,12 @@ import {
   getProjectFiles,
   type Picture,
   type ProjectPreview,
-  type WalkthroughFilms,
 } from "./project-files";
+import {
+  getWalkthrough,
+  type Walkthrough,
+  type WalkthroughStep,
+} from "./walkthrough";
 
 export type {
   BuildLogEntry,
@@ -31,6 +31,8 @@ export type {
   Picture,
   ProjectSlug,
   ProjectPreview,
+  Walkthrough,
+  WalkthroughStep,
 };
 
 /**
@@ -41,31 +43,7 @@ export type {
  * that needs something new of a project gets a new field in the view.
  */
 
-const projects: Project[] = (() => {
-  const { endedForTest, newProjectForTest } = getBuildInputs();
-  const listed: Project[] = newProjectForTest
-    ? [newProjectForTest, ...projectData]
-    : projectData;
-  if (!endedForTest) return listed;
-  return listed.map((project) =>
-    project.slug === endedForTest
-      ? { ...project, siteStatus: "ended" as const }
-      : project,
-  );
-})();
-
-/**
- * The slug of the featured project: `featuredProject` in src/data/site.ts.
- * This is the only place that reads that line.
- */
-function featuredSlug(): ProjectSlug {
-  // Only in the tests' own build to out-featured/: it stands in for a
-  // changed line. The type cannot check it, so `getProject` stops the build
-  // if it names no project.
-  const { featuredForTest } = getBuildInputs();
-  if (featuredForTest) return featuredForTest as ProjectSlug;
-  return site.featuredProject;
-}
+const { projects } = getBuildInputs();
 
 const projectsNewestFirst: readonly Project[] = [...projects].sort(
   (a, b) => b.year - a.year,
@@ -93,7 +71,7 @@ export function getProjectsInProgress(): ProjectView[] {
  * projects in all.
  */
 export function getHomeProjects(): ProjectView[] {
-  const featured = featuredSlug();
+  const featured = getBuildInputs().featuredProject;
   return projectsNewestFirst
     .filter((project) => project.slug !== featured)
     .slice(0, site.homeProjectCount - 1)
@@ -102,36 +80,7 @@ export function getHomeProjects(): ProjectView[] {
 
 /** The project `featuredProject` in src/data/site.ts points at. */
 export function getFeaturedProject(): ProjectView {
-  return getProject(featuredSlug());
-}
-
-/** A recorded walkthrough, ready to play: the files plus what happens when. */
-export type Walkthrough = WalkthroughFilms & {
-  /** Seconds */
-  duration: number;
-  steps: WalkthroughStep[];
-};
-
-export type WalkthroughStep = {
-  /** The second the step starts */
-  at: number;
-  text: string;
-};
-
-/**
- * The project's recorded walkthrough, or null when it has none (the caller
- * then shows the project's screenshot).
- */
-function getProjectWalkthrough(
-  project: Project,
-  films: WalkthroughFilms | null,
-): Walkthrough | null {
-  if (!project.walkthrough || !films) return null;
-  return {
-    ...films,
-    duration: project.walkthrough.duration,
-    steps: project.walkthrough.steps.map(([at, text]) => ({ at, text })),
-  };
+  return getProject(getBuildInputs().featuredProject);
 }
 
 /**
@@ -224,7 +173,7 @@ function toProjectView(project: Project): ProjectView {
     image: files.image ? { src: files.image, alt: project.imageAlt ?? "" } : null,
     isNew: !files.image,
     landscape: landscapes.get(project.slug) ?? PAINTING_PALETTE_NAMES[0],
-    walkthrough: getProjectWalkthrough(project, files.films),
+    walkthrough: getWalkthrough(project, files.films),
     facts: {
       type: project.tags.join(" · "),
       builtWith: project.stack.join(" · "),
