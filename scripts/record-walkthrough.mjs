@@ -10,14 +10,17 @@
  *   public/walkthroughs/<slug>.mp4   H.264, yuv420p, faststart, no audio
  *   public/walkthroughs/<slug>.webm  VP9, no audio
  *   public/walkthroughs/<slug>.webp  poster (first frame)
- *   <work>/walk.json  metadata + step list (times relative to the trimmed video)
+ *   src/data/walkthroughs.json       the film's length and its steps (the
+ *                                    texts below, with their times in the
+ *                                    trimmed video), under the slug
  *   <work>/sheet-<slug>.png  contact sheet for a quick visual check
  *
  * Needs: Playwright with Chromium, and ffmpeg with libx264, libvpx-vp9, libwebp.
  * The visit is read-only: it only moves, hovers, scrolls and clicks links/tabs.
  *
- * After a recording, copy the duration and the steps from walk.json into the
- * project's `walkthrough` in src/data/projects.ts (steps are [second, text]).
+ * The site reads src/data/walkthroughs.json (src/lib/walkthrough.ts), so a
+ * recording is ready to show as it is: commit the films and the file together.
+ * The step texts are written here, in SITES, and nowhere else by hand.
  */
 
 import fs from 'node:fs';
@@ -28,6 +31,9 @@ import { fileURLToPath } from 'node:url';
 
 /** Where the site serves the films from. src/lib/project-files.ts reads the same folder. */
 const PUBLIC_DIR = fileURLToPath(new URL('../public/walkthroughs', import.meta.url));
+
+/** Where the steps go. src/lib/build-inputs.ts reads the same file. */
+const STEPS_FILE = fileURLToPath(new URL('../src/data/walkthroughs.json', import.meta.url));
 
 /** A `url` for a click that leads back to the site's start page, on any host. */
 const START_PAGE = /^https?:\/\/[^/]+\/$/;
@@ -247,7 +253,7 @@ async function record(slug, site, workDir) {
   const steps = [];
   for (const step of site.steps) {
     const t = (Date.now() - takeStart) / 1000;
-    steps.push({ t: Math.round(t * 10) / 10, text: step.text });
+    steps.push({ at: Math.round(t * 10) / 10, text: step.text });
     console.log(`  ${t.toFixed(1).padStart(5)} s  ${step.text}`);
     for (const [kind, a, b] of step.do) {
       if (kind === 'rest') await sleep(a);
@@ -322,6 +328,20 @@ function encode(take, slug, outDir, workDir) {
   return { size, used, sheet, files: { mp4: out('mp4'), webm: out('webm'), poster: out('webp') } };
 }
 
+// ───────────────────────────────── Steps ─────────────────────────────────
+
+/**
+ * Puts one site's recording (length and steps) into the steps file, which
+ * holds one entry per slug, in slug order. The other entries stay as they are.
+ */
+function writeRecording(file, slug, recording) {
+  // A missing file starts empty; a broken one stops here, so no recording is lost.
+  const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  all[slug] = recording;
+  const sorted = Object.fromEntries(Object.keys(all).sort().map((key) => [key, all[key]]));
+  fs.writeFileSync(file, JSON.stringify(sorted, null, 2) + '\n');
+}
+
 // ───────────────────────────────── Main ─────────────────────────────────
 
 function usage() {
@@ -329,12 +349,14 @@ function usage() {
     'Usage: npm run record:walkthrough -- <slug> [--out <dir>] [--work <dir>]',
     '',
     `  <slug>   one of: ${Object.keys(SITES).join(', ')}`,
-    '  --out    where the mp4, webm and poster go (default: public/walkthroughs)',
-    '  --work   where the raw recording, walk.json and the contact sheet go',
+    '  --out    where the mp4, webm and poster go (default: public/walkthroughs).',
+    '           Another folder is a trial take: the steps then go to',
+    '           walkthroughs.json in that folder, not to src/data/walkthroughs.json',
+    '  --work   where the raw recording and the contact sheet go',
     '           (default: a "walkthrough" folder in the system temp directory)',
     '',
     'Needs ffmpeg on the PATH (or FFMPEG=<path>). Behind a proxy, set HTTPS_PROXY.',
-    'Afterwards, copy the duration and steps from walk.json into the project data.',
+    'The length and the steps land in src/data/walkthroughs.json, which the site reads.',
     'Steps and limits are plain data at the top of this file; the address is the',
     "project's siteUrl in src/data/projects.ts.",
   ].join('\n'));
@@ -354,6 +376,7 @@ async function main() {
   const flag = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : fallback; };
   const outDir = path.resolve(flag('--out', PUBLIC_DIR));
   const workDir = path.resolve(flag('--work', path.join(os.tmpdir(), 'walkthrough')));
+  const stepsFile = outDir === PUBLIC_DIR ? STEPS_FILE : path.join(outDir, 'walkthroughs.json');
   const slug = args[0];
   if (!SITES[slug]) { usage(); process.exit(slug ? 1 : 0); }
   const url = await siteUrlOf(slug);
@@ -371,29 +394,15 @@ async function main() {
   const enc = encode(take, slug, outDir, workDir);
   fs.rmSync(take.raw, { force: true });
 
-  const entry = {
-    slug,
-    url: site.url,
+  const recording = {
     duration: Math.round(take.duration * 10) / 10,
-    width: enc.size.width,
-    height: enc.size.height,
-    files: {
-      mp4: enc.files.mp4, webm: enc.files.webm, poster: enc.files.poster,
-      bytes: { mp4: bytes(enc.files.mp4), webm: bytes(enc.files.webm), poster: bytes(enc.files.poster) },
-    },
     steps: take.steps,
   };
+  writeRecording(stepsFile, slug, recording);
 
-  // walk.json holds one object per recorded site; replace this slug's entry.
-  const jsonFile = path.join(workDir, 'walk.json');
-  let all = [];
-  try { all = JSON.parse(fs.readFileSync(jsonFile, 'utf8')); } catch {}
-  all = all.filter((e) => e.slug !== slug).concat(entry);
-  fs.writeFileSync(jsonFile, JSON.stringify(all, null, 2) + '\n');
-
-  console.log(`Done: ${entry.duration} s, ${entry.width}x${entry.height}, CRF mp4 ${enc.used.mp4} / webm ${enc.used.webm}`);
-  for (const [k, v] of Object.entries(entry.files.bytes)) console.log(`  ${k.padEnd(6)} ${String(v).padStart(8)} bytes  ${entry.files[k]}`);
-  console.log(`  steps  ${jsonFile}`);
+  console.log(`Done: ${recording.duration} s, ${enc.size.width}x${enc.size.height}, CRF mp4 ${enc.used.mp4} / webm ${enc.used.webm}`);
+  for (const [k, file] of Object.entries(enc.files)) console.log(`  ${k.padEnd(6)} ${String(bytes(file)).padStart(8)} bytes  ${file}`);
+  console.log(`  steps  ${stepsFile}`);
   console.log(`  sheet  ${enc.sheet}`);
   console.log(`  end state: ${take.endState.url} at scrollY ${take.endState.scrollY}`);
   const hosts = Object.keys(take.blocked);

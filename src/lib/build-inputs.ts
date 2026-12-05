@@ -11,6 +11,7 @@ import {
 import { site } from "../data/site";
 import type { BuildLogFile } from "./build-log";
 import type { CheckedSite, SiteCheckResult } from "./site-check";
+import type { WalkthroughFile } from "./walkthrough";
 
 export type IdeaEntry = (typeof ideaData)[number];
 
@@ -27,6 +28,7 @@ export type BuildInputs = {
   ideas: readonly IdeaEntry[];
   checkedSites: Record<string, CheckedSite>;
   buildLog: BuildLogFile;
+  walkthroughs: WalkthroughFile;
 };
 
 /**
@@ -90,6 +92,7 @@ function readBuildInputs(current: TestScenario): BuildInputs {
       : ideaData,
     checkedSites: readCheckedSites(),
     buildLog: readBuildLog(current.buildLogFile),
+    walkthroughs: readWalkthroughs(),
   };
 }
 
@@ -221,4 +224,10 @@ function readCheckedSites(): Record<string, CheckedSite> {
 function readBuildLog(file: string | undefined): BuildLogFile {
   const path = file ?? join(process.cwd(), "src", "data", "build-log.json");
   return JSON.parse(readFileSync(path, "utf8")) as BuildLogFile;
+}
+
+/** The recorded walkthroughs, written by `npm run record:walkthrough`. */
+function readWalkthroughs(): WalkthroughFile {
+  const file = join(process.cwd(), "src", "data", "walkthroughs.json");
+  return JSON.parse(readFileSync(file, "utf8")) as WalkthroughFile;
 }

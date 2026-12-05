@@ -112,8 +112,6 @@ export type Project = {
   image?: string;
   imageAlt?: string;
 
-  walkthrough?: ProjectWalkthrough;
-
   detail: {
     overview: string[];
     challenge?: string[];
@@ -134,19 +132,6 @@ export type Project = {
       description: string;
     };
   };
-};
-
-/**
- * A recorded walkthrough of the live site, made with
- * `npm run record:walkthrough -- <slug>`, which visits the project's
- * `siteUrl`. The films live in public/walkthroughs/<slug>.webm, .mp4 and
- * .webp (the still image), see src/lib/project-files.ts.
- */
-export type ProjectWalkthrough = {
-  /** Length of the film in seconds */
-  duration: number;
-  /** What happens in the film: [the second it starts, what the visitor sees] */
-  steps: [second: number, text: string][];
 };
 
 /**
@@ -793,18 +778,6 @@ export const projects = defineProjects([
     image: "news-viewport.png",
     imageAlt:
       "FC Växjö Reborn: nyheter och träningstider i Next.js-layout",
-    walkthrough: {
-      duration: 17.8,
-      steps: [
-        [0, "Öppnar startsidan"],
-        [1.4, "Skrollar till kommande matcher"],
-        [4, "Öppnar Matcher i menyn"],
-        [6.9, "Växlar till spelade matcher och resultat"],
-        [9.4, "Skrollar bland resultaten"],
-        [11.4, "Öppnar Träningstider"],
-        [14.3, "Går tillbaka till startsidan"],
-      ],
-    },
     detail: {
       overview: [
         "Klubben behövde en hemsida som funkar 2026. Föräldrar ska hitta träningstider och nyheter utan att leta.",
@@ -893,18 +866,6 @@ export const projects = defineProjects([
   //   image: "hero-viewport.png",
   //   imageAlt:
   //     "The Andalus Calendar i månadsvy, bönetider till vänster, hijri-datum i rutnätet och uppgifter till höger",
-  //   walkthrough: {
-  //     duration: 19.7,
-  //     steps: [
-  //       [0, "Öppnar startsidan"],
-  //       [2.5, "Läser om dubbla kalendrar"],
-  //       [5.3, "Tittar på bönetiderna i vyn"],
-  //       [8.1, "Tittar på uppgiftslistan"],
-  //       [11, "Läser om integritet"],
-  //       [13.8, "Stannar vid knappen Get Started Now"],
-  //       [16.8, "Skrollar tillbaka till toppen"],
-  //     ],
-  //   },
   //   detail: {
   //     overview: [
   //       "Syftet var enkelt: sluta hoppa mellan appar. I stället för att kolla bönetiden någon annanstans skulle den synas där jag redan planerar dagen.",

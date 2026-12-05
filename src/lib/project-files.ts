@@ -1,5 +1,6 @@
 import type { Project, ProjectMedia } from "@/data/projects";
 import { asset } from "@/lib/asset";
+import { hasWalkthrough } from "./walkthrough";
 
 /**
  * Where a project's files are, in one place. The data in
@@ -10,7 +11,8 @@ import { asset } from "@/lib/asset";
  *   public/previews/<slug>.webp         the 2:1 screenshot, 1280 x 640
  *   public/previews/<slug>-sm.webp      the same, 640 x 320
  *   public/walkthroughs/<slug>.webm     the recorded walkthrough,
- *                     .mp4, .webp       and its still image
+ *                     .mp4, .webp       and its still image, when
+ *                                       src/data/walkthroughs.json has the slug
  *
  * Every path that leaves this module is versioned with `asset()`, so it can go
  * straight into the HTML.
@@ -85,7 +87,7 @@ export function getProjectFiles(project: Project): ProjectFiles {
         }
       : null,
     image: project.image ? asset(`${folder}/${project.image}`) : null,
-    films: project.walkthrough
+    films: hasWalkthrough(project)
       ? {
           webm: asset(`${filmBase}.webm`),
           mp4: asset(`${filmBase}.mp4`),

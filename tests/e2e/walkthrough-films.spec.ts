@@ -5,6 +5,11 @@ import { allProjects, viewOf } from "./support/site";
  * Every recorded walkthrough, not only the featured project's: the day
  * another project is featured, its film has to be there and its step line
  * has to fit the film.
+ *
+ * One recording writes both the films (public/walkthroughs/) and the steps
+ * (src/data/walkthroughs.json), but they are still separate files in git: a
+ * commit or a revert can take one without the other. That is what these
+ * tests catch.
  */
 const recorded = allProjects().flatMap((project) => {
   const { walkthrough } = viewOf(project);
@@ -14,9 +19,9 @@ const recorded = allProjects().flatMap((project) => {
 test("ingen film ligger kvar utan att projektets data nämner den", async ({
   request,
 }) => {
-  // A film is only played when the project's data has a `walkthrough`. A
-  // film on the server for a project without one is a recording that was
-  // never switched on (or an old one that should be deleted).
+  // A film is only played when src/data/walkthroughs.json has the project's
+  // steps. A film on the server for a project without them is a recording
+  // whose steps were never committed (or an old film that should be deleted).
   expect(recorded.length).toBeGreaterThan(0);
   const withFilm = new Set(recorded.map(({ project }) => project.slug));
   for (const project of allProjects()) {
