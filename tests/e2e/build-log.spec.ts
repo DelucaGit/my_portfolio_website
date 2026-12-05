@@ -2,34 +2,27 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   BUILD_LOG_SITE,
   OLDER_MERGE_COUNT,
-  SWITCHED_OFF_REPOSITORY,
-  SWITCHED_ON_REPOSITORY,
-  fixedBuildLog,
+  buildLogCast,
+  newProjectMerges,
   pullRequestHref,
   shownDates,
+  switchedOffMerges,
+  switchedOnMerges,
 } from "./support/build-log-site";
-import { NEW_PROJECT_REPOSITORY, newProject } from "./support/new-project";
+import { newProject } from "./support/new-project";
 import {
   THEMES,
   WIDTHS,
-  allProjects,
   expectNoSidewaysScroll,
   expectTheme,
-  projectBuiltIn,
   returningVisitor,
 } from "./support/site";
 
-const switchedOn = projectBuiltIn(SWITCHED_ON_REPOSITORY);
-const switchedOff = projectBuiltIn(SWITCHED_OFF_REPOSITORY);
-const merges = fixedBuildLog[SWITCHED_ON_REPOSITORY];
+const { switchedOn, switchedOff, withoutEntries } = buildLogCast();
+const merges = switchedOnMerges;
 const SHOWN_AT_FIRST = 10;
 const shownAtFirst = merges.slice(-SHOWN_AT_FIRST);
 const pageOf = (slug: string) => `/projects/${slug}/`;
-const repositoryOf = (githubUrl: string) =>
-  githubUrl.replace("https://github.com/", "");
-const withoutEntries = allProjects().find(
-  (project) => !(repositoryOf(project.githubUrl) in fixedBuildLog),
-)!;
 
 const colourOf = (locator: Locator) =>
   locator.evaluate((element) => getComputedStyle(element).color);
@@ -45,11 +38,6 @@ const showOlder = (page: Page) =>
 
 test.describe("Så har det byggts", () => {
   test.use({ baseURL: BUILD_LOG_SITE });
-
-  test("projektdatan slår på byggloggen för ett repo men inte för ett annat", () => {
-    expect(switchedOn.buildLog?.repository).toBe(SWITCHED_ON_REPOSITORY);
-    expect(switchedOff.buildLog).toBeUndefined();
-  });
 
   test("visar de tio senaste med datum och rad, äldst först, som länk till sin pull request @webkit", async ({
     page,
@@ -75,7 +63,7 @@ test.describe("Så har det byggts", () => {
       await expect(line.getByRole("link")).toHaveText(merge.line);
       await expect(line.getByRole("link")).toHaveAttribute(
         "href",
-        pullRequestHref(SWITCHED_ON_REPOSITORY, merge.number),
+        pullRequestHref(switchedOn.buildLog.repository, merge.number),
       );
     }
   });
@@ -117,7 +105,7 @@ test.describe("Så har det byggts", () => {
   test("har ingen knapp när projektet har tio merges eller färre", async ({
     page,
   }) => {
-    const fewer = fixedBuildLog[NEW_PROJECT_REPOSITORY];
+    const fewer = newProjectMerges;
     expect(fewer.length).toBeLessThanOrEqual(SHOWN_AT_FIRST);
     await page.goto(pageOf(newProject().slug));
     await expect(buildLogLines(page)).toHaveCount(fewer.length);
@@ -188,7 +176,7 @@ test.describe("Så har det byggts", () => {
     ).toBeVisible();
     await expect(buildLog(page)).toHaveCount(0);
     await expect(
-      page.getByText(fixedBuildLog[SWITCHED_OFF_REPOSITORY][0].line),
+      page.getByText(switchedOffMerges[0].line),
     ).toHaveCount(0);
   });
 

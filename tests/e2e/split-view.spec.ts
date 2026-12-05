@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  HOME_LIST_LENGTH,
   SPLIT_FROM,
   expectPreviewing,
   featuredProject,
@@ -154,13 +155,13 @@ async function expectHeldWhenFocusedMidGlide(
  */
 
 test.describe("Fler projekt på startsidan", () => {
-  test("listar nio projekt till, nyast först och utan det utvalda", async ({
+  test("listar startsidans övriga projekt, nyast först och utan det utvalda", async ({
     page,
   }) => {
     await page.goto("/");
     const links = projectLinks(page);
 
-    await expect(links).toHaveCount(9);
+    await expect(links).toHaveCount(HOME_LIST_LENGTH);
     await expect(links).toHaveText(listed);
     await expect(
       projectList(page).getByText(featured.name, { exact: true }),
@@ -209,7 +210,7 @@ test.describe("Fler projekt på startsidan", () => {
       await page.goto("/");
       const links = projectLinks(page);
 
-      await expect(links).toHaveCount(9);
+      await expect(links).toHaveCount(HOME_LIST_LENGTH);
       for (const [index, project] of projects.entries()) {
         await expect(links.nth(index)).toBeVisible();
         await expect(links.nth(index)).toContainText(project.name);
@@ -684,7 +685,7 @@ test.describe("Delad vy: smal skärm", () => {
     const links = projectLinks(page);
 
     await expect(previewWindow(page)).toBeHidden();
-    await expect(links).toHaveCount(9);
+    await expect(links).toHaveCount(HOME_LIST_LENGTH);
     for (const [index, project] of projects.entries()) {
       const row = links.nth(index);
       await row.scrollIntoViewIfNeeded();

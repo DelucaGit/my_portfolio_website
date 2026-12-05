@@ -6,6 +6,7 @@ import {
   type Project,
   type ProjectMedia,
 } from "@/data/projects";
+import { site } from "@/data/site";
 import {
   getAllProjects,
   getFeaturedProject,
@@ -19,7 +20,7 @@ import {
  * data file (lint enforces it); the specs get the type and the projects from
  * here. It hands out the data file's entries unchanged. The project layer
  * gives one project `siteStatus: "ended"` in the tests' build with an ended
- * project (E2E_ENDED_PROJECT); that status is not in what this file hands
+ * project (the test scenario's `endedProject`); that status is not in what this file hands
  * out.
  */
 export type { Project };
@@ -211,13 +212,11 @@ export function homeProjects(): Project[] {
   return getHomeProjects().map(dataOf);
 }
 
-export function projectBuiltIn(repository: string): Project {
-  const project = projectData.find(
-    (candidate) => candidate.githubUrl === `https://github.com/${repository}`,
-  );
-  if (!project) throw new Error(`No project is built in "${repository}"`);
-  return project;
-}
+/**
+ * How many projects the start page lists under the featured one: the start
+ * page shows `homeProjectCount` (src/data/site.ts), the featured one included.
+ */
+export const HOME_LIST_LENGTH = site.homeProjectCount - 1;
 
 /** The name of the split view's list in the project archive (/projects/). */
 export const ARCHIVE_LIST = "Alla projekt";

@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fixedBuildLog } from "./support/build-log-site";
+import { newProjectMerges } from "./support/build-log-site";
 import { FEATURED_SITE } from "./support/featured-site";
 import { IDEAS_PAGE, ideaList } from "./support/ideas";
-import { NEW_PROJECT_REPOSITORY, newProject } from "./support/new-project";
+import { newProject } from "./support/new-project";
 
 const HEADING = "Pågår just nu";
 const fresh = newProject();
-const merges = fixedBuildLog[NEW_PROJECT_REPOSITORY];
+const merges = newProjectMerges;
 
 const inProgress = (page: Page) =>
   page.getByRole("main").getByRole("region", { name: HEADING });

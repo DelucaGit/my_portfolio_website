@@ -19,7 +19,7 @@ Name things with the words in `GLOSSARY.md`. A new concept gets its entry there 
 - Tests are Playwright against the built static site, and they do what a visitor does: scroll, point, press keys, read what is on screen and what a screen reader gets.
 - A good test names a behaviour ("when I scroll past TakKoll the window shows TakKoll") and breaks only when that behaviour breaks.
 - Tests may read the project layer (`@/lib/projects` and its modules) to know what the site should show: which projects, their names, their case links, which files they need. The project data itself is test input too, and reaches the specs through `tests/e2e/support/site.ts`, the one file in `tests/` that imports the data file (lint enforces it). What they assert on is always the built site: never what an internal function returns, a component's state or a CSS class name.
-- Test-only switches (`E2E_*` variables) build into their own output folder and never change the build Hostinger publishes.
+- A test scenario (`TestScenario` in `src/lib/build-inputs.ts`) builds into its own output folder and never changes the build Hostinger publishes. Test support hands the build a scenario through `scenarioEnvironment()`, not through variable names of its own.
 
 ## Style
 

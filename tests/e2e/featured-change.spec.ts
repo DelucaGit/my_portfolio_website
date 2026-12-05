@@ -79,7 +79,7 @@ test.describe("Byte av utvalt projekt", () => {
 
     await page.goto("/");
     const links = projectLinks(page);
-    await expect(links).toHaveCount(9);
+    await expect(links).toHaveCount(listed.length);
     for (const [index, project] of listed.entries()) {
       await expect(links.nth(index)).toContainText(project.name);
       await expect(links.nth(index)).toHaveAttribute(
