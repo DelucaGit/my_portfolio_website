@@ -10,7 +10,6 @@ import { site } from "@/data/site";
 import {
   getAllProjects,
   getFeaturedProject,
-  getHomeProjects,
   type ProjectView,
 } from "@/lib/projects";
 
@@ -205,18 +204,32 @@ export async function scrollUntilShowing(
 export const SPLIT_FROM = 1024;
 
 /**
- * The projects under the featured one on the start page, in the project
- * layer's order, each with its data.
- */
-export function homeProjects(): Project[] {
-  return getHomeProjects().map(dataOf);
-}
-
-/**
  * How many projects the start page lists under the featured one: the start
  * page shows `homeProjectCount` (src/data/site.ts), the featured one included.
  */
 export const HOME_LIST_LENGTH = site.homeProjectCount - 1;
+
+/**
+ * The projects a start page lists under `featured`, worked out here from the
+ * data and not asked of the project layer: newest first by year, without the
+ * featured project, `HOME_LIST_LENGTH` of them. `listedFirst` stands before
+ * the data file's projects, as a test scenario's new project does; among
+ * projects of the same year the one listed first comes first.
+ */
+export function homeListFrom(
+  featured: Project,
+  listedFirst: readonly Project[] = [],
+): Project[] {
+  return [...listedFirst, ...projectData]
+    .sort((a, b) => b.year - a.year)
+    .filter((project) => project.slug !== featured.slug)
+    .slice(0, HOME_LIST_LENGTH);
+}
+
+/** The projects under the featured one on the start page, with their data. */
+export function homeProjects(): Project[] {
+  return homeListFrom(featuredProject());
+}
 
 /** The name of the split view's list in the project archive (/projects/). */
 export const ARCHIVE_LIST = "Alla projekt";
