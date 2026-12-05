@@ -16,10 +16,22 @@ Name things with the words in `GLOSSARY.md`. A new concept gets its entry there 
 
 ## One test seam
 
+Every rule is tested at one seam, and only through it. There are two kinds.
+
+**The built site.** The default, and the only seam for anything a visitor sees or a browser decides.
+
 - Tests are Playwright against the built static site, and they do what a visitor does: scroll, point, press keys, read what is on screen and what a screen reader gets.
 - A good test names a behaviour ("when I scroll past TakKoll the window shows TakKoll") and breaks only when that behaviour breaks.
 - Tests may read the project layer (`@/lib/projects` and its modules) to know what the site should show: which projects, their names, their case links, which files they need. The project data itself is test input too, and reaches the specs through `tests/e2e/support/site.ts`, the one file in `tests/` that imports the data file (lint enforces it). What they assert on is always the built site: never what an internal function returns, a component's state or a CSS class name.
 - Test-only switches (`E2E_*` variables) build into their own output folder and never change the build Hostinger publishes.
+
+**A module without the DOM whose interface is the only way to its rules.** Such an interface is a real seam: the component, or the script's command line, is one adapter of it and the tests are another. A browser adds nothing to these rules but minutes, so they are tested directly, with `node --test` (`npm run test:scripts`), in milliseconds. Today: the build log script and the link check (`scripts/*.test.mts`, against recorded answers instead of the network) and the split view's rules for the active project (`src/lib/active-project.test.mts`).
+
+- The test file sits beside the module and imports its interface, nothing else from it. It never reaches past the interface: no internal helper, no state the interface does not return, no exported constant asserted equal to itself. A refactor that keeps the interface keeps the tests green.
+- The tests still speak the visitor's or the owner's language: "focus holds until the visitor scrolls", "a site that answers 404 has ended". Expected values come from a worked example, never from rerunning the module's own sums.
+- What the outside world would answer (GitHub, a customer's site, the browser's measurements of the page) goes in as plain data or an injected `fetch`. No module is mocked.
+- Playwright keeps what only a real browser can show: that the adapter listens to the right events, the smooth scroll, focus and the browser's own jumps, what is on screen. A spec is removed only when the rule it proved is tested directly.
+- A module that needs the DOM, React or Next to reach its rules is not such a seam: test it on the built site.
 
 ## Style
 
