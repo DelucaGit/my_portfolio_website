@@ -1,14 +1,12 @@
 import type { NextConfig } from "next";
+import { getOutputDir } from "./src/lib/build-inputs";
 
-const testBuildDir = process.env.E2E_ENDED_PROJECT
-  ? "out-ended"
-  : process.env.E2E_FEATURED_PROJECT
-    ? "out-featured"
-    : undefined;
+// A test scenario builds into its own folder (see getOutputDir).
+const outputDir = getOutputDir();
 
 const nextConfig: NextConfig = {
   output: "export",
-  ...(testBuildDir ? { distDir: testBuildDir } : {}),
+  ...(outputDir ? { distDir: outputDir } : {}),
   trailingSlash: true,
   devIndicators: false,
 };

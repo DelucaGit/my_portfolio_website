@@ -10,7 +10,7 @@ import { allProjects, homeProjects, viewOf, type Project } from "./site";
  * `build-test-sites.ts` builds it into out-featured/ before the tests start
  * and the suite serves it on its own port. It is the real site built by the
  * real `next build`; E2E_FEATURED_PROJECT stands in for the changed line (see
- * `featuredSlug` in src/lib/projects.ts).
+ * `featuredProject` in src/lib/build-inputs.ts).
  */
 export const FEATURED_SITE = `http://127.0.0.1:${FEATURED_PORT}`;
 
