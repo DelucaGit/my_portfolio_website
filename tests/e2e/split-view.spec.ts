@@ -384,6 +384,80 @@ test.describe("Delad vy: tangentbord", () => {
       page.getByRole("heading", { level: 1, name: projects[2].name }),
     ).toBeVisible();
   });
+
+  test("fönstret behåller projektet när fokus går till dess knappar, även när sidan hoppar", async ({
+    page,
+  }) => {
+    // In a window this low the browser has to move the page twice: once to
+    // show the first name, and once more to show the window's button.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    const links = projectLinks(page);
+    const readCase = previewWindow(page).getByRole("link", {
+      name: `Läs caset: ${projects[0].name}`,
+      exact: true,
+    });
+    const scrolled = () => page.evaluate(() => window.scrollY);
+
+    await tabIntoList(page);
+    await expect(links.nth(0)).toBeFocused();
+    await scrollSettled(page);
+    await expectPreviewing(page, projects[0]);
+    const atTheName = await scrolled();
+
+    await page.keyboard.press("Tab");
+    await expect(readCase).toBeFocused();
+    await scrollSettled(page);
+    expect(
+      Math.abs((await scrolled()) - atTheName),
+      "sidan hoppade inte: testet prövar inte det det ska",
+    ).toBeGreaterThan(100);
+    await expect(readCase).toBeFocused();
+    await expectPreviewing(page, projects[0]);
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(links.nth(0)).toBeFocused();
+    await scrollSettled(page);
+    await expectPreviewing(page, projects[0]);
+
+    await page.keyboard.press("Tab");
+    await expect(readCase).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`/projects/${projects[0].slug}/$`));
+    await expect(
+      page.getByRole("heading", { level: 1, name: projects[0].name }),
+    ).toBeVisible();
+  });
+
+  test("pil upp på första namnet och pil ned på sista skrollar inte sidan", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    const links = projectLinks(page);
+    const scrolled = () => page.evaluate(() => window.scrollY);
+    /** The page stays where it is after the key, with time for a scroll to start. */
+    const staysPutAfter = async (key: string) => {
+      await scrollSettled(page);
+      const before = await scrolled();
+      await page.keyboard.press(key);
+      await page.waitForTimeout(400);
+      expect(await scrolled(), `sidan skrollade vid ${key}`).toBe(before);
+    };
+
+    await tabIntoList(page);
+    await page.keyboard.press("Home");
+    await expect(links.first()).toBeFocused();
+    await staysPutAfter("ArrowUp");
+    await expect(links.first()).toBeFocused();
+    await expectPreviewing(page, projects[0]);
+
+    await page.keyboard.press("End");
+    await expect(links.last()).toBeFocused();
+    await staysPutAfter("ArrowDown");
+    await expect(links.last()).toBeFocused();
+    await expectPreviewing(page, projects.at(-1)!);
+  });
 });
 
 test.describe("Delad vy: fönstret", () => {
