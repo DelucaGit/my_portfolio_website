@@ -10,6 +10,8 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 | Utvalt projekt | featured project | The one project at the top of the project section, with its walkthrough. Chosen by one line in the data | `featuredProject` in `src/data/site.ts`, `getFeaturedProject()` |
 | Delad vy | split view | Project names on one side, a preview window on the other that follows the scroll. On the start page and in the archive | `ProjectSplitView`, `ProjectSplitViewClient` |
 | Förhandsvisning | preview window | The split view's window that shows the active project | `previewWindow()` in the tests |
+| Aktivt projekt | active project | The project the split view's window shows. The scroll picks it at the scroll line, unless a pointer that moved or the focus took over; then the page has to scroll a bit further first. All the rules live in one module without DOM or React | `createActiveProjectTracker()` in `src/lib/active-project.ts`, `useActiveProject` |
+| Skrollinjen | scroll line | The height in the window, 45 % down, where a name becomes the active project. Near the ends of the page it slides towards the first and the last name | `SCROLL_LINE`, `projectAtScrollLine()` in `src/lib/active-project.ts` |
 | Projektarkivet | project archive | `/projects`: every project in the split view, newest first | `ProjectsArchive` |
 | Case, projektsida | case page | `/projects/<slug>`: one project told in sections. The project layer hands it out whole: the project's view, the sections, the neighbouring projects | `ProjectCaseStudy`, `getCasePage()`, `CasePage` |
 | Inspelad genomgång | walkthrough | A recorded film of a project's live site, with timed steps. The recording writes both the films and the steps; nothing is copied by hand | `src/data/walkthroughs.json`, `public/walkthroughs/`, `npm run record:walkthrough`, `src/lib/walkthrough.ts` |
@@ -31,7 +33,7 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 | Projektets filer | project files | Where a project's files live, by slug: previews, picture, case media, films | `src/lib/project-files.ts`, `public/projects/<slug>/`, `public/previews/` |
 | Sidans läge | site state | live (with its address), ended, or none (the project has no live site) | `ProjectSite` |
 | Kunden har avslutat projektet | ended | The customer has closed the site: the "Besök sidan" button stands switched off | `siteStatus: "ended"` in the data, or the link check |
-| Länkkontrollen | link check | Asks every live site if it is still there, before the build | `scripts/check-sites.mjs`, `site-check.json`, `src/lib/site-check.ts` |
+| Länkkontrollen | link check | Asks every live site if it is still there, before the build | `scripts/link-check.mts` (run by `scripts/check-sites.mjs`), `site-check.json`, `src/lib/site-check.ts` |
 | Sektioner | case sections | The case page's parts, in order, with their fallback texts already chosen | `CaseSection` in `src/lib/case-page.ts`, `sections` in `CasePage` |
 | Sidans eget innehåll | case content | What a case page holds apart from the project views: search engine texts, the facts line, the summary, the landscape, the first picture, the sections. Built from the project's data; `getCasePage()` adds the project's view and the neighbours | `CaseContent`, `buildCaseContent()` in `src/lib/case-page.ts` |
 | Slug | slug | A project's id: its address, its folder and its file names | `ProjectSlug` |
