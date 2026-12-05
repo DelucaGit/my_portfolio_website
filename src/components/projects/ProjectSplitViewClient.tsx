@@ -104,16 +104,20 @@ const screenshotAlt = (project: SplitViewProject) =>
  * - Point: a pointer that really moves over a name, or keyboard focus on a
  *   name, takes over until the page has scrolled a bit further. The scroll
  *   decides again only after that, and the pointer only after it has moved.
+ *   Focus on one of the window's buttons holds the project the window shows
+ *   in the same way: a button never changes project under the visitor.
  */
 function useActiveProject(
   listRef: RefObject<HTMLOListElement | null>,
+  paneRef: RefObject<HTMLElement | null>,
   split: boolean,
 ): number {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     const list = listRef.current;
-    if (!split || !list) return;
+    const pane = paneRef.current;
+    if (!split || !list || !pane) return;
 
     let mode: "scroll" | "point" = "scroll";
     /** Where the page was when pointing took over. NaN: not known yet. */
@@ -163,7 +167,7 @@ function useActiveProject(
       frame = 0;
       const scrolled = window.scrollY;
       if (mode === "point") {
-        // The jump the browser makes to show a focused name does not count.
+        // The jump the browser makes to show what got focus does not count.
         if (Number.isNaN(lockedAt)) lockedAt = scrolled;
         if (Math.abs(scrolled - lockedAt) < SCROLL_TAKES_OVER) return;
       }
@@ -203,11 +207,19 @@ function useActiveProject(
       setActive(index);
     };
 
+    // Focus on a button in the window: the project it shows stays, also
+    // through the jump the browser makes to show the button.
+    const onPaneFocusIn = () => {
+      mode = "point";
+      lockedAt = Number.NaN;
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     window.addEventListener("load", onScroll);
     list.addEventListener("pointermove", onPointerMove, { passive: true });
     list.addEventListener("focusin", onFocusIn);
+    pane.addEventListener("focusin", onPaneFocusIn);
     // The page can already be scrolled: a reload further down, or a window
     // that was just made wide enough for the split view.
     onScroll();
@@ -219,8 +231,9 @@ function useActiveProject(
       window.removeEventListener("load", onScroll);
       list.removeEventListener("pointermove", onPointerMove);
       list.removeEventListener("focusin", onFocusIn);
+      pane.removeEventListener("focusin", onPaneFocusIn);
     };
-  }, [listRef, split]);
+  }, [listRef, paneRef, split]);
 
   return active;
 }
@@ -409,7 +422,7 @@ export default function ProjectSplitViewClient({
   const listRef = useRef<HTMLOListElement>(null);
   const paneRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
-  const active = useActiveProject(listRef, split);
+  const active = useActiveProject(listRef, paneRef, split);
   useRoomForLastProject(split, {
     root: rootRef,
     list: listRef,
@@ -431,7 +444,7 @@ export default function ProjectSplitViewClient({
     );
     const from = links.findIndex((link) => link === document.activeElement);
     const last = links.length - 1;
-    const to =
+    const wanted =
       event.key === "ArrowDown"
         ? from + 1
         : event.key === "ArrowUp"
@@ -440,9 +453,12 @@ export default function ProjectSplitViewClient({
             ? 0
             : event.key === "End"
               ? last
-              : -1;
-    if (from < 0 || to < 0 || to > last) return;
+              : null;
+    if (from < 0 || wanted === null) return;
+    // Also on the first and the last name, where there is nowhere to go:
+    // otherwise the arrow scrolls the page.
     event.preventDefault();
+    const to = Math.min(Math.max(wanted, 0), last);
     if (to !== from) links[to].focus();
   };
 
