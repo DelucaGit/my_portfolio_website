@@ -53,3 +53,10 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 |---|---|---|---|
 | Så har det byggts | build log | The last part of a case page: the pull requests merged in the project's repository, oldest at the top and the latest merge at the bottom, each told in one Swedish line. Only projects that are switched on in the data have one, never a repository where someone else does the work. Shown only when there is at least one merge. GitHub is the only source; nothing is written by hand | `src/data/build-log.json`, `buildLog` in the project data, `getBuildLog()`, `BuildLog` |
 | Portfolioraden | portfolio line | The short Swedish line in a pull request that tells what was added. Shown in the build log; the pull request's title stands in when it is missing | `line` and `fromTitle` in `Merge`, `src/lib/build-log.ts` |
+
+## The build
+
+| Swedish | English (in code) | Meaning | Where |
+|---|---|---|---|
+| Byggets indata | build inputs | Everything the build is made from besides the code: the projects, the featured project's slug, the ideas, the link check's result and the build log, already changed for the test scenario when there is one. The project layer and the idea layer take what they get here | `getBuildInputs()` in `src/lib/build-inputs.ts` |
+| Testscenario | test scenario | The switches the tests' own builds set through `E2E_*` variables: an ended project, another featured project, a new project, a forwarded idea, a fixed build log. Read and checked in one place; a build with one writes to its own folder and never changes what Hostinger publishes | `src/lib/build-inputs.ts`, `getOutputDir()`, `tests/e2e/support/build-test-sites.ts` |
