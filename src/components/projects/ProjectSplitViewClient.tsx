@@ -10,7 +10,6 @@ import {
   type RefObject,
 } from "react";
 import SiteLink from "@/components/SiteLink";
-import { ArrowOut } from "@/components/ui/ArrowOut";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
 import { Painting, PaintedScene } from "@/components/ui/Painting";
 import { site } from "@/data/site";
@@ -20,6 +19,8 @@ import {
   type SplitViewPage,
 } from "@/lib/active-project";
 import shared from "@/styles/shared.module.css";
+import CaseLink from "./CaseLink";
+import CodeLink from "./CodeLink";
 import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import styles from "./ProjectSplitView.module.css";
 import type { SplitViewProject } from "./ProjectSplitView";
@@ -395,7 +396,6 @@ export default function ProjectSplitViewClient({
     footer: footerRef,
   });
   const copy = site.projects.splitView;
-  const buttons = site.projects.buttons;
   // The list can become shorter while a later project is active.
   const shown = Math.min(active, projects.length - 1);
   const project = projects[shown];
@@ -512,25 +512,9 @@ export default function ProjectSplitViewClient({
           </div>
         </dl>
         <p className={styles.actions}>
-          <SiteLink
-            href={project.caseHref}
-            className={`${shared.pill} ${shared.pillInk}`}
-            aria-label={`${buttons.readCase}: ${project.name}`}
-          >
-            {buttons.readCase}
-            <ArrowOut />
-          </SiteLink>
+          <CaseLink project={project} />
           <VisitSiteLink name={project.name} siteState={project.site} />
-          {project.githubUrl && (
-            <SiteLink
-              href={project.githubUrl}
-              external
-              className={styles.code}
-              aria-label={`${buttons.code}: ${project.name}`}
-            >
-              {buttons.code} <span aria-hidden="true">↗</span>
-            </SiteLink>
-          )}
+          <CodeLink project={project} look="text" className={styles.code} />
         </p>
         <p className={`${styles.help} ${shared.mono}`}>{copy.keyboardHelp}</p>
       </aside>
