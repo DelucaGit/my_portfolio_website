@@ -15,6 +15,31 @@ const projects = allProjects();
 const pictured = projects.filter(hasPicture);
 const pageOf = (slug: string) => `/projects/${slug}/`;
 
+/**
+ * Every project page is built by the same component, so the check that a
+ * page can be read at every width and in both themes runs on a few projects
+ * that between them cover each kind of case (#160):
+ * - fcvaxjo-app: the fullest case (numbers, the system's parts, a role table)
+ *   and the most technologies
+ * - fcvaxjo-reborn: a recorded walkthrough
+ * - job-look: a case without a role and a client
+ * - brandsakerhetskoll: the longest name
+ */
+const READABLE_SAMPLE = [
+  "fcvaxjo-app",
+  "fcvaxjo-reborn",
+  "job-look",
+  "brandsakerhetskoll",
+].map((slug) => {
+  const project = pictured.find((project) => project.slug === slug);
+  if (!project) {
+    throw new Error(
+      `${slug} is in the sample of project pages but is not a project with a picture. Pick another project of the same kind.`,
+    );
+  }
+  return project;
+});
+
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** The address with the site's version query on the end ("…webp?v=…"). */
@@ -36,7 +61,7 @@ const head = (page: Page) => ({
 test.describe("Projektsidorna", () => {
   for (const theme of THEMES) {
     test.describe(`${theme === "light" ? "ljust" : "mörkt"} tema`, () => {
-      for (const project of pictured) {
+      for (const project of READABLE_SAMPLE) {
         test(`${project.name}: innehållet syns och går att läsa, alla bredder`, async ({
           page,
         }) => {
