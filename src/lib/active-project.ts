@@ -26,11 +26,11 @@
 /** The scroll line: the project that crosses this share of the window height is active. */
 export const SCROLL_LINE = 0.45;
 /** How far the line stays from the ends of the list when it slides towards them (px). */
-export const LINE_INSET = 48;
+const LINE_INSET = 48;
 /** After pointing, the page has to scroll this far before the scroll decides again (px). */
-export const SCROLL_TAKES_OVER = 48;
+const SCROLL_TAKES_OVER = 48;
 /** After scrolling, the pointer has to move this far before it decides again (px). */
-export const POINTER_TAKES_OVER = 6;
+const POINTER_TAKES_OVER = 6;
 /** The keys that scroll the page when nothing else takes them. */
 const SCROLL_KEYS = new Set([
   "ArrowUp",

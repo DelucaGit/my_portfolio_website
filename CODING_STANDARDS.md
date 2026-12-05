@@ -1,6 +1,6 @@
 # Coding standards
 
-Judgement calls for review. Rules a tool can check live in `eslint.config.mjs`, TypeScript and the Playwright suite instead.
+Judgement calls for review. Rules a tool can check live in `eslint.config.mjs`, TypeScript, the Playwright suite and `node --test` (`npm run test:scripts`) instead.
 
 Name things with the words in `GLOSSARY.md`. A new concept gets its entry there in the same change.
 

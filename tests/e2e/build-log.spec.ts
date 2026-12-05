@@ -19,9 +19,8 @@ import {
 } from "./support/site";
 
 const { switchedOn, switchedOff, withoutEntries } = buildLogCast();
-const merges = switchedOnMerges;
 const SHOWN_AT_FIRST = 10;
-const shownAtFirst = merges.slice(-SHOWN_AT_FIRST);
+const shownAtFirst = switchedOnMerges.slice(-SHOWN_AT_FIRST);
 const pageOf = (slug: string) => `/projects/${slug}/`;
 
 const colourOf = (locator: Locator) =>
@@ -78,17 +77,17 @@ test.describe("Så har det byggts", () => {
     await showOlder(page).click();
     await expect(lines).toHaveCount(2 * SHOWN_AT_FIRST);
     await expect(lines.first().getByRole("link")).toHaveText(
-      merges.at(-2 * SHOWN_AT_FIRST)!.line,
+      switchedOnMerges.at(-2 * SHOWN_AT_FIRST)!.line,
     );
     await expect(lines.last().getByRole("link")).toHaveText(
-      merges.at(-1)!.line,
+      switchedOnMerges.at(-1)!.line,
     );
 
-    const left = merges.length - 2 * SHOWN_AT_FIRST;
+    const left = switchedOnMerges.length - 2 * SHOWN_AT_FIRST;
     await expect(showOlder(page)).toHaveText(`Visa ${left} äldre`);
     await showOlder(page).click();
-    await expect(lines).toHaveCount(merges.length);
-    await expect(lines.first().getByRole("link")).toHaveText(merges[0].line);
+    await expect(lines).toHaveCount(switchedOnMerges.length);
+    await expect(lines.first().getByRole("link")).toHaveText(switchedOnMerges[0].line);
     await expect(showOlder(page)).toHaveCount(0);
     await expect(
       lines.last().getByText("Senast", { exact: true }),
@@ -105,10 +104,9 @@ test.describe("Så har det byggts", () => {
   test("har ingen knapp när projektet har tio merges eller färre", async ({
     page,
   }) => {
-    const fewer = newProjectMerges;
-    expect(fewer.length).toBeLessThanOrEqual(SHOWN_AT_FIRST);
+    expect(newProjectMerges.length).toBeLessThanOrEqual(SHOWN_AT_FIRST);
     await page.goto(pageOf(newProject().slug));
-    await expect(buildLogLines(page)).toHaveCount(fewer.length);
+    await expect(buildLogLines(page)).toHaveCount(newProjectMerges.length);
     await expect(buildLog(page).getByRole("button")).toHaveCount(0);
   });
 
@@ -122,7 +120,7 @@ test.describe("Så har det byggts", () => {
       lines.last().getByText("Senast", { exact: true }),
     ).toBeVisible();
     await expect(lines.last().getByRole("link")).toHaveText(
-      merges.at(-1)!.line,
+      switchedOnMerges.at(-1)!.line,
     );
   });
 
@@ -196,8 +194,8 @@ test.describe("Så har det byggts", () => {
     const page = await context.newPage();
     await page.goto(pageOf(switchedOn.slug));
     const lines = buildLogLines(page);
-    await expect(lines).toHaveCount(merges.length);
-    for (const [index, merge] of merges.entries()) {
+    await expect(lines).toHaveCount(switchedOnMerges.length);
+    for (const [index, merge] of switchedOnMerges.entries()) {
       await lines.nth(index).scrollIntoViewIfNeeded();
       await expect(lines.nth(index).getByRole("link")).toBeVisible();
       await expect(lines.nth(index).getByRole("link")).toHaveText(merge.line);
@@ -206,7 +204,7 @@ test.describe("Så har det byggts", () => {
       lines.last().getByText("Senast", { exact: true }),
     ).toBeVisible();
     await expect(showOlder(page)).toHaveCount(0);
-    expect(merges.length).toBe(OLDER_MERGE_COUNT + shownDates.length);
+    expect(switchedOnMerges.length).toBe(OLDER_MERGE_COUNT + shownDates.length);
     await context.close();
   });
 

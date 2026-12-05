@@ -46,9 +46,5 @@ export function getWalkthrough(
 ): Walkthrough | null {
   const recording = recordingOf(project);
   if (!recording || !films) return null;
-  return {
-    ...films,
-    duration: recording.duration,
-    steps: recording.steps.map(({ at, text }) => ({ at, text })),
-  };
+  return { ...films, duration: recording.duration, steps: recording.steps };
 }

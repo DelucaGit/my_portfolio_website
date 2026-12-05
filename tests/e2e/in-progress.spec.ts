@@ -6,7 +6,6 @@ import { newProject } from "./support/new-project";
 
 const HEADING = "Pågår just nu";
 const fresh = newProject();
-const merges = newProjectMerges;
 
 const inProgress = (page: Page) =>
   page.getByRole("main").getByRole("region", { name: HEADING });
@@ -39,8 +38,8 @@ test.describe("Pågår just nu", () => {
       await page.goto(IDEAS_PAGE);
       const item = inProgress(page).getByRole("listitem").first();
       await expect(item).toContainText(fresh.tagline);
-      await expect(item).toContainText(merges.at(-1)!.line);
-      for (const older of merges.slice(0, -1)) {
+      await expect(item).toContainText(newProjectMerges.at(-1)!.line);
+      for (const older of newProjectMerges.slice(0, -1)) {
         await expect(item).not.toContainText(older.line);
       }
     });

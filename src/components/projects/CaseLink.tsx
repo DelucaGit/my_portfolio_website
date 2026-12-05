@@ -7,7 +7,6 @@ import shared from "@/styles/shared.module.css";
 type CaseLinkProps = {
   /** The project, as the project layer hands it out. */
   project: Pick<ProjectView, "name" | "caseHref">;
-  className?: string;
 };
 
 /**
@@ -16,14 +15,12 @@ type CaseLinkProps = {
  * This is the one place to change how the button looks and what it is
  * called: a screen reader reads it out as "Läs caset: TakKoll".
  */
-export default function CaseLink({ project, className }: CaseLinkProps) {
+export default function CaseLink({ project }: CaseLinkProps) {
   const { readCase } = site.projects.buttons;
   return (
     <SiteLink
       href={project.caseHref}
-      className={[shared.pill, shared.pillInk, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={`${shared.pill} ${shared.pillInk}`}
       aria-label={`${readCase}: ${project.name}`}
     >
       {readCase}
