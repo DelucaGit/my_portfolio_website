@@ -19,7 +19,7 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
 | `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
-| `npm run test:scripts` | Tests the scripts in `scripts/` with Node's own test runner, against recorded GitHub answers |
+| `npm run test:scripts` | Tests the scripts in `scripts/` with Node's own test runner, against recorded answers from GitHub and from the projects' sites |
 
 Node 22.18 or newer is needed (`check:sites` and `update:build-log` import TypeScript files directly). The GitHub workflow uses Node 24.
 
@@ -166,7 +166,7 @@ siteStatus: "ended",
 
 Keep `siteUrl`: a project with an empty `siteUrl` has no button at all. Remove the line to undo. The line always wins over the link check below, so it also covers a domain someone else has taken over, where the address still answers.
 
-**The link check does not reach the published site.** `npm run check:sites` asks every project's `siteUrl` and writes the answers to `site-check.json`. A site counts as ended only when its domain no longer exists or it answers 404 or 410. A timeout, a server error or anything else unclear counts as unknown, and the button stays. A build that finds the file uses it. But the file is not in git, and Hostinger builds from the repository, so Hostinger's build never has it. Use the check to find sites that are gone, then add `siteStatus: "ended"` to them.
+**The link check does not reach the published site.** `npm run check:sites` (`scripts/link-check.mts`) asks every project's `siteUrl` and writes the answers to `site-check.json`. A site counts as ended only when its domain no longer exists or it answers 404 or 410. A timeout, a server error or anything else unclear counts as unknown, and the button stays. A build that finds the file uses it. But the file is not in git, and Hostinger builds from the repository, so Hostinger's build never has it. Use the check to find sites that are gone, then add `siteStatus: "ended"` to them.
 
 The GitHub workflow (`.github/workflows/deploy.yml`) runs the check and a build on every push to `main` and when started by hand. It is only a check: its result is printed in the run's log and goes nowhere else.
 
