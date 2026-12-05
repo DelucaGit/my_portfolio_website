@@ -108,7 +108,7 @@ export const site = {
     },
     paragraphs: [
       "Hej, jag är Marcel. Jag bygger hemsidor, webbappar och egna produkter, bland annat {featured}.",
-      "Just nu studerar jag Java med cloud på JENSEN yrkeshögskola. Jag vill jobba i ett team där jag får koda, lära mig mer och ta ansvar.",
+      "Jag söker ett team där jag får koda, förbättra hur vi jobbar och hjälpa teamet att leverera snabbare.",
     ],
   },
   /**
@@ -141,7 +141,7 @@ export const site = {
     },
     backend: {
       heading: "Backend och cloud",
-      text: "På JENSEN yrkeshögskola läser jag Java och Spring Boot, bygger REST API:er och jobbar med AWS, Azure och Docker. Jag har byggt en Reddit-klon där man kan lägga inlägg, kommentera och skicka vänförfrågan.",
+      text: "Jag bygger REST API:er i Java och Spring Boot och jobbar med AWS, Azure och Docker. Jag har byggt en mobilapp åt en fotbollsklubb med ett REST API i Java, och har tidigare varit med och byggt en Reddit-klon.",
       link: { name: "Läs hela CV:t", href: "/cv" },
       code: {
         title: "PostController.java · exempel",
@@ -272,7 +272,7 @@ POST /api/posts/7/comments 201`,
     location: "Växjö",
     roleLine: "Fullstack-utvecklare",
     summary:
-      "Jag bygger hemsidor och webbappar med React, Next.js och Java. Jag söker en fast anställning där jag får koda, lära mig mer och ta ansvar i ett team. Jag är också intresserad av datasäkerhet eftersom jag har jobbat några år på Avarn och Loomis.",
+      "Jag bygger hemsidor och webbappar med React, Next.js och Java. Jag söker en fast anställning där jag får koda, förbättra hur vi jobbar och hjälpa teamet att leverera snabbare. Jag är också intresserad av datasäkerhet eftersom jag har jobbat några år på Avarn och Loomis.",
     experience: [
       {
         title: "Fullstack-utvecklare",
