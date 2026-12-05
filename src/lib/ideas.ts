@@ -1,6 +1,6 @@
-import { ideas, type IdeaThatBecameAProject } from "@/data/ideas";
+import type { IdeaThatBecameAProject } from "@/data/ideas";
 import { site } from "@/data/site";
-import { getBuildInputs } from "./build-inputs";
+import { getBuildInputs, type IdeaEntry } from "./build-inputs";
 import { getProject, type ProjectSlug } from "./projects";
 
 export type IdeaView = {
@@ -24,23 +24,20 @@ export type IdeaForward = {
   href: string;
 };
 
-type IdeaEntry = (typeof ideas)[number];
 type IdeaData = Exclude<IdeaEntry, IdeaThatBecameAProject>;
 
 function becameProject(idea: IdeaEntry): idea is IdeaThatBecameAProject {
   return idea.becameProject === true;
 }
 
+const { ideas } = getBuildInputs();
+
 const openIdeas = ideas.filter(
   (idea): idea is IdeaData => !becameProject(idea),
 );
 
 function slugsThatBecameProjects(): ProjectSlug[] {
-  const { forwardedIdeaForTest } = getBuildInputs();
-  const marked = ideas.filter(becameProject).map((idea) => idea.slug);
-  return forwardedIdeaForTest
-    ? [...marked, forwardedIdeaForTest as ProjectSlug]
-    : marked;
+  return ideas.filter(becameProject).map((idea) => idea.slug);
 }
 
 function toIdeaView(idea: IdeaData): IdeaView {

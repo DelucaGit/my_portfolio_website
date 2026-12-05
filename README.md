@@ -97,7 +97,7 @@ Every page has the sticky menu with a theme switcher (system, light, dark; remem
 | `src/components/` | The parts of the pages. `projects/ProjectSplitView*` is the split view, used by the start page and the archive |
 | `src/theme.css` | The colour tokens for both themes |
 | `public/previews/` | The 2:1 screenshots for the split view: `<slug>.webp` (1280x640) and `<slug>-sm.webp` (640x320) |
-| `public/walkthroughs/` | The walkthrough films: `<slug>.mp4`, `.webm` and `.webp` |
+| `public/walkthroughs/` | The walkthrough films: `<slug>.mp4`, `.webm` and `.webp`. Their length and steps are in `src/data/walkthroughs.json`, written by the recording |
 | `scripts/` | The link check and the recording script |
 | `tests/e2e/` | The Playwright suite. `support/site.ts` is the one file in it that reads `src/data/projects.ts`, to know what the built site should show |
 
@@ -135,21 +135,8 @@ The film in the featured card is a recording of the real site, made by a script 
 
 1. Install [ffmpeg](https://ffmpeg.org/) with libx264, libvpx-vp9 and libwebp, on the `PATH` (or set `FFMPEG=<path>`). Playwright's Chromium must be installed: `npx playwright install chromium`.
 2. Describe the visit in `scripts/record-walkthrough.mjs`: add an entry for the project's slug to `SITES` at the top of the file (the address, where the pointer rests, and the steps: rest, scroll, click, move, hover). Each step has the Swedish text that is shown under the film. The last step must bring the page back to where it started, so the film loops without a jump. The visit must be read-only.
-3. Run `npm run record:walkthrough -- <slug>`. It writes `public/walkthroughs/<slug>.mp4`, `.webm` and `.webp` (the still image). The step times land in `walk.json` in a `walkthrough` folder in the system's temp directory, next to a contact sheet for a quick look. The script prints both paths.
-4. Copy the length and the steps from `walk.json` into the project in `src/data/projects.ts`:
-
-   ```ts
-   walkthrough: {
-     duration: 19.7,
-     steps: [
-       [0, "Öppnar startsidan"],
-       [2.5, "Läser om dubbla kalendrar"],
-     ],
-   },
-   ```
-
-   Each step is `[the second it starts, the text]`. The file names come from the slug, so the data holds no paths.
-5. Run `npm run test:e2e`. It checks that each film is there in both formats, that the steps fit the film's length, and that no film is left on the server for a project without a `walkthrough`.
+3. Run `npm run record:walkthrough -- <slug>`. It writes `public/walkthroughs/<slug>.mp4`, `.webm` and `.webp` (the still image), and the film's length and the steps with their times to `src/data/walkthroughs.json`, under the slug. The site reads that file, so the film is ready to show. A contact sheet for a quick look lands in a `walkthrough` folder in the system's temp directory; the script prints its path. Commit the films and `src/data/walkthroughs.json` together, and never edit the file by hand: to change a text, change it in `SITES` and record again.
+4. Run `npm run test:e2e`. It checks that each film is there in both formats, that the steps fit the film's length, and that no film is left on the server for a project that has no recording in `src/data/walkthroughs.json`.
 
 The film is only shown for the featured project. It plays muted and without controls while at least a third of it is on screen. Visitors who ask for reduced motion or save data see the still image.
 
@@ -189,7 +176,7 @@ The first time: `npx playwright install chromium webkit`.
   - `out-ended/`, in which two projects have ended (`E2E_ENDED_PROJECT`). The one marked as ended is also its featured project (`E2E_FEATURED_PROJECT`), so the featured card shows the button even when the real featured project has no live site.
   - `out-featured/`, which sets four variables: `E2E_FEATURED_PROJECT` makes another project the featured one, `E2E_NEW_PROJECT` adds a new project without a picture, `E2E_BUILD_LOG_FILE` reads the build log from a fixed file, and `E2E_FORWARDED_IDEA` turns one idea into a project.
 
-  `E2E_ENDED_PROJECT` and `E2E_FEATURED_PROJECT` also send each build to its own folder, so `out/` is never overwritten. Hostinger's build sets none of the variables, so they never reach the published site.
+  Together the variables are the build's test scenario. `src/lib/build-inputs.ts` is the only place that reads them: it checks each value once (a slug that names no project, or a new project that is not valid JSON, stops the build with an error naming the variable) and hands the rest of the build data already changed for the scenario. A build with any scenario variable set writes to its own folder (`out-ended/` when a project has ended, otherwise `out-featured/`), so `out/` is never overwritten. Hostinger's build sets none of the variables, so they never reach the published site.
 - Three small static servers are started on port 4173 and the two after it. `E2E_PORT=<port>` moves them, for example when two checkouts run the suite at the same time. A server left over from an earlier run on the same port is reused; if the tests see an old page, look for a stale `node` process there.
 - The copies do not notice changes in the source. Run `npm run build` (or `npm run test:e2e`) after a change and they follow.
 
