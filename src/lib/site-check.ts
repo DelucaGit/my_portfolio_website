@@ -1,11 +1,10 @@
 /**
  * The format of the link check's result file, site-check.json. This is the
- * one definition: scripts/check-sites.mjs writes it (it refers to these
- * types in JSDoc), src/lib/build-inputs.ts reads it for the build, and the
- * tests write and read it too.
+ * one definition: scripts/link-check.mts writes it, src/lib/build-inputs.ts
+ * reads it for the build, and the tests write and read it too.
  *
- * Only types live here, so that Node can load the file from the plain .mjs
- * script as well as from the build.
+ * Only types live here, so that Node can load the file from the scripts as
+ * well as from the build.
  */
 
 /**

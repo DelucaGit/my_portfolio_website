@@ -31,7 +31,7 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 | Projektets filer | project files | Where a project's files live, by slug: previews, picture, case media, films | `src/lib/project-files.ts`, `public/projects/<slug>/`, `public/previews/` |
 | Sidans läge | site state | live (with its address), ended, or none (the project has no live site) | `ProjectSite` |
 | Kunden har avslutat projektet | ended | The customer has closed the site: the "Besök sidan" button stands switched off | `siteStatus: "ended"` in the data, or the link check |
-| Länkkontrollen | link check | Asks every live site if it is still there, before the build | `scripts/check-sites.mjs`, `site-check.json`, `src/lib/site-check.ts` |
+| Länkkontrollen | link check | Asks every live site if it is still there, before the build | `scripts/link-check.mts` (run by `scripts/check-sites.mjs`), `site-check.json`, `src/lib/site-check.ts` |
 | Sektioner | case sections | The case page's parts, in order, with their fallback texts already chosen | `CaseSection` in `src/lib/case-page.ts`, `sections` in `CasePage` |
 | Sidans eget innehåll | case content | What a case page holds apart from the project views: search engine texts, the facts line, the summary, the landscape, the first picture, the sections. Built from the project's data; `getCasePage()` adds the project's view and the neighbours | `CaseContent`, `buildCaseContent()` in `src/lib/case-page.ts` |
 | Slug | slug | A project's id: its address, its folder and its file names | `ProjectSlug` |
