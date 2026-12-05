@@ -4,12 +4,15 @@ import {
   expectPreviewing,
   featuredProject,
   homeProjects,
+  noteFocusedProject,
   notePreviewedProjects,
   previewWindow,
   previewedProject,
   projectLinks,
   projectList,
+  roomToScroll,
   scrollSettled,
+  scrollY,
   wheelAndGlide,
   wheelToProject,
   wheelUntil,
@@ -17,6 +20,9 @@ import {
 
 const projects = homeProjects();
 const featured = featuredProject();
+
+const caseAddress = (project: { slug: string }) =>
+  new RegExp(`/projects/${project.slug}/$`);
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -71,6 +77,70 @@ async function tabIntoList(page: Page) {
     await page.keyboard.press("Tab");
   }
   throw new Error("Tab never reached the project list");
+}
+
+/**
+ * A window so low that the browser has to move the page to show a name that
+ * gets focus, and once more to show the preview window's button (issue 156).
+ */
+const LOW_WINDOW = { width: 1280, height: 720 };
+
+/**
+ * A turn of the wheel (px) that passes several projects, and that the smooth
+ * scroll is still gliding after when the next key is pressed.
+ */
+const LONG_TURN = 700;
+
+/**
+ * The page has glided on after the focus moved if it came to rest at least
+ * this far away (px): more than a project's stretch of the page (about 104),
+ * so the scroll line has left the project the focus is on.
+ */
+const GLIDED_ON = 120;
+
+/**
+ * How long a scroll that a key starts takes to show (ms). The smooth scroll
+ * is not involved: the browser scrolls on a key by itself, within a frame
+ * or two.
+ */
+const KEY_SCROLL_SHOWS = 400;
+
+/** The preview window's "Läs caset" button, when it is about this project. */
+const readCaseButton = (page: Page, project: { name: string }) =>
+  previewWindow(page).getByRole("link", {
+    name: `Läs caset: ${project.name}`,
+    exact: true,
+  });
+
+/**
+ * The visitor turns the wheel a long way and presses `keys` while the page
+ * still glides, so that the focus lands on a project: the page glides on to
+ * rest, and the preview window still shows that project.
+ *
+ * On a busy machine the keys can come so late that the glide is all but
+ * over. That says nothing, so the visitor turns the wheel again, the other
+ * way to stay among the projects.
+ */
+async function expectHeldWhenFocusedMidGlide(
+  page: Page,
+  keys: () => Promise<void>,
+) {
+  const focused = await noteFocusedProject(page);
+  for (let turn = 0; turn < 6; turn++) {
+    await page.mouse.wheel(0, turn % 2 ? -LONG_TURN : LONG_TURN);
+    await keys();
+    const { caseHref, scrolledTo } = await focused();
+    const held = projects.find(
+      (project) => caseHref === `/projects/${project.slug}/`,
+    );
+    if (!held) throw new Error("the keys did not move the focus to a project");
+
+    await scrollSettled(page);
+    if (Math.abs((await scrollY(page)) - scrolledTo) < GLIDED_ON) continue;
+    await expectPreviewing(page, held);
+    return;
+  }
+  throw new Error("the keys never came while the page was gliding");
 }
 
 /*
@@ -190,7 +260,7 @@ test.describe("Delad vy: skroll", () => {
     await page.goto("/");
     const names = projects.map((project) => project.name);
     const firstName = projectLinks(page).first();
-    const height = page.viewportSize()!.height;
+    const height = page.viewportSize()?.height ?? 0;
     const atTheEnd = () =>
       page.evaluate(
         () =>
@@ -203,10 +273,11 @@ test.describe("Delad vy: skroll", () => {
     // look from here once per notch of the wheel missed such a project.
     const seen = await notePreviewedProjects(page);
 
-    // Down to the list. Each notch waits for the glide, so the page comes to
-    // rest with the first name low in the window, still under the scroll
-    // line: no name has been passed yet.
-    while ((await firstName.boundingBox())!.y > height * 0.9) {
+    // Down to the list, until the first name has come up into the lowest
+    // tenth of the window. Each notch waits for the glide, so the page comes
+    // to rest with that name still under the scroll line: no name has been
+    // passed yet.
+    while (((await firstName.boundingBox())?.y ?? 0) > height * 0.9) {
       await wheelAndGlide(page, 200);
     }
     expect(await seen()).toEqual(names.slice(0, 1));
@@ -215,6 +286,7 @@ test.describe("Delad vy: skroll", () => {
     // active one for about 104 px of the page; these notches are less than
     // half of that, and each waits for the glide.
     for (let notch = 0; (await seen()).at(-1) !== names.at(-1); notch++) {
+      // Far more notches than the list is long: the walk ends either way.
       expect(notch, `såg bara: ${(await seen()).join(", ")}`).toBeLessThan(300);
       await wheelAndGlide(page, 45);
     }
@@ -239,7 +311,7 @@ test.describe("Delad vy: skroll", () => {
 
     await page.reload();
     await expect
-      .poll(() => page.evaluate(() => window.scrollY))
+      .poll(() => scrollY(page))
       .toBeGreaterThan(0);
     await expectPreviewing(page, here);
   });
@@ -388,29 +460,24 @@ test.describe("Delad vy: tangentbord", () => {
   test("fönstret behåller projektet när fokus går till dess knappar, även när sidan hoppar", async ({
     page,
   }) => {
-    // In a window this low the browser has to move the page twice: once to
-    // show the first name, and once more to show the window's button.
-    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.setViewportSize(LOW_WINDOW);
     await page.goto("/");
     const links = projectLinks(page);
-    const readCase = previewWindow(page).getByRole("link", {
-      name: `Läs caset: ${projects[0].name}`,
-      exact: true,
-    });
-    const scrolled = () => page.evaluate(() => window.scrollY);
+    const readCase = readCaseButton(page, projects[0]);
 
     await tabIntoList(page);
     await expect(links.nth(0)).toBeFocused();
     await scrollSettled(page);
     await expectPreviewing(page, projects[0]);
-    const atTheName = await scrolled();
+    const atTheName = await scrollY(page);
 
     await page.keyboard.press("Tab");
     await expect(readCase).toBeFocused();
     await scrollSettled(page);
     expect(
-      Math.abs((await scrolled()) - atTheName),
+      Math.abs((await scrollY(page)) - atTheName),
       "sidan hoppade inte: testet prövar inte det det ska",
+      // More than a project's stretch of the page, about 104 px.
     ).toBeGreaterThan(100);
     await expect(readCase).toBeFocused();
     await expectPreviewing(page, projects[0]);
@@ -423,38 +490,117 @@ test.describe("Delad vy: tangentbord", () => {
     await page.keyboard.press("Tab");
     await expect(readCase).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(new RegExp(`/projects/${projects[0].slug}/$`));
+    await expect(page).toHaveURL(caseAddress(projects[0]));
     await expect(
       page.getByRole("heading", { level: 1, name: projects[0].name }),
     ).toBeVisible();
   });
 
+  test("Tab från ett namn längre ned går till det projektets knapp, Shift+Tab tillbaka och Enter öppnar dess case", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LOW_WINDOW);
+    await page.goto("/");
+    const links = projectLinks(page);
+    const later = 3;
+    const readCase = readCaseButton(page, projects[later]);
+
+    await tabIntoList(page);
+    await page.keyboard.press("Home");
+    for (let name = 0; name < later; name++) {
+      await page.keyboard.press("ArrowDown");
+    }
+    await expect(links.nth(later)).toBeFocused();
+    await scrollSettled(page);
+    await expectPreviewing(page, projects[later]);
+
+    await page.keyboard.press("Tab");
+    await expect(readCase).toBeFocused();
+    await scrollSettled(page);
+    await expect(readCase).toBeFocused();
+    await expectPreviewing(page, projects[later]);
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(links.nth(later)).toBeFocused();
+    await scrollSettled(page);
+    await expectPreviewing(page, projects[later]);
+
+    await page.keyboard.press("Tab");
+    await expect(readCase).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(caseAddress(projects[later]));
+    await expect(
+      page.getByRole("heading", { level: 1, name: projects[later].name }),
+    ).toBeVisible();
+  });
+
+  test("projektet ligger kvar när fokus går till ett namn medan sidan ännu glider", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LOW_WINDOW);
+    await page.goto("/");
+    await tabIntoList(page);
+    await scrollSettled(page);
+
+    // The wheel takes over from the focused name, so Tab goes to the name
+    // the scroll has reached by then (or, if the scroll has not yet changed
+    // project, to a button in the window).
+    await expectHeldWhenFocusedMidGlide(page, () => page.keyboard.press("Tab"));
+  });
+
+  test("fönstret behåller projektet när fokus går till knappen medan sidan ännu glider", async ({
+    page,
+  }) => {
+    await page.setViewportSize(LOW_WINDOW);
+    await page.goto("/");
+    await tabIntoList(page);
+    await page.keyboard.press("Tab");
+    await expect(readCaseButton(page, projects[0])).toBeFocused();
+    await scrollSettled(page);
+
+    // The wheel takes over from the focused button. Shift+Tab goes to the
+    // name the scroll has reached and Tab back to the button, which now is
+    // about that project.
+    await expectHeldWhenFocusedMidGlide(page, async () => {
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      await expect(previewWindow(page).locator(":focus")).toHaveCount(1);
+    });
+  });
+
   test("pil upp på första namnet och pil ned på sista skrollar inte sidan", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.setViewportSize(LOW_WINDOW);
     await page.goto("/");
     const links = projectLinks(page);
-    const scrolled = () => page.evaluate(() => window.scrollY);
-    /** The page stays where it is after the key, with time for a scroll to start. */
-    const staysPutAfter = async (key: string) => {
+    /**
+     * The page stays where it is after the key, although it has room to
+     * scroll that way: an arrow that got through would move it.
+     */
+    const staysPutAfter = async (key: string, way: "up" | "down") => {
       await scrollSettled(page);
-      const before = await scrolled();
+      expect(
+        (await roomToScroll(page))[way],
+        `sidan kan inte skrolla vid ${key}: testet prövar inte det det ska`,
+        // An arrow key scrolls the page about 40 px.
+      ).toBeGreaterThan(100);
+      const before = await scrollY(page);
       await page.keyboard.press(key);
-      await page.waitForTimeout(400);
-      expect(await scrolled(), `sidan skrollade vid ${key}`).toBe(before);
+      await page.waitForTimeout(KEY_SCROLL_SHOWS);
+      expect(await scrollY(page), `sidan skrollade vid ${key}`).toBe(before);
     };
 
     await tabIntoList(page);
     await page.keyboard.press("Home");
     await expect(links.first()).toBeFocused();
-    await staysPutAfter("ArrowUp");
+    await staysPutAfter("ArrowUp", "up");
     await expect(links.first()).toBeFocused();
     await expectPreviewing(page, projects[0]);
 
     await page.keyboard.press("End");
     await expect(links.last()).toBeFocused();
-    await staysPutAfter("ArrowDown");
+    await staysPutAfter("ArrowDown", "down");
     await expect(links.last()).toBeFocused();
     await expectPreviewing(page, projects.at(-1)!);
   });
