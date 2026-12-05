@@ -19,7 +19,7 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
 | `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
-| `npm run test:scripts` | Tests the scripts in `scripts/` with Node's own test runner, against recorded answers from GitHub and from the projects' sites |
+| `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
 
 Node 22.18 or newer is needed (`check:sites` and `update:build-log` import TypeScript files directly). The GitHub workflow uses Node 24.
 
@@ -182,7 +182,7 @@ The first time: `npx playwright install chromium webkit`.
 
 ### Testing while you work
 
-The whole suite builds the site three times and runs WebKit too: about five minutes alone, and several times that when other checkouts run it at the same time. On a working branch:
+The whole suite builds the site three times and runs WebKit too: about five minutes alone, and several times that when other checkouts run it at the same time. `npm run test:scripts` needs no build and no browser and is done in under a second: run it on every change. For Playwright, on a working branch:
 
 1. `npm run build` once after your change.
 2. `E2E_PORT=<port> npm run test:e2e:specs -- <the specs your change touches>`, in one invocation. Give every checkout or worktree its own port, at least three apart (4200, 4210, …).
