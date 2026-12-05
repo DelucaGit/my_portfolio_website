@@ -261,6 +261,87 @@ export async function previewedProject(page: Page): Promise<string> {
 }
 
 /**
+ * Notes every project the preview window shows from now on, in order, the
+ * one it shows right now first. Returns a function that hands out the list
+ * so far.
+ *
+ * It listens inside the page for every change of the "Läs caset: …" button,
+ * so a project that is active for a single frame is in the list. Looking
+ * from the test with `previewedProject` now and then can miss such a project.
+ * A project stands twice in the list if the window came back to it.
+ */
+export async function notePreviewedProjects(
+  page: Page,
+): Promise<() => Promise<string[]>> {
+  await previewWindow(page).evaluate((pane, readCase) => {
+    const seen: string[] = [];
+    const look = () => {
+      const label = pane
+        .querySelector(`a[aria-label^="${readCase}"]`)
+        ?.getAttribute("aria-label");
+      if (!label) return;
+      const name = label.slice(readCase.length);
+      if (seen.at(-1) !== name) seen.push(name);
+    };
+    look();
+    new MutationObserver(look).observe(pane, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-label"],
+    });
+    (window as unknown as { previewedProjects: string[] }).previewedProjects =
+      seen;
+  }, READ_CASE);
+  return () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { previewedProjects: string[] })
+          .previewedProjects,
+    );
+}
+
+export type FocusedProject = {
+  /** The case link of the project the focus is on, or null if it is on none. */
+  caseHref: string | null;
+  /** How far down the page was scrolled when the focus got there (px). */
+  scrolledTo: number;
+};
+
+/**
+ * Notes where the focus goes from now on: on which project (its name in a
+ * list, or a button in the preview window while the window shows it) and how
+ * far the page was scrolled at that moment. Returns a function that hands
+ * out the latest one.
+ *
+ * It is noted inside the page, when the focus moves. A look from the test
+ * comes some frames later, and a page that glides has moved on by then.
+ */
+export async function noteFocusedProject(
+  page: Page,
+): Promise<() => Promise<FocusedProject>> {
+  await previewWindow(page).evaluate((pane, readCase) => {
+    document.addEventListener("focusin", (event) => {
+      const target = event.target as Element;
+      const link = pane.contains(target)
+        ? pane.querySelector(`a[aria-label^="${readCase}"]`)
+        : target.closest("ol a");
+      (window as unknown as { focusedProject: FocusedProject }).focusedProject =
+        {
+          caseHref: link?.getAttribute("href") ?? null,
+          scrolledTo: window.scrollY,
+        };
+    });
+  }, READ_CASE);
+  return () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { focusedProject: FocusedProject })
+          .focusedProject,
+    );
+}
+
+/**
  * The preview window shows this project: its buttons are about it, its
  * screenshot is on screen and its name is the marked one in the list.
  */
@@ -281,17 +362,31 @@ export async function expectPreviewing(
   ).toContainText(project.name);
 }
 
+/** How far down the page is scrolled right now (px). */
+export const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
+
+/** How far the page can still be scrolled, up and down (px). */
+export const roomToScroll = (page: Page) =>
+  page.evaluate(() => ({
+    up: window.scrollY,
+    down:
+      document.documentElement.scrollHeight -
+      window.innerHeight -
+      window.scrollY,
+  }));
+
 /** The page has stopped moving (the smooth scroll has caught up). */
 export async function scrollSettled(page: Page) {
   let last = -1;
   await expect
     .poll(
       async () => {
-        const now = await page.evaluate(() => window.scrollY);
+        const now = await scrollY(page);
         const still = now === last;
         last = now;
         return still;
       },
+      // Long enough for a page that still glides to have moved a pixel.
       { intervals: [150] },
     )
     .toBe(true);
@@ -323,6 +418,53 @@ export async function wheelUntil(
     await page.waitForTimeout(pause);
   }
   throw new Error("wheelUntil: turned the wheel to the end without getting there");
+}
+
+/**
+ * How many frames `wheelAndGlide` waits for the page to start moving. At an
+ * end of the page the wheel moves nothing, and the wait ends here.
+ */
+const FRAMES_TO_START = 30;
+
+/**
+ * The visitor turns the wheel one notch and waits until the page has all but
+ * stopped: until it moves less than a pixel from one frame to the next.
+ *
+ * The smooth scroll glides towards where the wheel has sent it, and a slow
+ * frame can cover all that is left of the glide at once. Waiting here keeps
+ * what is left to about `step` px, however slow the machine is, so a walk
+ * with notches smaller than a stretch of the page cannot jump over the
+ * stretch. `wheelUntil` does not wait, and several of its notches can add up.
+ *
+ * The wait starts when the page gets the notch, not before: the last crawl
+ * of the glide before it cannot be taken for this notch, so two notches
+ * never add up.
+ */
+export async function wheelAndGlide(page: Page, step: number) {
+  type Gliding = { notchGlided: Promise<void> };
+  await page.evaluate((framesToStart) => {
+    (window as unknown as Gliding).notchGlided = new Promise<void>(
+      (resolve) => {
+        const glide = () => {
+          const from = window.scrollY;
+          let last = from;
+          let frames = 0;
+          const look = () => {
+            const now = window.scrollY;
+            frames++;
+            const started = now !== from || frames > framesToStart;
+            if (started && Math.abs(now - last) < 1) return resolve();
+            last = now;
+            requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        };
+        window.addEventListener("wheel", glide, { once: true, passive: true });
+      },
+    );
+  }, FRAMES_TO_START);
+  await page.mouse.wheel(0, step);
+  await page.evaluate(() => (window as unknown as Gliding).notchGlided);
 }
 
 /**

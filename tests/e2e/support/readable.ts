@@ -9,9 +9,20 @@ const MIN_CONTRAST = 4.5;
  * Looks at what is painted: the text colour and the background colours of the
  * element and everything it sits in, blended the way the browser blends them.
  * Pictures and gradients behind text are not looked at.
+ *
+ * Colours on their way from one value to another are read when they have
+ * arrived: after a change of theme or a switch to print, a button's colours
+ * take 0.2 s to follow, and on the way they belong to neither (#158).
  */
 export async function expectReadableText(area: Locator) {
-  const hardToRead = await area.evaluate((root, minContrast) => {
+  const hardToRead = await area.evaluate(async (root, minContrast) => {
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished),
+    );
+
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
     const ctx = canvas.getContext("2d", { willReadFrequently: true })!;

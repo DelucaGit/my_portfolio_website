@@ -41,6 +41,16 @@ const SCROLL_LINE = 0.45;
 const LINE_INSET = 48;
 /** After pointing, the page has to scroll this far before the scroll decides again (px). */
 const SCROLL_TAKES_OVER = 48;
+/** The keys that scroll the page when nothing else takes them. */
+const SCROLL_KEYS = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  " ",
+]);
 /** After scrolling, the pointer has to move this far before it decides again (px). */
 const POINTER_TAKES_OVER = 6;
 /**
@@ -104,20 +114,34 @@ const screenshotAlt = (project: SplitViewProject) =>
  * - Point: a pointer that really moves over a name, or keyboard focus on a
  *   name, takes over until the page has scrolled a bit further. The scroll
  *   decides again only after that, and the pointer only after it has moved.
+ *   Focus on one of the window's buttons holds the project the window shows
+ *   in the same way: a button never changes project under the visitor.
+ *
+ * While the focus is on a name or a button, only scrolling the visitor does
+ * after the focus moved counts as "scrolled a bit further". The jump the
+ * browser makes to show what got focus does not, and neither does a smooth
+ * scroll that was still gliding when the focus moved.
  */
 function useActiveProject(
   listRef: RefObject<HTMLOListElement | null>,
+  paneRef: RefObject<HTMLElement | null>,
   split: boolean,
 ): number {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     const list = listRef.current;
-    if (!split || !list) return;
+    const pane = paneRef.current;
+    if (!split || !list || !pane) return;
 
     let mode: "scroll" | "point" = "scroll";
-    /** Where the page was when pointing took over. NaN: not known yet. */
+    /** Where the page was when pointing took over. */
     let lockedAt = 0;
+    /**
+     * Focus took over, and the visitor has not scrolled since: `lockedAt`
+     * follows the page wherever it goes.
+     */
+    let following = false;
     /** Where the pointer was first seen since the last scroll. */
     let anchor: [number, number] | null = null;
     let frame = 0;
@@ -163,8 +187,9 @@ function useActiveProject(
       frame = 0;
       const scrolled = window.scrollY;
       if (mode === "point") {
-        // The jump the browser makes to show a focused name does not count.
-        if (Number.isNaN(lockedAt)) lockedAt = scrolled;
+        // Focus that has moved on, out of the list and the window, holds
+        // nothing: the page's next jump is measured like any other scroll.
+        if (following && holdsFocus()) lockedAt = scrolled;
         if (Math.abs(scrolled - lockedAt) < SCROLL_TAKES_OVER) return;
       }
       mode = "scroll";
@@ -173,6 +198,29 @@ function useActiveProject(
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(followScroll);
+    };
+
+    const holdsFocus = () => {
+      const focused = document.activeElement;
+      return list.contains(focused) || pane.contains(focused);
+    };
+    // Focus takes over, on a name or on a button in the window.
+    const holdForFocus = () => {
+      mode = "point";
+      following = true;
+      lockedAt = window.scrollY;
+    };
+    // The visitor scrolls: the wheel, a finger, a press of the pointer or a
+    // key. From here on the page's movement counts.
+    const onScrollInput = () => {
+      if (!following) return;
+      following = false;
+      lockedAt = window.scrollY;
+    };
+    // A key the list has taken for itself (the arrows, Home, End) moves the
+    // focus and scrolls nothing.
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key) && !event.defaultPrevented) onScrollInput();
     };
 
     // pointermove, not mouseover: a name that scrolls in under a resting
@@ -191,6 +239,7 @@ function useActiveProject(
         if (moved < POINTER_TAKES_OVER) return;
       }
       mode = "point";
+      following = false;
       lockedAt = window.scrollY;
       setActive(index);
     };
@@ -198,16 +247,23 @@ function useActiveProject(
     const onFocusIn = (event: FocusEvent) => {
       const index = indexOf(event.target);
       if (index < 0) return;
-      mode = "point";
-      lockedAt = Number.NaN;
+      holdForFocus();
       setActive(index);
     };
+
+    // Focus on a button in the window: the project it shows stays.
+    const onPaneFocusIn = () => holdForFocus();
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     window.addEventListener("load", onScroll);
     list.addEventListener("pointermove", onPointerMove, { passive: true });
     list.addEventListener("focusin", onFocusIn);
+    pane.addEventListener("focusin", onPaneFocusIn);
+    window.addEventListener("wheel", onScrollInput, { passive: true });
+    window.addEventListener("touchmove", onScrollInput, { passive: true });
+    window.addEventListener("pointerdown", onScrollInput, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
     // The page can already be scrolled: a reload further down, or a window
     // that was just made wide enough for the split view.
     onScroll();
@@ -219,8 +275,13 @@ function useActiveProject(
       window.removeEventListener("load", onScroll);
       list.removeEventListener("pointermove", onPointerMove);
       list.removeEventListener("focusin", onFocusIn);
+      pane.removeEventListener("focusin", onPaneFocusIn);
+      window.removeEventListener("wheel", onScrollInput);
+      window.removeEventListener("touchmove", onScrollInput);
+      window.removeEventListener("pointerdown", onScrollInput);
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [listRef, split]);
+  }, [listRef, paneRef, split]);
 
   return active;
 }
@@ -409,7 +470,7 @@ export default function ProjectSplitViewClient({
   const listRef = useRef<HTMLOListElement>(null);
   const paneRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
-  const active = useActiveProject(listRef, split);
+  const active = useActiveProject(listRef, paneRef, split);
   useRoomForLastProject(split, {
     root: rootRef,
     list: listRef,
@@ -431,7 +492,7 @@ export default function ProjectSplitViewClient({
     );
     const from = links.findIndex((link) => link === document.activeElement);
     const last = links.length - 1;
-    const to =
+    const wanted =
       event.key === "ArrowDown"
         ? from + 1
         : event.key === "ArrowUp"
@@ -440,9 +501,12 @@ export default function ProjectSplitViewClient({
             ? 0
             : event.key === "End"
               ? last
-              : -1;
-    if (from < 0 || to < 0 || to > last) return;
+              : null;
+    if (from < 0 || wanted === null) return;
+    // Also on the first and the last name, where there is nowhere to go:
+    // otherwise the arrow scrolls the page.
     event.preventDefault();
+    const to = Math.min(Math.max(wanted, 0), last);
     if (to !== from) links[to].focus();
   };
 

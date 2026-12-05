@@ -21,12 +21,12 @@ const about = (page: Page) => page.getByRole("region", { name: "Om mig" });
 /** The two paragraphs, as a visitor reads them. */
 const ABOUT_TEXT = [
   `Hej, jag är Marcel. Jag bygger hemsidor, webbappar och egna produkter, bland annat ${project.name}.`,
-  "Just nu studerar jag Java med cloud på JENSEN yrkeshögskola. Jag vill jobba i ett team där jag får koda, lära mig mer och ta ansvar.",
+  "Jag söker ett team där jag får koda, förbättra hur vi jobbar och hjälpa teamet att leverera snabbare.",
 ];
 
 const firstWord = (page: Page) => about(page).getByText("Hej,", { exact: true });
 const lastWord = (page: Page) =>
-  about(page).getByText("ansvar.", { exact: true });
+  about(page).getByText("snabbare.", { exact: true });
 
 /** The colour the text is painted in right now. */
 const colourOf = (word: Locator) =>
