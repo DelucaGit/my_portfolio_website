@@ -10,6 +10,8 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 | Utvalt projekt | featured project | The one project at the top of the project section, with its walkthrough. Chosen by one line in the data | `featuredProject` in `src/data/site.ts`, `getFeaturedProject()` |
 | Delad vy | split view | Project names on one side, a preview window on the other that follows the scroll. On the start page and in the archive | `ProjectSplitView`, `ProjectSplitViewClient` |
 | Förhandsvisning | preview window | The split view's window that shows the active project | `previewWindow()` in the tests |
+| Aktivt projekt | active project | The project the split view's window shows. The scroll picks it at the scroll line, unless a pointer that moved or the focus took over; then the page has to scroll a bit further first. All the rules live in one module without DOM or React | `createActiveProjectTracker()` in `src/lib/active-project.ts`, `useActiveProject` |
+| Skrollinjen | scroll line | The height in the window, 45 % down, where a name becomes the active project. Near the ends of the page it slides towards the first and the last name | `SCROLL_LINE`, `projectAtScrollLine()` in `src/lib/active-project.ts` |
 | Projektarkivet | project archive | `/projects`: every project in the split view, newest first | `ProjectsArchive` |
 | Case, projektsida | case page | `/projects/<slug>`: one project told in sections. The project layer hands it out whole: the project's view, the sections, the neighbouring projects | `ProjectCaseStudy`, `getCasePage()`, `CasePage` |
 | Inspelad genomgång | walkthrough | A recorded film of a project's live site, with timed steps | `walkthrough` in the data, `public/walkthroughs/`, `npm run record:walkthrough` |
