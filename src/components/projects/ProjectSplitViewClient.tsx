@@ -14,6 +14,11 @@ import { ArrowOut } from "@/components/ui/ArrowOut";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
 import { Painting, PaintedScene } from "@/components/ui/Painting";
 import { site } from "@/data/site";
+import {
+  createActiveProjectTracker,
+  SCROLL_LINE,
+  type SplitViewPage,
+} from "@/lib/active-project";
 import shared from "@/styles/shared.module.css";
 import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import styles from "./ProjectSplitView.module.css";
@@ -35,24 +40,6 @@ type ProjectSplitViewClientProps = {
  */
 const SPLIT_QUERY = "(min-width: 1024px)";
 
-/** The scroll line: the project that crosses this share of the window height is active. */
-const SCROLL_LINE = 0.45;
-/** How far the line stays from the ends of the list when it slides towards them (px). */
-const LINE_INSET = 48;
-/** After pointing, the page has to scroll this far before the scroll decides again (px). */
-const SCROLL_TAKES_OVER = 48;
-/** The keys that scroll the page when nothing else takes them. */
-const SCROLL_KEYS = new Set([
-  "ArrowUp",
-  "ArrowDown",
-  "PageUp",
-  "PageDown",
-  "Home",
-  "End",
-  " ",
-]);
-/** After scrolling, the pointer has to move this far before it decides again (px). */
-const POINTER_TAKES_OVER = 6;
 /**
  * How much further the page can scroll, as a share of the window height,
  * after the last project became active and before the window lets go.
@@ -105,22 +92,9 @@ const screenshotAlt = (project: SplitViewProject) =>
   `${site.projects.splitView.screenshot} ${project.name}`;
 
 /**
- * Picks the active project in the split view. Two rules, and they never
- * alternate:
- *
- * - Scroll: the project that crosses the scroll line is active. Near the top
- *   and the bottom of the page the line cannot reach the first and the last
- *   project, so there it slides towards them.
- * - Point: a pointer that really moves over a name, or keyboard focus on a
- *   name, takes over until the page has scrolled a bit further. The scroll
- *   decides again only after that, and the pointer only after it has moved.
- *   Focus on one of the window's buttons holds the project the window shows
- *   in the same way: a button never changes project under the visitor.
- *
- * While the focus is on a name or a button, only scrolling the visitor does
- * after the focus moved counts as "scrolled a bit further". The jump the
- * browser makes to show what got focus does not, and neither does a smooth
- * scroll that was still gliding when the focus moved.
+ * Picks the active project in the split view. The rules live in
+ * `@/lib/active-project`: this hook only listens, measures the page and shows
+ * what the tracker answers.
  */
 function useActiveProject(
   listRef: RefObject<HTMLOListElement | null>,
@@ -134,20 +108,9 @@ function useActiveProject(
     const pane = paneRef.current;
     if (!split || !list || !pane) return;
 
-    let mode: "scroll" | "point" = "scroll";
-    /** Where the page was when pointing took over. */
-    let lockedAt = 0;
-    /**
-     * Focus took over, and the visitor has not scrolled since: `lockedAt`
-     * follows the page wherever it goes.
-     */
-    let following = false;
-    /** Where the pointer was first seen since the last scroll. */
-    let anchor: [number, number] | null = null;
+    const tracker = createActiveProjectTracker();
     let frame = 0;
 
-    const links = () =>
-      Array.from(list.querySelectorAll<HTMLAnchorElement>("a[data-index]"));
     const indexOf = (target: EventTarget | null) => {
       const link =
         target instanceof Element ? target.closest("a[data-index]") : null;
@@ -158,101 +121,55 @@ function useActiveProject(
 
     // Everything is measured when it is needed, so a new window size, a late
     // font or content that grows above the list never leaves stale positions.
-    const projectAtScrollLine = () => {
+    const measure = (): SplitViewPage => {
       const scrolled = window.scrollY;
       const height = window.innerHeight;
       const box = list.getBoundingClientRect();
-      const end = Math.max(
-        0,
-        document.documentElement.scrollHeight - height,
-      );
-      const line = height * SCROLL_LINE;
-      const reach = Math.min(line, end / 2) || 1;
-      const atTop = Math.min(line, box.top + scrolled + LINE_INSET);
-      const atEnd = Math.max(line, box.bottom + scrolled - LINE_INSET - end);
-      let offset = line;
-      if (scrolled < reach) {
-        offset = atTop + (line - atTop) * (scrolled / reach);
-      } else if (end - scrolled < reach) {
-        offset = atEnd + (line - atEnd) * ((end - scrolled) / reach);
-      }
-      let index = 0;
-      links().forEach((link, n) => {
-        if (link.getBoundingClientRect().top <= offset) index = n;
-      });
-      return index;
+      const links = list.querySelectorAll<HTMLAnchorElement>("a[data-index]");
+      return {
+        scrolled,
+        height,
+        end: Math.max(0, document.documentElement.scrollHeight - height),
+        listTop: box.top + scrolled,
+        listBottom: box.bottom + scrolled,
+        nameTops: Array.from(
+          links,
+          (link) => link.getBoundingClientRect().top + scrolled,
+        ),
+      };
     };
-
-    const followScroll = () => {
-      frame = 0;
-      const scrolled = window.scrollY;
-      if (mode === "point") {
-        // Focus that has moved on, out of the list and the window, holds
-        // nothing: the page's next jump is measured like any other scroll.
-        if (following && holdsFocus()) lockedAt = scrolled;
-        if (Math.abs(scrolled - lockedAt) < SCROLL_TAKES_OVER) return;
-      }
-      mode = "scroll";
-      anchor = null;
-      setActive(projectAtScrollLine());
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(followScroll);
-    };
-
     const holdsFocus = () => {
       const focused = document.activeElement;
       return list.contains(focused) || pane.contains(focused);
     };
-    // Focus takes over, on a name or on a button in the window.
-    const holdForFocus = () => {
-      mode = "point";
-      following = true;
-      lockedAt = window.scrollY;
-    };
-    // The visitor scrolls: the wheel, a finger, a press of the pointer or a
-    // key. From here on the page's movement counts.
-    const onScrollInput = () => {
-      if (!following) return;
-      following = false;
-      lockedAt = window.scrollY;
-    };
-    // A key the list has taken for itself (the arrows, Home, End) moves the
-    // focus and scrolls nothing.
-    const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (SCROLL_KEYS.has(event.key) && !event.defaultPrevented) onScrollInput();
-    };
 
-    // pointermove, not mouseover: a name that scrolls in under a resting
-    // pointer has not been pointed at.
+    const followScroll = () => {
+      frame = 0;
+      setActive(tracker.scroll(measure(), holdsFocus()));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(followScroll);
+    };
+    const onScrollInput = () => tracker.scrollInput(window.scrollY);
+    const onKeyDown = (event: globalThis.KeyboardEvent) =>
+      tracker.key(event.key, event.defaultPrevented, window.scrollY);
+    // pointermove, not mouseover: the tracker has to see the pointer move.
     const onPointerMove = (event: PointerEvent) => {
       const index = indexOf(event.target);
-      if (index < 0 || event.pointerType === "touch") return;
-      if (mode === "scroll") {
-        if (!anchor) {
-          anchor = [event.clientX, event.clientY];
-          return;
-        }
-        const moved =
-          Math.abs(event.clientX - anchor[0]) +
-          Math.abs(event.clientY - anchor[1]);
-        if (moved < POINTER_TAKES_OVER) return;
-      }
-      mode = "point";
-      following = false;
-      lockedAt = window.scrollY;
-      setActive(index);
+      if (index < 0) return;
+      const pointer = {
+        x: event.clientX,
+        y: event.clientY,
+        type: event.pointerType,
+      };
+      setActive(tracker.pointerMove(index, pointer, window.scrollY));
     };
-
     const onFocusIn = (event: FocusEvent) => {
       const index = indexOf(event.target);
       if (index < 0) return;
-      holdForFocus();
-      setActive(index);
+      setActive(tracker.focusName(index, window.scrollY));
     };
-
-    // Focus on a button in the window: the project it shows stays.
-    const onPaneFocusIn = () => holdForFocus();
+    const onPaneFocusIn = () => tracker.focusWindow(window.scrollY);
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
