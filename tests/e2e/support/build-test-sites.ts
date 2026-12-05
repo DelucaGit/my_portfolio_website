@@ -8,6 +8,11 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {
+  outputDirOf,
+  scenarioEnvironment,
+  type TestScenario,
+} from "@/lib/build-inputs";
 import type { SiteCheckResult } from "@/lib/site-check";
 import { fixedBuildLog } from "./build-log-site";
 import { endedCast } from "./ended-site";
@@ -23,24 +28,27 @@ import { newProject } from "./new-project";
  * Each is one extra `next build`, about a minute, and it only runs when the
  * folder is missing, older than out/ or built from other inputs.
  *
- * Neither build can end up in production: Hostinger runs its own build from
- * the repository, where these variables are not set. The variable that
- * changes the site also makes next.config.ts write to the copy's own folder,
- * so the copies never overwrite out/.
+ * Each copy is a test scenario, handed to the build as the one value
+ * src/lib/build-inputs.ts reads. Neither build can end up in production:
+ * Hostinger runs its own build from the repository, where no scenario is
+ * set. The scenario also makes next.config.ts write to the copy's own
+ * folder, so the copies never overwrite out/.
  */
 const ROOT = process.cwd();
 const OUT = join(ROOT, "out");
 
 const builtAt = (dir: string) => statSync(join(dir, "index.html")).mtimeMs;
 
-/** Builds one copy of the site into `folder`, unless it is already up to date. */
+/** Builds one copy of the site for the scenario, unless it is up to date. */
 function buildCopy(
-  folder: string,
   what: string,
-  env: Record<string, string>,
-  /** Everything the copy is built from; a change means a new build. */
-  inputs: string,
+  scenario: TestScenario,
+  /** What the scenario's files hold; a change means a new build. */
+  fileContents: unknown,
 ) {
+  const folder = outputDirOf(scenario);
+  if (!folder) throw new Error(`The scenario for ${what} changes nothing`);
+  const inputs = JSON.stringify({ scenario, fileContents });
   const dir = join(ROOT, folder);
   const stamp = join(dir, "e2e-inputs.json");
   const fresh =
@@ -57,7 +65,11 @@ function buildCopy(
       "build",
       "--webpack",
     ],
-    { cwd: ROOT, env: { ...process.env, ...env }, encoding: "utf8" },
+    {
+      cwd: ROOT,
+      env: { ...process.env, ...scenarioEnvironment(scenario) },
+      encoding: "utf8",
+    },
   );
   if (build.status !== 0) {
     throw new Error(
@@ -93,36 +105,32 @@ export default function buildTestSites() {
     } satisfies SiteCheckResult),
   );
   buildCopy(
-    "out-ended",
     "the site with ended projects",
     {
-      E2E_ENDED_PROJECT: markedEnded.slug,
-      E2E_FEATURED_PROJECT: markedEnded.slug,
-      SITE_CHECK_FILE: checkFile,
+      endedProject: markedEnded.slug,
+      featuredProject: markedEnded.slug,
+      siteCheckFile: checkFile,
     },
-    JSON.stringify({ markedEnded: markedEnded.slug, sites }),
+    sites,
   );
 
-  const featured = otherFeaturedProject().slug;
-  const fresh = JSON.stringify(newProject());
-  const forwardedIdea = ideaThatBecameAProject().slug;
+  const buildLog = fixedBuildLog();
   buildCopy(
-    "out-featured",
     "the site with another featured project",
     {
-      E2E_FEATURED_PROJECT: featured,
-      E2E_NEW_PROJECT: fresh,
-      E2E_BUILD_LOG_FILE: writeFixedBuildLog(),
-      E2E_FORWARDED_IDEA: forwardedIdea,
+      featuredProject: otherFeaturedProject().slug,
+      newProject: newProject(),
+      buildLogFile: writeFixedBuildLog(buildLog),
+      forwardedIdea: ideaThatBecameAProject().slug,
     },
-    JSON.stringify({ featured, fresh, fixedBuildLog, forwardedIdea }),
+    buildLog,
   );
 }
 
-function writeFixedBuildLog(): string {
+function writeFixedBuildLog(buildLog: ReturnType<typeof fixedBuildLog>): string {
   const dir = join(tmpdir(), "portfolio-e2e-build-log");
   mkdirSync(dir, { recursive: true });
   const file = join(dir, "build-log.json");
-  writeFileSync(file, JSON.stringify(fixedBuildLog));
+  writeFileSync(file, JSON.stringify(buildLog));
   return file;
 }
