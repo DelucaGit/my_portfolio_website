@@ -45,11 +45,6 @@ export type {
 
 const { projects } = getBuildInputs();
 
-/** The slug of the featured project (see `featuredProject` in build-inputs.ts). */
-function featuredSlug(): ProjectSlug {
-  return getBuildInputs().featuredProject;
-}
-
 const projectsNewestFirst: readonly Project[] = [...projects].sort(
   (a, b) => b.year - a.year,
 );
@@ -76,7 +71,7 @@ export function getProjectsInProgress(): ProjectView[] {
  * projects in all.
  */
 export function getHomeProjects(): ProjectView[] {
-  const featured = featuredSlug();
+  const featured = getBuildInputs().featuredProject;
   return projectsNewestFirst
     .filter((project) => project.slug !== featured)
     .slice(0, site.homeProjectCount - 1)
@@ -85,7 +80,7 @@ export function getHomeProjects(): ProjectView[] {
 
 /** The project `featuredProject` in src/data/site.ts points at. */
 export function getFeaturedProject(): ProjectView {
-  return getProject(featuredSlug());
+  return getProject(getBuildInputs().featuredProject);
 }
 
 /**
