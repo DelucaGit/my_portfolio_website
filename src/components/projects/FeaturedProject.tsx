@@ -1,10 +1,9 @@
-import SiteLink from "@/components/SiteLink";
-import { ArrowOut } from "@/components/ui/ArrowOut";
 import { BrowserWindow } from "@/components/ui/BrowserWindow";
 import { PaintedScene } from "@/components/ui/Painting";
 import { site } from "@/data/site";
 import { getFeaturedProject } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
+import CaseLink from "./CaseLink";
 import styles from "./FeaturedProject.module.css";
 import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import VisitSiteLink from "./VisitSiteLink";
@@ -19,7 +18,6 @@ export default function FeaturedProject() {
   const view = getFeaturedProject();
   const { walkthrough } = view;
   const copy = site.projects.featured;
-  const buttons = site.projects.buttons;
   const titleId = `utvalt-${view.slug}`;
 
   return (
@@ -68,14 +66,7 @@ export default function FeaturedProject() {
         {view.isNew && <NewProjectMark />}
         <p className={styles.tagline}>{view.tagline}</p>
         <p className={styles.links}>
-          <SiteLink
-            href={view.caseHref}
-            className={`${shared.pill} ${shared.pillInk}`}
-            aria-label={`${buttons.readCase}: ${view.name}`}
-          >
-            {buttons.readCase}
-            <ArrowOut />
-          </SiteLink>
+          <CaseLink project={view} />
           <VisitSiteLink name={view.name} siteState={view.site} />
         </p>
       </div>

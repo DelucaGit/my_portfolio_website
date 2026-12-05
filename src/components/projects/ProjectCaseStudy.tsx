@@ -7,6 +7,7 @@ import { mailHref } from "@/lib/contact";
 import type { CasePage, CaseSection } from "@/lib/projects";
 import shared from "@/styles/shared.module.css";
 import { BuildLog } from "./BuildLog";
+import CodeLink from "./CodeLink";
 import styles from "./ProjectCaseStudy.module.css";
 import { NewProjectLandscape, NewProjectMark } from "./NewProject";
 import VisitSiteLink from "./VisitSiteLink";
@@ -348,7 +349,6 @@ function Section({ section, host }: { section: CaseSection; host: string }) {
 export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
   const { project: view, summary, prev, next } = casePage;
   const text = site.projectPage;
-  const buttons = site.projects.buttons;
   const { host } = view;
 
   return (
@@ -371,17 +371,7 @@ export function ProjectCaseStudy({ casePage }: ProjectCaseStudyProps) {
         {(view.site.state !== "none" || view.githubUrl) && (
           <p className={styles.actions}>
             <VisitSiteLink name={view.name} siteState={view.site} />
-            {view.githubUrl && (
-              <SiteLink
-                href={view.githubUrl}
-                external
-                className={`${shared.pill} ${shared.pillLine}`}
-                aria-label={`${buttons.code}: ${view.name}`}
-              >
-                {buttons.code}
-                <ArrowOut />
-              </SiteLink>
-            )}
+            <CodeLink project={view} />
           </p>
         )}
       </header>
