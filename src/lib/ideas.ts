@@ -1,4 +1,8 @@
-import type { IdeaSteps, IdeaThatBecameAProject } from "@/data/ideas";
+import type {
+  IdeaSketch,
+  IdeaSteps,
+  IdeaThatBecameAProject,
+} from "@/data/ideas";
 import { site } from "@/data/site";
 import { getBuildInputs, type IdeaEntry } from "./build-inputs";
 import { getProject, type ProjectSlug } from "./projects";
@@ -12,6 +16,9 @@ export type IdeaView = {
 
 export type { IdeaSteps };
 
+/** A sketch of an idea's user interface: which one, and its texts. */
+export type IdeaSketchView = IdeaSketch & { slug: string };
+
 export type IdeaPart = {
   heading: string;
   text: string;
@@ -20,6 +27,7 @@ export type IdeaPart = {
 
 export type IdeaPage = IdeaView & {
   parts: IdeaPart[];
+  sketch?: IdeaSketchView;
 };
 
 export type IdeaForward = {
@@ -61,6 +69,7 @@ function toIdeaPage(idea: IdeaData): IdeaPage {
       { heading: parts.why, text: idea.why },
       { heading: parts.how, text: idea.how },
     ],
+    ...(idea.sketch ? { sketch: { slug: idea.slug, ...idea.sketch } } : {}),
   };
 }
 
@@ -85,3 +94,4 @@ export function getIdeaForward(slug: string): IdeaForward | undefined {
   const project = getProject(projectSlug);
   return { name: project.name, href: `${project.caseHref}/` };
 }
+

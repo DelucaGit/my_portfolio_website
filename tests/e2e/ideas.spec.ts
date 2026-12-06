@@ -68,7 +68,7 @@ test.describe("Idésidan", () => {
         ).toBeVisible();
         await expect(part).toContainText(text);
       }
-      await expect(main.getByRole("img")).toHaveCount(0);
+      await expect(main.getByRole("img")).toHaveCount(idea.sketch ? 1 : 0);
     });
 
     const { steps } = idea;
@@ -100,6 +100,28 @@ test.describe("Idésidan", () => {
         await expect(page.getByRole("main").getByRole("figure")).toHaveCount(
           0,
         );
+      });
+    }
+  }
+
+  for (const idea of allIdeas()) {
+    const { sketch } = idea;
+    if (sketch) {
+      test(`${idea.name} visar en skiss av gränssnittet, beskriven som en bild`, async ({
+        page,
+      }) => {
+        await page.goto(ideaPage(idea));
+        const main = page.getByRole("main");
+        const figure = main.getByRole("figure", { name: sketch.caption });
+        await expect(figure).toBeVisible();
+        await expect(figure.getByRole("img", { name: sketch.alt })).toBeVisible();
+        await expect(figure.getByRole("button")).toHaveCount(0);
+        await expect(figure.getByRole("textbox")).toHaveCount(0);
+      });
+    } else {
+      test(`${idea.name} har ingen skiss`, async ({ page }) => {
+        await page.goto(ideaPage(idea));
+        await expect(page.getByRole("main").getByRole("img")).toHaveCount(0);
       });
     }
   }

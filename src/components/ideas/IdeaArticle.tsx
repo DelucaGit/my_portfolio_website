@@ -2,6 +2,7 @@ import SiteLink from "@/components/SiteLink";
 import { site } from "@/data/site";
 import type { IdeaPage } from "@/lib/ideas";
 import shared from "@/styles/shared.module.css";
+import IdeaSketch from "./IdeaSketch";
 import styles from "./Ideas.module.css";
 
 export default function IdeaArticle({ idea }: { idea: IdeaPage }) {
@@ -20,6 +21,8 @@ export default function IdeaArticle({ idea }: { idea: IdeaPage }) {
         <h1 className={styles.heading}>{idea.name}</h1>
         <p className={styles.text}>{idea.sentence}</p>
       </header>
+
+      {idea.sketch && <IdeaSketch sketch={idea.sketch} />}
 
       <div className={styles.parts}>
         {idea.parts.map((part, index) => (

@@ -1,0 +1,215 @@
+/* The CodePump sketch: one set in the middle of a pass, in the Tyngdlös colours. */
+
+.app {
+  display: grid;
+  background: var(--win);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.9rem clamp(0.9rem, 2.5vw, 1.5rem) 0.4rem;
+}
+
+.pass {
+  font-weight: 500;
+}
+
+.pass span {
+  color: var(--mut);
+  font-weight: 400;
+}
+
+.timer {
+  font: 1.05rem/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0.5rem clamp(0.9rem, 2.5vw, 1.5rem) 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 34rem) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0.6rem;
+  }
+}
+
+.stage {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 0.5rem;
+  border-top: 3px solid var(--line-2);
+  font-size: 0.85rem;
+  color: var(--mut);
+  overflow-wrap: anywhere;
+}
+
+.stage[data-state="done"] {
+  border-top-color: var(--ok);
+}
+
+.stage[data-state="now"] {
+  border-top-color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.stageNumber {
+  font: 0.68rem/1.2 var(--mono);
+  color: var(--mut);
+}
+
+.body {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1rem, 3vw, 1.5rem) clamp(0.9rem, 2.5vw, 1.5rem)
+    clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.viewHeading {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 450;
+  letter-spacing: -0.015em;
+}
+
+.lead {
+  max-width: 40em;
+  color: var(--mut);
+  font-size: 0.95rem;
+  text-wrap: pretty;
+}
+
+.workbench {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 760px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.editor,
+.tests {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.label {
+  font: 0.68rem/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.label span {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.code {
+  margin: 0;
+  min-height: 10rem;
+  padding: 0.85rem 0.95rem;
+  background: var(--panel);
+  color: var(--on-panel);
+  border-radius: var(--r-s);
+  font: 0.8rem/1.7 var(--mono);
+  white-space: pre;
+  overflow: hidden;
+}
+
+/* On the dark editor the page's code colours are too dark: lighter ones. */
+.k {
+  color: #f0a27a;
+}
+
+.n {
+  color: #9fd8b4;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.1em;
+  margin-left: 0.1em;
+  vertical-align: text-bottom;
+  background: var(--on-panel);
+  opacity: 0.7;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.buttonInk {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.testList {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.test {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+
+.testMark {
+  font-family: var(--mono);
+}
+
+.test[data-state="passed"] .testMark {
+  color: var(--ok);
+}
+
+.test[data-state="failed"] .testMark {
+  color: var(--accent);
+}
+
+.testText {
+  display: grid;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.testText code {
+  font: 0.8rem/1.5 var(--mono);
+}
+
+.testWhy {
+  color: var(--mut);
+  font-size: 0.8rem;
+}

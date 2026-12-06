@@ -51,6 +51,20 @@
   text-wrap: pretty;
 }
 
+.sketch {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 64rem;
+  margin-top: clamp(0.5rem, 2vw, 1rem);
+}
+
+.sketchCaption {
+  max-width: 40em;
+  color: var(--mut);
+  font-size: 0.9rem;
+  text-wrap: pretty;
+}
+
 .list {
   list-style: none;
   border-top: 1px solid var(--line);
