@@ -289,6 +289,12 @@
       "mergedAt": "2026-12-06T13:58:36Z",
       "line": "Låt portfoliosidan uppdatera sig själv när ett nytt arbete mergas i projektet",
       "fromTitle": false
+    },
+    {
+      "number": 60,
+      "mergedAt": "2026-12-06T15:55:56Z",
+      "line": "Sammanfatta varje jobbannons till arbetsuppgifter, teknik och språk",
+      "fromTitle": false
     }
   ],
   "DelucaGit/FC-Vaxjo-Mobile-App": [
