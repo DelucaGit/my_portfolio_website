@@ -1471,6 +1471,12 @@
       "mergedAt": "2026-11-10T09:24:26Z",
       "line": "Visa spelade matcher och resultat med bläddring på matchsidan",
       "fromTitle": false
+    },
+    {
+      "number": 22,
+      "mergedAt": "2026-12-06T16:40:00Z",
+      "line": "Flytta spelade matcher automatiskt till resultatfliken",
+      "fromTitle": false
     }
   ]
 }
