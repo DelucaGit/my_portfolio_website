@@ -120,3 +120,70 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
+
+.steps {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.stepsCaption {
+  font: 0.68rem/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.stepsList {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.step,
+.stepsException {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 12rem) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+  padding: 0.85rem 0;
+}
+
+.step {
+  border-bottom: 1px solid var(--line);
+}
+
+.stepsException {
+  grid-template-columns: minmax(0, 14.4rem) minmax(0, 1fr);
+  padding-inline: 0.85rem;
+  border: 1px dashed var(--mut);
+  border-radius: 0.5rem;
+}
+
+.stepNumber {
+  font: 0.75rem/1.4 var(--mono);
+  color: var(--mut);
+}
+
+.stepName {
+  font-weight: 500;
+}
+
+.stepText {
+  color: var(--mut);
+  text-wrap: pretty;
+}
+
+@media (max-width: 34rem) {
+  .step {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .step .stepText {
+    grid-column: 2;
+  }
+
+  .stepsException {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,4 +1,4 @@
-import type { IdeaThatBecameAProject } from "@/data/ideas";
+import type { IdeaSteps, IdeaThatBecameAProject } from "@/data/ideas";
 import { site } from "@/data/site";
 import { getBuildInputs, type IdeaEntry } from "./build-inputs";
 import { getProject, type ProjectSlug } from "./projects";
@@ -10,9 +10,12 @@ export type IdeaView = {
   href: string;
 };
 
+export type { IdeaSteps };
+
 export type IdeaPart = {
   heading: string;
   text: string;
+  steps?: IdeaSteps;
 };
 
 export type IdeaPage = IdeaView & {
@@ -54,7 +57,7 @@ function toIdeaPage(idea: IdeaData): IdeaPage {
   return {
     ...toIdeaView(idea),
     parts: [
-      { heading: parts.what, text: idea.what },
+      { heading: parts.what, text: idea.what, steps: idea.steps },
       { heading: parts.why, text: idea.why },
       { heading: parts.how, text: idea.how },
     ],

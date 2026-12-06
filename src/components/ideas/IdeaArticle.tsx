@@ -32,6 +32,40 @@ export default function IdeaArticle({ idea }: { idea: IdeaPage }) {
               {part.heading}
             </h2>
             <p className={styles.partText}>{part.text}</p>
+            {part.steps && (
+              <figure
+                className={styles.steps}
+                aria-labelledby={`idea-steps-${index}`}
+              >
+                <figcaption
+                  id={`idea-steps-${index}`}
+                  className={styles.stepsCaption}
+                >
+                  {part.steps.caption}
+                </figcaption>
+                <ol className={styles.stepsList} role="list">
+                  {part.steps.steps.map((step, number) => (
+                    <li key={step.name} className={styles.step}>
+                      <span className={styles.stepNumber} aria-hidden="true">
+                        {String(number + 1).padStart(2, "0")}
+                      </span>
+                      <strong className={styles.stepName}>{step.name}</strong>
+                      <span className={styles.stepText}>{step.text}</span>
+                    </li>
+                  ))}
+                </ol>
+                {part.steps.exception && (
+                  <p className={styles.stepsException}>
+                    <strong className={styles.stepName}>
+                      {part.steps.exception.name}
+                    </strong>
+                    <span className={styles.stepText}>
+                      {part.steps.exception.text}
+                    </span>
+                  </p>
+                )}
+              </figure>
+            )}
           </section>
         ))}
       </div>

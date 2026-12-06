@@ -517,7 +517,7 @@ POST /api/posts/7/comments 201`,
   },
   ideasPage: {
     back: "Tillbaka",
-    eyebrow: "Nästa steg",
+    eyebrow: "",
     heading: "Idéer",
     text: "Saker jag vill bygga men inte har börjat på än. Varje idé har en egen sida om vad den är, varför jag vill bygga den och hur.",
     seoDescription:
