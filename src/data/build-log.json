@@ -271,6 +271,24 @@
       "mergedAt": "2026-12-03T16:22:31Z",
       "line": "Job Hunt Assistant v1",
       "fromTitle": true
+    },
+    {
+      "number": 51,
+      "mergedAt": "2026-12-06T13:43:18Z",
+      "line": "Skicka mejl direkt från appen via Gmail, så att kontaktflödet går från utkast till skickat mejl utan att lämna appen",
+      "fromTitle": false
+    },
+    {
+      "number": 57,
+      "mergedAt": "2026-12-06T13:43:42Z",
+      "line": "Läs jobbannonser direkt i appen i en läsruta bredvid listan, i stället för att hoppa ut till annonssidan",
+      "fromTitle": false
+    },
+    {
+      "number": 59,
+      "mergedAt": "2026-12-06T13:58:36Z",
+      "line": "Låt portfoliosidan uppdatera sig själv när ett nytt arbete mergas i projektet",
+      "fromTitle": false
     }
   ],
   "DelucaGit/FC-Vaxjo-Mobile-App": [
@@ -1446,20 +1464,6 @@
       "number": 21,
       "mergedAt": "2026-11-10T09:24:26Z",
       "line": "Visa spelade matcher och resultat med bläddring på matchsidan",
-      "fromTitle": false
-    }
-  ],
-  "DelucaGit/the-andalus-calendar": [
-    {
-      "number": 1,
-      "mergedAt": "2026-04-11T21:29:51Z",
-      "line": "Bygg inloggning och registrering i backend med Spring Boot",
-      "fromTitle": false
-    },
-    {
-      "number": 2,
-      "mergedAt": "2026-04-15T16:30:43Z",
-      "line": "Lägg till arkitekturdiagrammet och en demo av Flyway",
       "fromTitle": false
     }
   ]
