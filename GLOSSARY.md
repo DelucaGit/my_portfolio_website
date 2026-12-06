@@ -47,6 +47,7 @@ The words this site is built with. The visitor reads them in Swedish; code, comm
 | Idéer | ideas | `/ideer`: every idea, in the order of the data, reached from the menu right after Projekt and from the footer | `IdeasList`, `getIdeas()` |
 | Vidareskickning | idea forward | `/ideer/<slug>` of an idea that has become a project: a page that sends the visitor on to `/projects/<slug>` with a meta refresh and shows a link to follow, so it works without JavaScript. The idea no longer shows on `/ideer` | `IdeaForward`, `getIdeaForward()` |
 | Idésidan | idea page | `/ideer/<slug>`: one idea told in parts, always in this order: what, why, how I plan to build it | `IdeaArticle`, `getIdeaPage()` |
+| Steg | steps | An order that an idea follows, shown under "Vad det är" on its idea page as a numbered list with a caption. It can end with one exception, set apart from the list: what happens when no step applies. Text, not a picture. Only an idea that has steps in the data shows them | `steps` in the idea data, `IdeaSteps`, `IdeaArticle` |
 | Pågår just nu | in progress now | The new projects, listed above the ideas on `/ideer`, so the page shows what I have just started and what I want to build. Each shows its name, one sentence and the latest line of its build log, if it has one yet, and links to its case page. Not shown when no project is new | `InProgress`, `getProjectsInProgress()` |
 
 ## A build log

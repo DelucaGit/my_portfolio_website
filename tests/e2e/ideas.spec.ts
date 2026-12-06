@@ -70,6 +70,38 @@ test.describe("Idésidan", () => {
       }
       await expect(main.getByRole("img")).toHaveCount(0);
     });
+
+    const { steps } = idea;
+    if (steps) {
+      test(`${idea.name} visar stegen som en numrerad lista under vad det är`, async ({
+        page,
+      }) => {
+        await page.goto(ideaPage(idea));
+        const figure = page
+          .getByRole("main")
+          .getByRole("region", { name: "Vad det är" })
+          .getByRole("figure", { name: steps.caption });
+        await expect(figure).toBeVisible();
+
+        const items = figure.getByRole("list").getByRole("listitem");
+        await expect(items).toHaveCount(steps.steps.length);
+        for (const [index, step] of steps.steps.entries()) {
+          await expect(items.nth(index)).toContainText(step.name);
+          await expect(items.nth(index)).toContainText(step.text);
+        }
+        if (steps.exception) {
+          await expect(figure).toContainText(steps.exception.name);
+          await expect(figure).toContainText(steps.exception.text);
+        }
+      });
+    } else {
+      test(`${idea.name} har inga steg`, async ({ page }) => {
+        await page.goto(ideaPage(idea));
+        await expect(page.getByRole("main").getByRole("figure")).toHaveCount(
+          0,
+        );
+      });
+    }
   }
 
   test("länken tillbaka går till alla idéer", async ({ page }) => {
