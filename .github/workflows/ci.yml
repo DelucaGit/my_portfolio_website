@@ -6,6 +6,7 @@ on:
 
 jobs:
   checks:
+    name: Lint, build and test
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
