@@ -33,7 +33,6 @@ export default function Projects() {
             header={
               <div className={home.top}>
                 <h3 className={home.heading}>{more.heading}</h3>
-                <p>{more.note}</p>
               </div>
             }
             footer={

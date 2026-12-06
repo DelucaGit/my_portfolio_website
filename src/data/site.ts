@@ -372,7 +372,6 @@ POST /api/posts/7/comments 201`,
     /** The projects under the featured one on the start page. */
     more: {
       heading: "Fler projekt",
-      note: "Nyast först",
       all: { name: "Alla projekt", href: "/projects" },
     },
     /** The split view: project names on one side, a preview window on the other. */
