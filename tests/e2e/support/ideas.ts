@@ -16,7 +16,3 @@ export function ideaPage(idea: Idea): string {
 export function ideaList(page: Page) {
   return page.getByRole("main").getByRole("list", { name: "Idéer" });
 }
-
-export function prototypePage(idea: Idea): string {
-  return `${ideaPage(idea)}prototyp/`;
-}

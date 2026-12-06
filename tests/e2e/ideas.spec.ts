@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  allIdeas,
-  ideaList,
-  ideaPage,
-  IDEAS_PAGE,
-  prototypePage,
-} from "./support/ideas";
+import { allIdeas, ideaList, ideaPage, IDEAS_PAGE } from "./support/ideas";
 
 test.describe("Idéer", () => {
   test("listar varje idé i den ordning den står i datan, med namn och en mening", async ({
@@ -74,7 +68,7 @@ test.describe("Idésidan", () => {
         ).toBeVisible();
         await expect(part).toContainText(text);
       }
-      await expect(main.getByRole("img")).toHaveCount(0);
+      await expect(main.getByRole("img")).toHaveCount(idea.sketch ? 1 : 0);
     });
 
     const { steps } = idea;
@@ -111,26 +105,23 @@ test.describe("Idésidan", () => {
   }
 
   for (const idea of allIdeas()) {
-    const { prototype } = idea;
-    if (prototype) {
-      test(`${idea.name} länkar till sin prototyp och säger vad den visar`, async ({
+    const { sketch } = idea;
+    if (sketch) {
+      test(`${idea.name} visar en skiss av gränssnittet, beskriven som en bild`, async ({
         page,
       }) => {
         await page.goto(ideaPage(idea));
-        const link = page
-          .getByRole("main")
-          .getByRole("link", { name: "Prova prototypen" });
-        await expect(link).toHaveAttribute("href", prototypePage(idea));
-        await expect(page.getByRole("main")).toContainText(prototype);
+        const main = page.getByRole("main");
+        const figure = main.getByRole("figure", { name: sketch.caption });
+        await expect(figure).toBeVisible();
+        await expect(figure.getByRole("img", { name: sketch.alt })).toBeVisible();
+        await expect(figure.getByRole("button")).toHaveCount(0);
+        await expect(figure.getByRole("textbox")).toHaveCount(0);
       });
     } else {
-      test(`${idea.name} har ingen prototyp`, async ({ page }) => {
+      test(`${idea.name} har ingen skiss`, async ({ page }) => {
         await page.goto(ideaPage(idea));
-        await expect(
-          page.getByRole("main").getByRole("link", { name: "Prova prototypen" }),
-        ).toHaveCount(0);
-        const response = await page.goto(prototypePage(idea));
-        expect(response?.status()).toBe(404);
+        await expect(page.getByRole("main").getByRole("img")).toHaveCount(0);
       });
     }
   }

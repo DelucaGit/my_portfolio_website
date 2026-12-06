@@ -11,6 +11,13 @@ export type IdeaSteps = {
   exception?: IdeaStep;
 };
 
+export type IdeaSketch = {
+  /** Shown under the sketch. */
+  caption: string;
+  /** What the sketch shows, for screen readers. */
+  alt: string;
+};
+
 export type Idea = {
   slug: string;
   name: string;
@@ -20,11 +27,10 @@ export type Idea = {
   why: string;
   how: string;
   /**
-   * The idea has a prototype at /ideer/<slug>/prototyp/: one sentence that
-   * says what it shows, under the link on the idea page. The prototype itself
-   * is a component, listed by slug in src/components/ideas/prototypes.tsx.
+   * A sketch of the idea's user interface, shown on the idea page. The sketch
+   * itself is a component, listed by slug in src/components/ideas/sketches.tsx.
    */
-  prototype?: string;
+  sketch?: IdeaSketch;
   becameProject?: never;
 };
 
@@ -117,7 +123,10 @@ export const ideas = defineIdeas([
     },
     why: "AI:n skriver mycket av koden åt mig nu, och jag märker att mina egna kodmuskler blir svagare. Ofta går jag in och läser kod och förstår inte vad som står. Ibland vill jag säga till AI:n vad den ska göra, men vet inte själv hur det ska göras. Då kan jag varken styra AI:n eller granska det den skriver. Man går till gymmet två gånger i veckan för att hålla kroppen stark, och jag vill ha ett ställe där jag tränar på att skriva kod, lösa problem och läsa kod på samma sätt, med AI:n utanför dörren.",
     how: "CodePump körs på min egen dator. Då behövs inget konto och ingen server som kör kod som någon annan har skrivit. Gränssnittet byggs i Next.js, med en kodeditor utan AI-förslag, och en backend kör Exercisms tester mot min lösning. Exercisms uppgifter, tester och exempellösningar ligger öppet under MIT-licens. Passen sparas i en liten SQLite-databas på datorn, eftersom varje pass bygger på det förra. Det svåra är att köra testerna pålitligt i tre språk, särskilt i Java, där min kod först måste kompileras och resultatet av JUnit-testerna läsas av. Jag börjar ändå med det minsta som fungerar: ett helt pass i JavaScript, från uppvärmning till nedvarvning, för att se om passet känns rätt att träna i. Sedan lägger jag till Java och TypeScript, träningsloggen och progressionen.",
-    prototype:
-      "Ett pass i JavaScript, från uppvärmning till nedvarvning. Testerna körs på riktigt i din webbläsare, och koden skickas ingenstans.",
+    sketch: {
+      caption:
+        "Skiss av hur ett set kan se ut i CodePump. Editorn har inga AI-förslag, och testerna rättar.",
+      alt: "Ett fönster med CodePump. Överst står pass 15, nivå 3, och timern visar 12:47. Under den visas passets fyra delar, där uppvärmningen är klar och set är aktivt. Uppgiften är set 2 av 3, skottår. Till vänster finns en editor med en funktion isLeapYear, till höger testerna: tre har gått igenom och ett har misslyckats, där 1900 gav true i stället för false. Under editorn finns knapparna Kör tester och Ge upp.",
+    },
   },
 ]);

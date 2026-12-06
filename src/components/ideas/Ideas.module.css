@@ -51,25 +51,17 @@
   text-wrap: pretty;
 }
 
-.prototype {
+.sketch {
   display: grid;
-  gap: 0.2rem;
-  max-width: 34em;
-  margin-top: 0.5rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-m);
+  gap: 0.75rem;
+  max-width: 64rem;
+  margin-top: clamp(0.5rem, 2vw, 1rem);
 }
 
-.prototype a {
-  min-height: 2.75rem;
-  align-items: center;
-  font-weight: 500;
-}
-
-.prototypeText {
+.sketchCaption {
+  max-width: 40em;
   color: var(--mut);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   text-wrap: pretty;
 }
 
