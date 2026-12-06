@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
-import { getIdeas } from "@/lib/ideas";
+import { getIdeaPrototypePage, getIdeas, getPrototypeAddresses } from "@/lib/ideas";
 import { getAllProjects } from "@/lib/projects";
 import { getServiceSlugs } from "@/lib/services";
 
@@ -30,6 +30,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
+  const prototypeUrls = getPrototypeAddresses().flatMap((slug) => {
+    const prototype = getIdeaPrototypePage(slug);
+    return prototype
+      ? [
+          {
+            url: `${baseUrl}${prototype.href}/`,
+            lastModified: new Date(),
+            changeFrequency: "monthly" as const,
+            priority: 0.5,
+          },
+        ]
+      : [];
+  });
+
   return [
     {
       url: `${baseUrl}/`,
@@ -51,6 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     ...ideaUrls,
+    ...prototypeUrls,
     ...serviceUrls,
   ];
 }

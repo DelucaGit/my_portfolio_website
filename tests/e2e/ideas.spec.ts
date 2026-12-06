@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { allIdeas, ideaList, ideaPage, IDEAS_PAGE } from "./support/ideas";
+import {
+  allIdeas,
+  ideaList,
+  ideaPage,
+  IDEAS_PAGE,
+  prototypePage,
+} from "./support/ideas";
 
 test.describe("Idéer", () => {
   test("listar varje idé i den ordning den står i datan, med namn och en mening", async ({
@@ -100,6 +106,31 @@ test.describe("Idésidan", () => {
         await expect(page.getByRole("main").getByRole("figure")).toHaveCount(
           0,
         );
+      });
+    }
+  }
+
+  for (const idea of allIdeas()) {
+    const { prototype } = idea;
+    if (prototype) {
+      test(`${idea.name} länkar till sin prototyp och säger vad den visar`, async ({
+        page,
+      }) => {
+        await page.goto(ideaPage(idea));
+        const link = page
+          .getByRole("main")
+          .getByRole("link", { name: "Prova prototypen" });
+        await expect(link).toHaveAttribute("href", prototypePage(idea));
+        await expect(page.getByRole("main")).toContainText(prototype);
+      });
+    } else {
+      test(`${idea.name} har ingen prototyp`, async ({ page }) => {
+        await page.goto(ideaPage(idea));
+        await expect(
+          page.getByRole("main").getByRole("link", { name: "Prova prototypen" }),
+        ).toHaveCount(0);
+        const response = await page.goto(prototypePage(idea));
+        expect(response?.status()).toBe(404);
       });
     }
   }

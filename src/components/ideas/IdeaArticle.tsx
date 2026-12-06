@@ -19,6 +19,14 @@ export default function IdeaArticle({ idea }: { idea: IdeaPage }) {
         <p className={styles.label}>{text.eyebrow}</p>
         <h1 className={styles.heading}>{idea.name}</h1>
         <p className={styles.text}>{idea.sentence}</p>
+        {idea.prototype && (
+          <p className={styles.prototype}>
+            <SiteLink href={idea.prototype.href} className={shared.go}>
+              {text.prototype} <span aria-hidden="true">→</span>
+            </SiteLink>
+            <span className={styles.prototypeText}>{idea.prototype.text}</span>
+          </p>
+        )}
       </header>
 
       <div className={styles.parts}>

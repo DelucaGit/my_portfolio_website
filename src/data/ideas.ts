@@ -19,6 +19,12 @@ export type Idea = {
   steps?: IdeaSteps;
   why: string;
   how: string;
+  /**
+   * The idea has a prototype at /ideer/<slug>/prototyp/: one sentence that
+   * says what it shows, under the link on the idea page. The prototype itself
+   * is a component, listed by slug in src/components/ideas/prototypes.tsx.
+   */
+  prototype?: string;
   becameProject?: never;
 };
 
@@ -89,5 +95,29 @@ export const ideas = defineIdeas([
     },
     why: "Jag jobbar som väktare och har jobbat som värdetransportör. Schemat för nästa månad ska komma senast sex dagar före månadsskiftet. Ibland kommer det tidigare, och då känns det sent de månader det kommer först vid gränsen. När kollegor frågade varför det tar tid berättade min chef att kontoret har ungefär 1 500 timmar i månaden att dela ut. De fördelas för hand, med hänsyn till avtal, ledigheter och kompetens. Jag tror att det mesta av det arbetet följer regler som ett program kan följa. Då kan schemat komma tidigare, och schemaläggaren kan lägga sin tid på undantagen i stället för på grunden.",
     how: "Gränssnittet byggs i Next.js och en backend i Java. Scheman, avtal och ledigheter sparas i en databas, eftersom varje månad bygger på den förra. Själva fördelningen vill jag inte skriva från grunden. Det finns färdiga lösare för den här sortens problem, där man beskriver reglerna och låter lösaren leta efter det bästa schemat. Det svåra är att reglerna drar åt olika håll. Samma person ska helst ha samma pass, men luckor måste täckas, och vilan mellan passen får aldrig bli för kort. Därför börjar jag med att utforska Timefold, en lösare i Java som är gjord för personalscheman, och jämföra den med Googles OR-Tools. Sedan bygger jag det minsta som fungerar: ett väktarkontor och en månad, där heltidarnas pass redan ligger fast och resten antingen delas ut eller markeras som obemannade.",
+  },
+  {
+    slug: "codepump",
+    name: "CodePump",
+    sentence:
+      "Ett gym för att koda, där jag tränar två pass i veckan utan AI för att hålla mina kodmuskler i gång.",
+    what: "CodePump är ett gym där jag tränar på att koda själv. Ett pass följer en fast ordning och har en timer. Jag värmer upp genom att läsa kod och säga vad den returnerar. Sedan gör jag några set med små uppgifter som jag skriver från en tom fil, tar mig an ett större problem och ser till sist hur passet gick. Uppgifterna kommer från Exercism och har färdiga tester, så det är alltid testerna som rättar, aldrig en AI. Jag tränar i JavaScript, TypeScript och Java. Kör jag fast kan jag ge upp och läsa en exempellösning i stället. Gymmet sparar varje pass och ger mig svårare uppgifter när de lätta går igenom, som att lägga på vikt.",
+    steps: {
+      caption: "Ordningen i ett pass",
+      steps: [
+        { name: "Uppvärmning", text: "läs kod och säg vad den returnerar" },
+        { name: "Set", text: "små uppgifter från en tom fil" },
+        { name: "Huvudlyft", text: "ett större problem att bryta ner" },
+        { name: "Nedvarvning", text: "se hur passet gick" },
+      ],
+      exception: {
+        name: "Ge upp",
+        text: "exempellösningen visas, att läsa och jämföra med",
+      },
+    },
+    why: "AI:n skriver mycket av koden åt mig nu, och jag märker att mina egna kodmuskler blir svagare. Ofta går jag in och läser kod och förstår inte vad som står. Ibland vill jag säga till AI:n vad den ska göra, men vet inte själv hur det ska göras. Då kan jag varken styra AI:n eller granska det den skriver. Man går till gymmet två gånger i veckan för att hålla kroppen stark, och jag vill ha ett ställe där jag tränar på att skriva kod, lösa problem och läsa kod på samma sätt, med AI:n utanför dörren.",
+    how: "CodePump körs på min egen dator. Då behövs inget konto och ingen server som kör kod som någon annan har skrivit. Gränssnittet byggs i Next.js, med en kodeditor utan AI-förslag, och en backend kör Exercisms tester mot min lösning. Exercisms uppgifter, tester och exempellösningar ligger öppet under MIT-licens. Passen sparas i en liten SQLite-databas på datorn, eftersom varje pass bygger på det förra. Det svåra är att köra testerna pålitligt i tre språk, särskilt i Java, där min kod först måste kompileras och resultatet av JUnit-testerna läsas av. Jag börjar ändå med det minsta som fungerar: ett helt pass i JavaScript, från uppvärmning till nedvarvning, för att se om passet känns rätt att träna i. Sedan lägger jag till Java och TypeScript, träningsloggen och progressionen.",
+    prototype:
+      "Ett pass i JavaScript, från uppvärmning till nedvarvning. Testerna körs på riktigt i din webbläsare, och koden skickas ingenstans.",
   },
 ]);

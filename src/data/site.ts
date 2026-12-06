@@ -535,6 +535,12 @@ POST /api/posts/7/comments 201`,
       why: "Varför jag vill bygga det",
       how: "Hur jag tänker bygga det",
     },
+    prototype: "Prova prototypen",
+  },
+  /** Texts around an idea's prototype. The prototype itself is a component. */
+  ideaPrototypePage: {
+    eyebrow: "Prototyp",
+    back: "Tillbaka till idén",
   },
   ideaForward: {
     eyebrow: "Idé",

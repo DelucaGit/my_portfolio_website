@@ -18,8 +18,27 @@ export type IdeaPart = {
   steps?: IdeaSteps;
 };
 
+/** A link from an idea page to the idea's prototype. */
+export type IdeaPrototypeLink = {
+  href: string;
+  /** One sentence that says what the prototype shows. */
+  text: string;
+};
+
 export type IdeaPage = IdeaView & {
   parts: IdeaPart[];
+  prototype?: IdeaPrototypeLink;
+};
+
+/** What the prototype page of an idea shows around the prototype itself. */
+export type IdeaPrototypePage = {
+  slug: string;
+  name: string;
+  /** One sentence that says what the prototype shows. */
+  text: string;
+  href: string;
+  /** The idea page, to go back to. */
+  ideaHref: string;
 };
 
 export type IdeaForward = {
@@ -52,6 +71,10 @@ function toIdeaView(idea: IdeaData): IdeaView {
   };
 }
 
+function prototypeHref(idea: IdeaData): string {
+  return `/ideer/${idea.slug}/prototyp`;
+}
+
 function toIdeaPage(idea: IdeaData): IdeaPage {
   const { parts } = site.ideaPage;
   return {
@@ -61,6 +84,9 @@ function toIdeaPage(idea: IdeaData): IdeaPage {
       { heading: parts.why, text: idea.why },
       { heading: parts.how, text: idea.how },
     ],
+    ...(idea.prototype
+      ? { prototype: { href: prototypeHref(idea), text: idea.prototype } }
+      : {}),
   };
 }
 
@@ -84,4 +110,23 @@ export function getIdeaForward(slug: string): IdeaForward | undefined {
   if (!projectSlug) return undefined;
   const project = getProject(projectSlug);
   return { name: project.name, href: `${project.caseHref}/` };
+}
+
+/** The ideas that have a prototype page, by slug. */
+export function getPrototypeAddresses(): string[] {
+  return openIdeas.filter((idea) => idea.prototype).map((idea) => idea.slug);
+}
+
+export function getIdeaPrototypePage(
+  slug: string,
+): IdeaPrototypePage | undefined {
+  const idea = openIdeas.find((candidate) => candidate.slug === slug);
+  if (!idea?.prototype) return undefined;
+  return {
+    slug: idea.slug,
+    name: idea.name,
+    text: idea.prototype,
+    href: prototypeHref(idea),
+    ideaHref: toIdeaView(idea).href,
+  };
 }

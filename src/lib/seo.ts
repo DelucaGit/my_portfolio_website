@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { site } from "@/data/site";
-import type { IdeaForward, IdeaPage } from "@/lib/ideas";
+import type {
+  IdeaForward,
+  IdeaPage,
+  IdeaPrototypePage,
+} from "@/lib/ideas";
 import type { CasePage } from "@/lib/projects";
 import type { Service } from "@/data/services";
 
@@ -108,6 +112,21 @@ export function getIdeaMetadata(idea: IdeaPage): Metadata {
     title,
     description,
     openGraph: { title, description, url: href, type: "article" },
+    twitter: { card: "summary", title, description },
+    alternates: { canonical: href },
+  };
+}
+
+export function getIdeaPrototypeMetadata(
+  prototype: IdeaPrototypePage,
+): Metadata {
+  const title = `${site.ideaPrototypePage.eyebrow}: ${prototype.name}`;
+  const { text: description, href } = prototype;
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: href, type: "website" },
     twitter: { card: "summary", title, description },
     alternates: { canonical: href },
   };
