@@ -28,14 +28,14 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # The token is the workflow's own (PICTURE_CHECK_TOKEN), not
-      # GITHUB_TOKEN: pull requests opened with GITHUB_TOKEN start no
-      # workflows, and the pull request checks must run on this one.
+      # The checkout keeps no credentials in .git/config, so npm ci, the
+      # Playwright install and the check (which runs the customers' sites in
+      # a browser) never see a token.
       - name: Checkout main
         uses: actions/checkout@v4
         with:
           ref: main
-          token: ${{ secrets.PICTURE_CHECK_TOKEN }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -52,6 +52,11 @@ jobs:
       - name: Check which sites have changed
         run: npm run refresh:pictures -- --check --report picture-check.json
 
+      # The token is the workflow's own (PICTURE_CHECK_TOKEN), not
+      # GITHUB_TOKEN: pull requests opened with GITHUB_TOKEN start no
+      # workflows, and the pull request checks must run on this one. Only
+      # this step gets it: gh reads GH_TOKEN, and the script hands it to git
+      # for the push alone (scripts/propose-pictures.mts, remoteGit).
       - name: Propose new pictures
         run: npm run propose:pictures -- --report picture-check.json
         env:

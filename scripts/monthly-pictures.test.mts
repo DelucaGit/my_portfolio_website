@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import type { Project } from "../src/data/projects.ts";
 import type {
   CheckedFilm,
@@ -9,6 +10,7 @@ import type {
 import {
   proposeNewPictures,
   type PictureGit,
+  type OpenIssue,
   type PictureGitHub,
   type ProposalOptions,
 } from "./monthly-pictures.mts";
@@ -80,21 +82,25 @@ type Asked = string[];
 
 /**
  * A GitHub with the given open pull requests and issues, that hands out
- * numbers.
+ * numbers. `failPullRequest` makes creating the pull request fail.
  */
 function fakeGitHub(
   asked: Asked,
   open: { number: number; headRefName: string; url: string }[] = [],
-  openIssues: { number: number; title: string; url: string }[] = [],
+  openIssues: OpenIssue[] = [],
+  { failPullRequest = false } = {},
 ): PictureGitHub & {
   issues: Parameters<PictureGitHub["createIssue"]>[0][];
   pullRequests: Parameters<PictureGitHub["createPullRequest"]>[0][];
+  closed: { issue: number; comment: string }[];
 } {
   const issues: Parameters<PictureGitHub["createIssue"]>[0][] = [];
   const pullRequests: Parameters<PictureGitHub["createPullRequest"]>[0][] = [];
+  const closed: { issue: number; comment: string }[] = [];
   return {
     issues,
     pullRequests,
+    closed,
     async openPullRequests() {
       asked.push("list open pull requests");
       return open;
@@ -110,32 +116,72 @@ function fakeGitHub(
     },
     async createPullRequest(pullRequest) {
       asked.push("create pull request");
+      if (failPullRequest) throw new Error("GitHub said no");
       pullRequests.push(pullRequest);
       return "https://github.com/owner/repo/pull/302";
+    },
+    async closeIssue(issue, comment) {
+      asked.push(`close issue #${issue}`);
+      closed.push({ issue, comment });
     },
   };
 }
 
+/** A small picture of one colour. */
+const plain = (colour: string) =>
+  sharp({ create: { width: 8, height: 8, channels: 3, background: colour } })
+    .png()
+    .toBuffer();
+const WHITE = await plain("#ffffff");
+const BLACK = await plain("#000000");
+
 /**
  * A git whose working tree, after a retake, has changed the given files,
- * on a main at commit "base".
+ * on a main at commit "base". Every picture is white at main and black in
+ * the working tree, except those in `unchangedByRetake`, which the retake
+ * left looking as they do at main. `onOrigin` are the branches already
+ * pushed; `failPush` makes the push fail.
  */
 function fakeGit(
   asked: Asked,
   changedFiles: string[],
-): PictureGit & { commits: { branch: string; message: string }[] } {
-  const commits: { branch: string; message: string }[] = [];
+  {
+    onOrigin = [] as string[],
+    failPush = false,
+    unchangedByRetake = [] as string[],
+  } = {},
+): PictureGit & {
+  commits: { branch: string; message: string; files: string[] }[];
+  restored: string[];
+} {
+  const commits: { branch: string; message: string; files: string[] }[] = [];
+  const restored: string[] = [];
   return {
     commits,
+    restored,
     async baseSha() {
       return "base";
     },
     async changedFiles() {
       return changedFiles;
     },
-    async commitAndPush(branch, message) {
+    async committedFile() {
+      return WHITE;
+    },
+    async workingFile(path) {
+      return unchangedByRetake.includes(path) ? WHITE : BLACK;
+    },
+    async restore(files) {
+      asked.push(`restore ${files.join(" ")}`);
+      restored.push(...files);
+    },
+    async branchExists(branch) {
+      return onOrigin.includes(branch);
+    },
+    async commitAndPush(branch, message, files) {
       asked.push(`commit and push ${branch}`);
-      commits.push({ branch, message });
+      if (failPush) throw new Error("the push was refused");
+      commits.push({ branch, message, files });
       return "after";
     },
   };
@@ -230,11 +276,13 @@ test("with changed projects, it retakes only them, then opens an issue and a pul
     issue: 301,
     pullRequest: "https://github.com/owner/repo/pull/302",
   });
+  // The branch is pushed before the issue exists: a failed push leaves no
+  // issue behind.
   assert.deepEqual(asked, [
     "list open pull requests",
     "retake ny",
-    "create issue",
     "commit and push pictures/2026-12-01",
+    "create issue",
     "create pull request",
   ]);
   assert.deepEqual(github.issues[0].labels, ["ready-for-human"]);
@@ -242,7 +290,158 @@ test("with changed projects, it retakes only them, then opens an issue and a pul
   assert.equal(pullRequest.head, "pictures/2026-12-01");
   assert.equal(pullRequest.base, "main");
   assert.match(pullRequest.body, /^Closes #301\.$/m);
-  assert.match(git.commits[0].message, /Refs #301/);
+  assert.doesNotMatch(git.commits[0].message, /#/);
+});
+
+test("a project whose retaken picture no longer differs from today's is left out, and its retaken files are put back", async () => {
+  // The check's two shots differed, but the retake, a third shot, caught
+  // the site looking as it does in today's picture (a slideshow, say).
+  const asked: Asked = [];
+  const github = fakeGitHub(asked);
+  const git = fakeGit(
+    asked,
+    [
+      "public/projects/ny/hero-viewport.png",
+      "public/previews/ny.webp",
+      "public/projects/rullar/hero-viewport.png",
+      "public/previews/rullar.webp",
+      "public/previews/rullar-sm.webp",
+    ],
+    { unchangedByRetake: ["public/projects/rullar/hero-viewport.png"] },
+  );
+
+  await proposeNewPictures(
+    options(asked, {
+      projects: [
+        project("ny", { name: "Ny" }),
+        project("rullar", { name: "Rullar" }),
+      ],
+      report: report([changed("ny"), changed("rullar")]),
+      github,
+      git,
+    }),
+  );
+
+  assert.deepEqual(git.restored, [
+    "public/projects/rullar/hero-viewport.png",
+    "public/previews/rullar.webp",
+    "public/previews/rullar-sm.webp",
+  ]);
+  assert.deepEqual(git.commits[0].files, [
+    "public/projects/ny/hero-viewport.png",
+    "public/previews/ny.webp",
+  ]);
+  assert.doesNotMatch(github.pullRequests[0].body, /### Rullar/);
+
+  // With every retake back to today's picture, nothing is created.
+  const none: Asked = [];
+  const nothing = await proposeNewPictures(
+    options(none, {
+      projects: [project("rullar")],
+      report: report([changed("rullar")]),
+      git: fakeGit(none, ["public/projects/rullar/hero-viewport.png"], {
+        unchangedByRetake: ["public/projects/rullar/hero-viewport.png"],
+      }),
+    }),
+  );
+  assert.deepEqual(nothing, {
+    created: false,
+    reason: "The retake changed no picture.",
+  });
+  assert.deepEqual(none, [
+    "list open pull requests",
+    "retake rullar",
+    "restore public/projects/rullar/hero-viewport.png",
+  ]);
+});
+
+test("only the proposed projects' picture files are committed", async () => {
+  const asked: Asked = [];
+  const git = fakeGit(asked, [
+    "public/projects/ny/hero-viewport.png",
+    "public/previews/ny.webp",
+    "public/previews/ny-sm.webp",
+    "public/previews/nere.webp",
+    "public/something-else.txt",
+  ]);
+
+  await proposeNewPictures(
+    options(asked, {
+      projects: [project("ny"), project("nere")],
+      report: report([changed("ny"), changed("nere")]),
+      git,
+    }),
+  );
+
+  assert.deepEqual(git.commits[0].files, [
+    "public/projects/ny/hero-viewport.png",
+    "public/previews/ny.webp",
+    "public/previews/ny-sm.webp",
+  ]);
+});
+
+test("when the day's branch is already on origin, the pictures go on the next free name", async () => {
+  // A second run on the same day, after the first one's pull request was
+  // closed: its branch is still there.
+  const asked: Asked = [];
+  const github = fakeGitHub(asked);
+
+  await proposeNewPictures(
+    options(asked, {
+      projects: [project("ny")],
+      report: report([changed("ny")]),
+      github,
+      git: fakeGit(asked, ["public/projects/ny/hero-viewport.png"], {
+        onOrigin: ["pictures/2026-12-01", "pictures/2026-12-01-2"],
+      }),
+    }),
+  );
+
+  assert.ok(asked.includes("commit and push pictures/2026-12-01-3"), asked.join());
+  assert.equal(github.pullRequests[0].head, "pictures/2026-12-01-3");
+});
+
+test("when the push fails, no issue is left behind", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked);
+
+  await assert.rejects(
+    proposeNewPictures(
+      options(asked, {
+        projects: [project("ny")],
+        report: report([changed("ny")]),
+        github,
+        git: fakeGit(asked, ["public/projects/ny/hero-viewport.png"], {
+          failPush: true,
+        }),
+      }),
+    ),
+    /the push was refused/,
+  );
+  assert.deepEqual(github.issues, []);
+});
+
+test("when the pull request cannot be opened, the new issue is closed again with a comment", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked, [], [], { failPullRequest: true });
+
+  await assert.rejects(
+    proposeNewPictures(
+      options(asked, {
+        projects: [project("ny")],
+        report: report([changed("ny")]),
+        github,
+        git: fakeGit(asked, ["public/projects/ny/hero-viewport.png"]),
+      }),
+    ),
+    /GitHub said no/,
+  );
+  assert.deepEqual(asked.slice(-3), [
+    "create issue",
+    "create pull request",
+    "close issue #301",
+  ]);
+  assert.match(github.closed[0].comment, /pictures\/2026-12-01/);
 });
 
 test("the pull request shows each picture before (on main) and after (on its own commit)", async () => {
@@ -473,11 +672,13 @@ test("with only films changed, while an earlier film issue is still open, nothin
         asked,
         [],
         [
-          { number: 40, title: "Some other work", url: "u40" },
+          { number: 40, title: "Some other work", url: "u40", body: "" },
           {
             number: 41,
             title: "Record the walkthrough films of A and B again: their sites have changed",
             url: "https://github.com/owner/repo/issues/41",
+            // An issue from before the marker: it holds back every film.
+            body: "Record them again.",
           },
         ],
       ),
@@ -509,14 +710,84 @@ test("while a picture pull request is open, changed films create nothing either"
   assert.deepEqual(asked, ["list open pull requests"]);
 });
 
-test("with pictures and films changed, one issue lists both and the pull request asks for the film on its branch", async () => {
+test("a film-only issue names its films' slugs in a marker the next run reads", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked);
+
+  await proposeNewPictures(
+    options(asked, {
+      projects: [project("film", { name: "FC Växjö" }), project("andra")],
+      report: report([], [staleFilm("film"), staleFilm("andra")]),
+      github,
+    }),
+  );
+
+  assert.ok(
+    github.issues[0].body.includes("<!-- picture-check-films: film andra -->"),
+    github.issues[0].body,
+  );
+});
+
+test("while a film-only issue is open, its films are left out of a new picture proposal", async () => {
   const asked: Asked = [];
   const github = fakeGitHub(asked, [], [
     {
       number: 41,
       title: "Record the walkthrough film of Film again: its site has changed",
       url: "u41",
+      body: "Record it.\n\n<!-- picture-check-films: film -->\n",
     },
+  ]);
+
+  await proposeNewPictures(
+    options(asked, {
+      projects: [
+        project("ny", { name: "Ny" }),
+        project("film", { name: "Film" }),
+        project("annan", { name: "Annan" }),
+      ],
+      report: report([changed("ny")], [staleFilm("film"), staleFilm("annan")]),
+      github,
+      git: fakeGit(asked, ["public/projects/ny/hero-viewport.png"]),
+    }),
+  );
+
+  const [issue] = github.issues;
+  assert.doesNotMatch(issue.body, /record:walkthrough -- film`/);
+  assert.match(issue.body, /record:walkthrough -- annan`/);
+  assert.doesNotMatch(github.pullRequests[0].body, /record:walkthrough -- film`/);
+});
+
+test("while a film-only issue is open, a film it does not name still gets a new issue", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked, [], [
+    {
+      number: 41,
+      title: "Record the walkthrough film of Film again: its site has changed",
+      url: "u41",
+      body: "<!-- picture-check-films: film -->",
+    },
+  ]);
+
+  const outcome = await proposeNewPictures(
+    options(asked, {
+      projects: [project("film", { name: "Film" }), project("annan", { name: "Annan" })],
+      report: report([], [staleFilm("film"), staleFilm("annan")]),
+      github,
+    }),
+  );
+
+  assert.deepEqual(outcome, { created: true, issue: 301 });
+  assert.equal(
+    github.issues[0].title,
+    "Record the walkthrough film of Annan again: its site has changed",
+  );
+});
+
+test("with pictures and films changed, one issue lists both and the pull request asks for the film on its branch", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked, [], [
+    { number: 40, title: "Some other work", url: "u40", body: "" },
   ]);
 
   const outcome = await proposeNewPictures(
@@ -535,9 +806,10 @@ test("with pictures and films changed, one issue lists both and the pull request
   });
   assert.deepEqual(asked, [
     "list open pull requests",
+    "list open issues",
     "retake ny",
-    "create issue",
     "commit and push pictures/2026-12-01",
+    "create issue",
     "create pull request",
   ]);
   const [issue] = github.issues;
@@ -574,8 +846,8 @@ test("when the retake changes no picture, changed films still get their issue al
   assert.deepEqual(outcome, { created: true, issue: 301 });
   assert.deepEqual(asked, [
     "list open pull requests",
-    "retake nere",
     "list open issues",
+    "retake nere",
     "create issue",
   ]);
   assert.match(github.issues[0].title, /^Record the walkthrough film of Film/);

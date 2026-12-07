@@ -11,9 +11,11 @@
 //
 // For real it needs `gh` and `git`, GH_TOKEN set to a token that can write
 // contents, issues and pull requests (PICTURE_CHECK_TOKEN in the workflow),
-// and a checkout of main that git can push from. It retakes pictures with
-// npm run refresh:pictures, commits them on a new pictures/<date> branch
-// and never on main.
+// and a checkout of main. git pushes with GH_TOKEN too, so the checkout
+// needs no stored credentials. It retakes pictures with npm run
+// refresh:pictures, commits only the proposed pictures on a new
+// pictures/<date> branch (pictures/<date>-2 and on when that is taken) and
+// never on main.
 //
 // --dry-run asks nothing of GitHub and changes nothing: it prints the issue
 // and pull request it would create for the report's changed projects and
@@ -22,7 +24,7 @@
 // What it decides, and the texts it writes, live in
 // scripts/monthly-pictures.mts. Needs Node 22.18 or newer.
 import { execFile } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { parseArgs } from "node:util";
@@ -84,9 +86,20 @@ const realGitHub: PictureGitHub = {
       "--limit",
       "500",
       "--json",
-      "number,title,url",
+      "number,title,url,body",
     ]);
     return JSON.parse(list);
+  },
+  async closeIssue(issue, comment) {
+    await output("gh", [
+      "issue",
+      "close",
+      String(issue),
+      "--reason",
+      "not planned",
+      "--comment",
+      comment,
+    ]);
   },
   async createIssue({ title, body, labels }) {
     const url = await output(
@@ -124,6 +137,26 @@ const realGitHub: PictureGitHub = {
   },
 };
 
+/**
+ * Runs git with GH_TOKEN as its GitHub credentials, for the commands that
+ * talk to origin. The workflow's checkout keeps no credentials, so the
+ * token reaches git only here, in this step, and never sits in .git/config.
+ * Passed through git's GIT_CONFIG_* variables, it shows in no command line.
+ * Without GH_TOKEN, git uses whatever credentials it has.
+ */
+function remoteGit(args: string[]) {
+  const token = process.env.GH_TOKEN;
+  const env = token
+    ? {
+        ...process.env,
+        GIT_CONFIG_COUNT: "1",
+        GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
+        GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString("base64")}`,
+      }
+    : process.env;
+  return run("git", args, { cwd: ROOT, env });
+}
+
 const realGit: PictureGit = {
   baseSha: () => output("git", ["rev-parse", "HEAD"]),
   async changedFiles() {
@@ -140,9 +173,41 @@ const realGit: PictureGit = {
       .filter(Boolean)
       .map((line) => line.slice(3));
   },
-  async commitAndPush(branch, message) {
+  async committedFile(path) {
+    const { stdout } = await run("git", ["show", `HEAD:${path}`], {
+      cwd: ROOT,
+      encoding: "buffer",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    return stdout;
+  },
+  workingFile: (path) => readFile(resolve(ROOT, path)),
+  async restore(files) {
+    for (const file of files) {
+      // A file the retake added, not at HEAD, is removed instead.
+      const atHead = await run("git", ["cat-file", "-e", `HEAD:${file}`], {
+        cwd: ROOT,
+      }).then(
+        () => true,
+        () => false,
+      );
+      if (atHead) await output("git", ["checkout", "HEAD", "--", file]);
+      else await rm(resolve(ROOT, file), { force: true });
+    }
+  },
+  async branchExists(branch) {
+    try {
+      await remoteGit(["ls-remote", "--exit-code", "--heads", "origin", branch]);
+      return true;
+    } catch (error) {
+      // --exit-code: 2 means no such branch; anything else is a failure.
+      if ((error as { code?: number }).code === 2) return false;
+      throw error;
+    }
+  },
+  async commitAndPush(branch, message, files) {
     await output("git", ["switch", "--create", branch]);
-    await output("git", ["add", "--", "public"]);
+    await output("git", ["add", "--", ...files]);
     await output(
       "git",
       [
@@ -156,16 +221,19 @@ const realGit: PictureGit = {
       ],
       message,
     );
-    await output("git", ["push", "origin", `HEAD:refs/heads/${branch}`]);
+    await remoteGit(["push", "origin", `HEAD:refs/heads/${branch}`]);
     return output("git", ["rev-parse", "HEAD"]);
   },
 };
 
 async function realRetake(slugs: string[]) {
+  // The browser that shoots the customers' sites never needs the token.
+  const env = { ...process.env };
+  delete env.GH_TOKEN;
   const { stdout } = await run(
     process.execPath,
     [resolve(ROOT, "scripts/refresh-pictures.mts"), ...slugs],
-    { cwd: ROOT, maxBuffer: 16 * 1024 * 1024 },
+    { cwd: ROOT, env, maxBuffer: 16 * 1024 * 1024 },
   );
   console.log(stdout.trim());
 }
@@ -191,9 +259,22 @@ function dryRunAdapters(report: PictureCheckReport) {
       print(`Pull request (${head} into ${base})`, `${title}\n\n${body}`);
       return "(dry run: no pull request)";
     },
+    async closeIssue(issue, comment) {
+      print(`Close issue #${issue}`, comment);
+    },
   };
   const git: PictureGit = {
     baseSha: realGit.baseSha,
+    // Nothing was retaken: today's picture stands for both, and
+    // changedShare below takes every retaken picture as changed.
+    committedFile: realGit.committedFile,
+    workingFile: realGit.committedFile,
+    async restore(files) {
+      console.log(`Dry run: would put back ${files.join(", ")}.`);
+    },
+    async branchExists() {
+      return false;
+    },
     // As if the retake had changed every changed project's pictures.
     async changedFiles() {
       return report.projects.flatMap((checked) =>
@@ -206,15 +287,19 @@ function dryRunAdapters(report: PictureCheckReport) {
           : [],
       );
     },
-    async commitAndPush(branch, message) {
-      print(`Commit on ${branch}`, message);
+    async commitAndPush(branch, message, files) {
+      print(
+        `Commit on ${branch}`,
+        `${message}\n\nFiles:\n${files.map((file) => `  ${file}`).join("\n")}`,
+      );
       return "AFTER_COMMIT_SHA";
     },
   };
   const retake = async (slugs: string[]) => {
     console.log(`Dry run: would retake ${slugs.join(", ")}.`);
   };
-  return { github, git, retake };
+  const changedShare = async () => 1;
+  return { github, git, retake, changedShare };
 }
 
 try {

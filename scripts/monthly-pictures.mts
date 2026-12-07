@@ -5,13 +5,20 @@
 // open, it creates nothing. It never commits to main: the owner merges.
 // Walkthrough films whose start page has changed are only listed in the
 // issue, with the command to record them again; with only films changed,
-// the issue comes alone, unless an earlier film issue is still open.
+// the issue comes alone. A film an open film-only issue already asks for
+// is left out of every new issue and pull request.
+//
+// The order guards against half-done runs: the retaken pictures are
+// compared once more with today's (the retake is a third shot), the branch
+// is pushed before the issue exists, and the issue is closed again when the
+// pull request cannot be opened.
 //
 // It reaches GitHub, git and the browser only through the adapters it is
 // given: scripts/propose-pictures.mts gives it the real ones (or, with
 // --dry-run, ones that only print), the tests made-up ones.
 import type { Project } from "../src/data/projects.ts";
 import type { PictureCheckReport } from "./picture-check-report.mts";
+import { changedShare } from "./picture-difference.mts";
 
 /** Every branch the monthly picture check opens starts with this. */
 export const PICTURE_BRANCH_PREFIX = "pictures/";
@@ -32,7 +39,33 @@ export type OpenPullRequest = {
  */
 export const FILM_ISSUE_TITLE_PREFIX = "Record the walkthrough film";
 
-export type OpenIssue = { number: number; title: string; url: string };
+export type OpenIssue = {
+  number: number;
+  title: string;
+  url: string;
+  body: string;
+};
+
+/**
+ * The hidden line a film-only issue's body ends with, naming its films by
+ * slug: `<!-- picture-check-films: fcvaxjo-reborn shanasheel -->`. The
+ * title names projects, which can be renamed; the slugs stay.
+ */
+const FILM_MARKER = /<!-- picture-check-films:([^>]*?)-->/;
+
+function filmMarker(slugs: string[]) {
+  return `<!-- picture-check-films: ${slugs.join(" ")} -->`;
+}
+
+/**
+ * The slugs a film-only issue names, or undefined for one without the
+ * marker (written by hand, or before the marker): it counts as asking for
+ * every film.
+ */
+function filmsOf(issue: OpenIssue) {
+  const marker = issue.body?.match(FILM_MARKER);
+  return marker ? marker[1].trim().split(/\s+/).filter(Boolean) : undefined;
+}
 
 /** What the run asks of GitHub. */
 export type PictureGitHub = {
@@ -51,6 +84,8 @@ export type PictureGitHub = {
     head: string;
     base: string;
   }): Promise<string>;
+  /** Closes an issue, with a comment saying why */
+  closeIssue(issue: number, comment: string): Promise<void>;
 };
 
 /** What the run asks of the repository it runs in, checked out at main. */
@@ -59,8 +94,23 @@ export type PictureGit = {
   baseSha(): Promise<string>;
   /** The files the retake changed, relative to the repository's root */
   changedFiles(): Promise<string[]>;
-  /** Commits every change on a new branch, pushes it, returns the commit */
-  commitAndPush(branch: string, message: string): Promise<string>;
+  /** A file as it is at main's commit (HEAD) */
+  committedFile(path: string): Promise<Buffer>;
+  /** A file as it is in the working tree, after the retake */
+  workingFile(path: string): Promise<Buffer>;
+  /** Puts these files back as they are at main's commit */
+  restore(files: string[]): Promise<void>;
+  /** Whether origin already has a branch of this name */
+  branchExists(branch: string): Promise<boolean>;
+  /**
+   * Commits only these files on a new branch, pushes it, returns the
+   * commit
+   */
+  commitAndPush(
+    branch: string,
+    message: string,
+    files: string[],
+  ): Promise<string>;
 };
 
 export type ProposalOptions = {
@@ -72,6 +122,11 @@ export type ProposalOptions = {
   git: PictureGit;
   /** Retakes the pictures of these projects (npm run refresh:pictures) */
   retake: (slugs: string[]) => Promise<void>;
+  /**
+   * The share of changed pixels between two pictures; defaults to the
+   * picture check's own (scripts/picture-difference.mts)
+   */
+  changedShare?: (before: Buffer, after: Buffer) => Promise<number>;
   /** Where the outcome is printed; defaults to the real console */
   console?: Pick<Console, "log">;
 };
@@ -105,7 +160,7 @@ export async function proposeNewPictures(
   const changed = report.projects.flatMap((checked) =>
     checked.status === "changed" ? [checked] : [],
   );
-  const films = report.films.flatMap((checked) =>
+  const changedFilms = report.films.flatMap((checked) =>
     checked.status === "changed"
       ? [
           {
@@ -118,25 +173,58 @@ export async function proposeNewPictures(
         ]
       : [],
   );
-  if (changed.length === 0 && films.length === 0) {
+  if (changed.length === 0 && changedFilms.length === 0) {
     return nothing("No project's site has changed its look.");
   }
 
+  // A film an open film-only issue already asks for is not asked for again,
+  // in a film-only issue or in a picture proposal.
+  const filmIssues =
+    changedFilms.length > 0
+      ? (await github.openIssues()).filter((issue) =>
+          issue.title.startsWith(FILM_ISSUE_TITLE_PREFIX),
+        )
+      : [];
+  const films = changedFilms.filter(
+    ({ slug }) => !filmIssues.some((issue) => filmsOf(issue)?.includes(slug) ?? true),
+  );
+  if (changed.length === 0 && films.length === 0) {
+    return nothing(
+      `An issue about walkthrough films is still open: ${filmIssues[0].url}`,
+    );
+  }
+
   let files: string[] = [];
-  let proposed: PictureProposal["projects"] = [];
+  const proposed: PictureProposal["projects"] = [];
   if (changed.length > 0) {
     await options.retake(changed.map((checked) => checked.slug));
-    // A site that answered the check may not answer the retake: only the
-    // projects whose main picture really changed are proposed.
+    // A site that answered the check may not answer the retake, and the
+    // retake is a third shot that may have caught the site looking as it
+    // does in today's picture: only the projects whose retaken main picture
+    // still differs from today's by the threshold are proposed.
     files = await options.git.changedFiles();
-    proposed = changed.flatMap((checked) => {
+    const compare = options.changedShare ?? changedShare;
+    for (const checked of changed) {
       const project = options.projects.find(
         (candidate) => candidate.slug === checked.slug,
       );
-      return project && files.includes(checked.picture)
-        ? [{ project, picture: checked.picture, share: checked.changedShare }]
-        : [];
-    });
+      if (!project || !files.includes(checked.picture)) continue;
+      const share = await compare(
+        await options.git.committedFile(checked.picture),
+        await options.git.workingFile(checked.picture),
+      );
+      if (share >= report.threshold) {
+        proposed.push({ project, picture: checked.picture, share: checked.changedShare });
+      }
+    }
+    const putBack = files.filter((file) =>
+      changed.some(
+        (checked) =>
+          isPictureOf(file, checked.slug) &&
+          !proposed.some(({ project }) => project.slug === checked.slug),
+      ),
+    );
+    if (putBack.length > 0) await options.git.restore(putBack);
   }
   if (proposed.length === 0 && films.length === 0) {
     return nothing("The retake changed no picture.");
@@ -165,14 +253,6 @@ export async function proposeNewPictures(
   };
 
   if (proposed.length === 0) {
-    const openFilmIssue = (await github.openIssues()).find((issue) =>
-      issue.title.startsWith(FILM_ISSUE_TITLE_PREFIX),
-    );
-    if (openFilmIssue) {
-      return nothing(
-        `An issue about walkthrough films is still open: ${openFilmIssue.url}`,
-      );
-    }
     const issue = await github.createIssue({
       ...monthlyIssue(proposal),
       labels: [PICTURE_ISSUE_LABEL],
@@ -181,28 +261,53 @@ export async function proposeNewPictures(
     return { created: true, issue };
   }
 
+  // The branch is pushed before the issue exists, so a push that fails
+  // leaves no issue behind for the next run to repeat.
   const baseSha = await options.git.baseSha();
+  const branch = await freeBranch(options.git, report.checkedAt);
+  const headSha = await options.git.commitAndPush(
+    branch,
+    commitMessage(proposal),
+    proposal.files,
+  );
   const issue = await github.createIssue({
     ...monthlyIssue(proposal),
     labels: [PICTURE_ISSUE_LABEL],
   });
-  const branch = pictureBranch(report.checkedAt);
-  const headSha = await options.git.commitAndPush(
-    branch,
-    commitMessage(proposal, issue),
-  );
-  const pullRequest = await github.createPullRequest({
-    ...picturePullRequest(proposal, {
+  let pullRequest: string;
+  try {
+    pullRequest = await github.createPullRequest({
+      ...picturePullRequest(proposal, {
+        issue,
+        repository: options.repository,
+        baseSha,
+        headSha,
+      }),
+      head: branch,
+      base: "main",
+    });
+  } catch (error) {
+    await github.closeIssue(
       issue,
-      repository: options.repository,
-      baseSha,
-      headSha,
-    }),
-    head: branch,
-    base: "main",
-  });
+      `The monthly picture check could not open the pull request for this issue, so it is closed again. The new pictures are on the branch \`${branch}\`; next month's check tries again.`,
+    );
+    throw error;
+  }
   console.log(`Opened issue #${issue} and ${pullRequest}`);
   return { created: true, issue, pullRequest };
+}
+
+/**
+ * The first branch name not on origin yet: pictures/2026-12-01, then
+ * pictures/2026-12-01-2 and on, for a second run on the same day.
+ */
+async function freeBranch(git: PictureGit, checkedAt: string) {
+  const first = pictureBranch(checkedAt);
+  for (let count = 1; count <= 50; count++) {
+    const branch = count === 1 ? first : `${first}-${count}`;
+    if (!(await git.branchExists(branch))) return branch;
+  }
+  throw new Error(`Every branch from ${first} to ${first}-50 is taken.`);
 }
 
 /** What the monthly check proposes, as the issue and pull request tell it. */
@@ -371,16 +476,17 @@ export function monthlyIssue(proposal: PictureProposal) {
       ...proposal.failed.map(({ slug, reason }) => `> - \`${slug}\`: ${reason}`),
     );
   }
+  if (!pictures) {
+    lines.push("", filmMarker(proposal.films.map(({ slug }) => slug)));
+  }
   return { title, body: `${lines.join("\n")}\n` };
 }
 
-function commitMessage(proposal: PictureProposal, issue: number) {
+function commitMessage(proposal: PictureProposal) {
   return [
     `Show how ${names(proposal)} look today in their pictures`,
     "",
     `The monthly picture check of ${day(proposal.checkedAt)} found that their live sites have changed. The main picture and both previews are retaken with npm run refresh:pictures; the texts are not touched.`,
-    "",
-    `Refs #${issue}`,
   ].join("\n");
 }
 
