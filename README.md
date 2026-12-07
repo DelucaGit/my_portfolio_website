@@ -18,10 +18,11 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run test:e2e:specs -- <specs>` | Runs only the named specs, in Chromium, against the `out/` that is already built |
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
+| `npm run refresh:pictures -- [slug ...]` | Retakes the main picture and the previews of the named projects (or of every project with a live site) from their live sites |
 | `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
-| `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
+| `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites, and made-up shots for the pictures) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
 
-Node 22.18 or newer is needed (`check:sites` and `update:build-log` import TypeScript files directly). The GitHub workflow uses Node 24.
+Node 22.18 or newer is needed (`check:sites`, `update:build-log` and `refresh:pictures` import TypeScript files directly). The GitHub workflow uses Node 24.
 
 ### Filling the build log by hand
 
@@ -140,6 +141,20 @@ The film in the featured card is a recording of the real site, made by a script 
 
 The film is only shown for the featured project. It plays muted and without controls while at least a third of it is on screen. Visitors who ask for reduced motion or save data see the still image.
 
+## Retake a project's pictures
+
+Every project with a live site has a main picture (`image`, also the first picture on its case page) and a preview in two sizes (`public/previews/<slug>.webp`, 1280 x 640, and `<slug>-sm.webp`, 640 x 320). They are screenshots of the customer's site, and they go stale when the site changes. One command takes them again:
+
+1. Playwright's Chromium must be installed: `npx playwright install chromium`.
+2. Run `npm run refresh:pictures -- <slug>` for one project, or `npm run refresh:pictures` for all of them. It writes over the main picture and both previews, with the same file names, sizes and formats as today, so nothing in `src/data/projects.ts` changes. It prints one line per project: retaken, or skipped and why.
+3. Look at the new pictures with `git diff` (or open them) before you commit. `git checkout -- public` takes them back. A new picture can make the picture's alt text or the project's texts wrong; read them again.
+
+How each project is shot is its **capture recipe**, in `scripts/capture-recipes.mts`: which page, the window size, how far down the page, the main picture's size, and what to hide (cookie banners, chat bubbles). Animations are switched off and the command waits for the page, its fonts and its pictures, so an unchanged site gives the same pictures twice in a row. The preview is always the top of the same shot, cut to 2:1.
+
+A project is skipped, and its pictures stay as they are, when it has no live site, when its site has ended (`siteStatus: "ended"`, or `site-check.json` from the link check says so), when the site cannot be reached, or when it has no recipe. Two projects have no recipe on purpose: `fcvaxjo`, whose pictures show the club's old site at the address `fcvaxjo-reborn` now uses, and `uniclean-partners`, whose main picture is a designed mockup and not a screenshot. Case pictures, phone screenshots and walkthrough films are not retaken.
+
+A new project with a live site needs a recipe: `npm run test:scripts` fails until it has one, or until it is listed in `KEPT_AS_THEY_ARE` in the same file. The test also checks that every recipe gives a main picture of the size and format the file has today.
+
 ## Mark a project as ended
 
 When a customer closes their site, the button "Besök sidan" must not lead to a broken page. It is then shown switched off with the text "Kunden har avslutat projektet": on the start page, in the archive and on the project's page.
@@ -182,7 +197,7 @@ The first time: `npx playwright install chromium webkit`.
 
 ### Testing while you work
 
-The whole suite builds the site three times and runs WebKit too: about five minutes alone, and several times that when other checkouts run it at the same time. `npm run test:scripts` needs no build and no browser and is done in under a second: run it on every change. For Playwright, on a working branch:
+The whole suite builds the site three times and runs WebKit too: about five minutes alone, and several times that when other checkouts run it at the same time. `npm run test:scripts` needs no build and no browser and is done in a few seconds: run it on every change. For Playwright, on a working branch:
 
 1. `npm run build` once after your change.
 2. `E2E_PORT=<port> npm run test:e2e:specs -- <the specs your change touches>`, in one invocation. Give every checkout or worktree its own port, at least three apart (4200, 4210, …).
