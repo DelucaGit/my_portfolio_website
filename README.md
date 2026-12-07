@@ -19,7 +19,7 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
 | `npm run refresh:pictures -- [slug ...]` | Retakes the main picture and the previews of the named projects (or of every project with a live site) from their live sites |
-| `npm run refresh:pictures -- --check [slug ...]` | Checks which projects' live sites have changed their look, writes nothing in `public/` and leaves a report in `picture-check.json` |
+| `npm run refresh:pictures -- --check [slug ...]` | Checks which projects' live sites have changed their look, and which walkthrough films no longer match their start page; writes nothing in `public/` and leaves a report in `picture-check.json` |
 | `npm run propose:pictures -- [--dry-run] [--report <file>]` | Reads the picture check's report and opens an issue and a pull request with new pictures for the changed projects (what the monthly workflow runs); `--dry-run` only prints them |
 | `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
 | `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites, and made-up shots for the pictures) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
@@ -163,6 +163,8 @@ A new project with a live site needs a recipe: `npm run test:scripts` fails unti
 
 A pixel counts as changed when its colour has moved by more than a small tolerance, so the noise JPEG and WebP add does not count. A project counts as changed when 5 % or more of its main picture has changed, on two shots in a row: a new number or word stays far under that, a new box or a redesigned hero goes over it. When the first shot reaches the threshold, the check takes a second one right away, and the project counts as changed only if that one does too; some start pages move on their own (stadkoll once gave 19.7 % and then 0 %). The threshold and the tolerance are `CHANGE_THRESHOLD` and `PIXEL_TOLERANCE` in `scripts/picture-difference.mts`, with the numbers they were chosen from.
 
+The check also looks at the **walkthrough films**. For each slug in `src/data/walkthroughs.json` it shoots the project's start page the way the film's first frame shows it (a 1280 x 800 window, at the top) and compares the shot with the film's still picture, `public/walkthroughs/<slug>.webp`. It prints one more line per film, marked `(film)`. A film whose project is not in the project list (`andalus-calendar`, which is commented out), has no live site or has ended is skipped. A film counts as changed at 15 % (`FILM_CHANGE_THRESHOLD`), again on two shots in a row. That is higher than for pictures because a film is recorded differently: the recording leaves animations running, the still has been compressed twice, and the pointer the film draws is in the still but never in the shot. Unchanged films measured 3.8 % and 5.3 %, real changes 27 % and more. The check never records a film; it only reports it.
+
 The check also writes a report, `picture-check.json` (git ignores it; `--report <file>` puts it elsewhere), for a workflow to read. Its shape is in `scripts/picture-check-report.mts`. The check ends with exit code 0 whatever it finds; only a wrong slug, a broken recipe or a browser that will not start stops it with an error.
 
 ### The monthly picture check
@@ -171,9 +173,10 @@ The check also writes a report, `picture-check.json` (git ignores it; `--report 
 
 After the check, `npm run propose:pictures` reads the report and decides:
 
-- When no project has changed, it creates nothing.
+- When no project and no film has changed, it creates nothing.
 - When a pull request from a branch starting with `pictures/` is still open, it creates nothing, so a second run never opens a second pull request. Merge or close the open one first.
-- Otherwise it retakes the pictures of the changed projects only, opens one issue (labelled `ready-for-human`) and one pull request from a branch `pictures/<date>` that closes it. The pull request shows each picture before and after, and lists each project's picture texts and descriptions to read again; sites the check could not shoot are listed in the issue. It never commits to `main`, so nothing is published until you merge. Texts are never rewritten automatically: rewrite them on the pull request's branch, yourself or with a Claude session.
+- When projects have changed, it retakes the pictures of the changed projects only, opens one issue (labelled `ready-for-human`) and one pull request from a branch `pictures/<date>` that closes it. The pull request shows each picture before and after, and lists each project's picture texts and descriptions to read again; sites the check could not shoot are listed in the issue. It never commits to `main`, so nothing is published until you merge. Texts are never rewritten automatically: rewrite them on the pull request's branch, yourself or with a Claude session.
+- Changed walkthrough films get one line each in the same issue, with the command to record them again (`npm run record:walkthrough -- <slug>`). When pictures changed too, the pull request asks you to record the film on its branch before merging. When only films changed, it opens the issue alone, with no pull request, and not while an earlier film-only issue is still open (it knows one by its title, which starts with "Record the walkthrough film"). Films are never recorded automatically: see [Record a new walkthrough](#record-a-new-walkthrough).
 
 `npm run propose:pictures -- --dry-run --report <file>` prints the issue, the commit and the pull request it would create from a report, without asking GitHub anything and without retaking anything. The decisions and texts live in `scripts/monthly-pictures.mts`. Why the workflow opens a pull request instead of committing to `main` like the build log: `docs/adr/0002-monthly-picture-pull-requests.md`.
 

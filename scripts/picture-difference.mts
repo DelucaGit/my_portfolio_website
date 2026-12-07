@@ -30,6 +30,31 @@ export const PIXEL_TOLERANCE = 24;
  */
 export const CHANGE_THRESHOLD = 0.05;
 
+/**
+ * The share of changed pixels from which a walkthrough film's start page
+ * counts as changed: its still picture (the film's first frame) against a
+ * shot of the start page at 1280 x 800, at the top. Higher than
+ * CHANGE_THRESHOLD, because a film is not shot the way the pictures are:
+ * the recording waits less and leaves animations running, and its still
+ * went through two lossy encodings. Measured on 7 December 2026 with
+ * PIXEL_TOLERANCE 24:
+ *
+ *   - Unchanged: fcvaxjo-reborn 3.8 % (only the next match in a box has
+ *     changed, which is news, not a new look); andalus-calendar 5.3 % (the
+ *     same page, its heading drawn in another font on this computer). Two
+ *     shots of the same site in a row: 0.00 % on both.
+ *   - Changed: fcvaxjo-reborn's still against its earlier start page (the
+ *     case page's first picture) 31.8 %, and against the news page 41.0 %;
+ *     one film's still against the other film's site 27.5 % and 30.3 %.
+ *   - The pointer the film draws (about 22 x 24 pixels where it rests) is in
+ *     the still and never in the shot: 0.01 % of the picture. It is not
+ *     masked; the threshold leaves it far behind.
+ *
+ * 15 % sits about three times above the noise and well under the smallest
+ * real change seen.
+ */
+export const FILM_CHANGE_THRESHOLD = 0.15;
+
 /** The colour values of a picture, three bytes (red, green, blue) a pixel. */
 async function pixels(file: Buffer, size?: { width: number; height: number }) {
   let picture = sharp(file).flatten({ background: "#ffffff" });

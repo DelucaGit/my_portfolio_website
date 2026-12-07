@@ -14,7 +14,9 @@
 // `git diff` before you commit; `git checkout -- public` takes them back.
 //
 // The check takes the same shots, compares each new main picture with
-// today's and prints one line a project. It writes the report (its shape is
+// today's and prints one line a project. It also shoots the start page of
+// each project with a walkthrough film and compares it with the film's
+// still picture; it never records a film. It writes the report (its shape is
 // in scripts/picture-check-report.mts) to picture-check.json, which git
 // ignores. It ends with exit code 0 whatever it finds: whoever reads the
 // report decides.
@@ -56,6 +58,18 @@ async function checkedSites(): Promise<SiteCheckResult["sites"]> {
   }
 }
 
+/**
+ * The projects with a walkthrough film: the slugs in
+ * src/data/walkthroughs.json, which the recording writes.
+ */
+async function films(): Promise<string[]> {
+  const file = await readFile(
+    resolve(ROOT, "src/data/walkthroughs.json"),
+    "utf8",
+  );
+  return Object.keys(JSON.parse(file));
+}
+
 const browser = await openShotBrowser();
 try {
   const options = {
@@ -67,15 +81,21 @@ try {
     takeShot: browser.takeShot,
   };
   if (flags.check) {
-    const report = await checkPictures(options);
+    const report = await checkPictures({ ...options, films: await films() });
     const file = resolve(flags.report);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, `${JSON.stringify(report, null, 2)}\n`);
-    const changed = report.projects.filter(
-      (project) => project.status === "changed",
-    );
+    const changed = (
+      checked: { slug: string; status: string }[],
+      what: string,
+    ) => {
+      const slugs = checked.flatMap((each) =>
+        each.status === "changed" ? [each.slug] : [],
+      );
+      return `${slugs.length} of ${checked.length} ${what}${slugs.length ? ` (${slugs.join(", ")})` : ""}`;
+    };
     console.log(
-      `${changed.length} of ${report.projects.length} projects changed${changed.length ? `: ${changed.map((project) => project.slug).join(", ")}` : ""}. Report: ${file}`,
+      `Changed: ${changed(report.projects, "projects")}, ${changed(report.films, "walkthrough films")}. Report: ${file}`,
     );
   } else {
     const results = await retakePictures(options);

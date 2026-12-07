@@ -5,11 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import type { Project } from "../src/data/projects.ts";
-import { CHANGE_THRESHOLD, PIXEL_TOLERANCE } from "./picture-difference.mts";
+import {
+  CHANGE_THRESHOLD,
+  FILM_CHANGE_THRESHOLD,
+  PIXEL_TOLERANCE,
+} from "./picture-difference.mts";
 import {
   checkPictures,
   retakePictures,
   type CaptureRecipe,
+  type CheckOptions,
   type RetakeOptions,
   type ShotRequest,
 } from "./project-pictures.mts";
@@ -420,7 +425,7 @@ async function publicFiles(root: string) {
   return files;
 }
 
-async function check(options: Partial<RetakeOptions> & { root: string }) {
+async function check(options: Partial<CheckOptions> & { root: string }) {
   return checkPictures({
     projects: [project("kund")],
     recipes: { kund: recipe },
@@ -630,4 +635,171 @@ test("a site that cannot be shot a second time has failed", async () => {
         "the second shot, to confirm the change, could not be taken (net::ERR_CONNECTION_RESET)",
     },
   ]);
+});
+
+// The walkthrough films: the check also shoots the start page of each
+// project with a film, as the film's first frame shows it (1280 x 800, at
+// the top), and compares the shot with the film's still picture.
+
+/** A folder with a still picture, blue all over, for each film. */
+async function filmFolder(films: string[]) {
+  const root = await siteFolder({});
+  await mkdir(join(root, "public", "walkthroughs"), { recursive: true });
+  for (const slug of films) {
+    const still = sharp({
+      create: { width: 1280, height: 800, channels: 3, background: BLUE },
+    }).webp();
+    await writeFile(
+      join(root, "public", "walkthroughs", `${slug}.webp`),
+      await still.toBuffer(),
+    );
+  }
+  return root;
+}
+
+const START_PAGE: ShotRequest = {
+  url: "https://film.example/",
+  window: { width: 1280, height: 800 },
+  scale: 1,
+  scrollY: 0,
+  hide: [],
+};
+
+test("a film whose start page has changed on two shots is reported changed, against the film threshold", async () => {
+  const root = await filmFolder(["film"]);
+  const asked: ShotRequest[] = [];
+
+  const report = await check({
+    root,
+    projects: [project("film", { image: undefined })],
+    recipes: {},
+    films: ["film"],
+    takeShot: (request) => {
+      asked.push(request);
+      return redOverBlue(request);
+    },
+  });
+
+  assert.equal(report.filmThreshold, FILM_CHANGE_THRESHOLD);
+  assert.deepEqual(report.films, [
+    {
+      slug: "film",
+      status: "changed",
+      still: "public/walkthroughs/film.webp",
+      changedShare: 0.5,
+      threshold: FILM_CHANGE_THRESHOLD,
+    },
+  ]);
+  assert.deepEqual(asked, [START_PAGE, START_PAGE]);
+});
+
+test("a film whose start page looks as in its still is shot once and reported unchanged", async () => {
+  const root = await filmFolder(["film"]);
+  let taken = 0;
+
+  const report = await check({
+    root,
+    projects: [project("film")],
+    recipes: {},
+    films: ["film"],
+    takeShot: (request) => {
+      taken++;
+      return allBlue(request);
+    },
+  });
+
+  assert.equal(taken, 1);
+  assert.deepEqual(report.films, [
+    {
+      slug: "film",
+      status: "unchanged",
+      still: "public/walkthroughs/film.webp",
+      changedShare: 0,
+      threshold: FILM_CHANGE_THRESHOLD,
+    },
+  ]);
+});
+
+test("films without a project in the list, a live site or a still picture are skipped or failed, with the reason", async () => {
+  const root = await filmFolder(["borta", "utan-sida", "slut", "nere"]);
+
+  const report = await check({
+    root,
+    projects: [
+      project("utan-sida", { siteUrl: "" }),
+      project("slut", { siteStatus: "ended" }),
+      project("nere"),
+      project("utan-stillbild"),
+    ],
+    recipes: {},
+    films: ["borta", "utan-sida", "slut", "nere", "utan-stillbild"],
+    takeShot: async (request) => {
+      if (request.url.includes("nere")) {
+        throw new Error("net::ERR_NAME_NOT_RESOLVED");
+      }
+      return redOverBlue(request);
+    },
+  });
+
+  assert.deepEqual(report.films, [
+    {
+      slug: "borta",
+      status: "skipped",
+      reason: "its project is not in the project list",
+    },
+    { slug: "utan-sida", status: "skipped", reason: "no live site" },
+    { slug: "slut", status: "skipped", reason: "the site has ended" },
+    {
+      slug: "nere",
+      status: "failed",
+      reason: "the site could not be shot (net::ERR_NAME_NOT_RESOLVED)",
+    },
+    {
+      slug: "utan-stillbild",
+      status: "failed",
+      reason:
+        "the film's still picture could not be read (public/walkthroughs/utan-stillbild.webp)",
+    },
+  ]);
+});
+
+test("a film change that a second shot does not show again counts as unchanged", async () => {
+  const root = await filmFolder(["film"]);
+  const shots = [redOverBlue, allBlue];
+  let taken = 0;
+  const printed: string[] = [];
+
+  const report = await check({
+    root,
+    projects: [project("film", { image: undefined })],
+    recipes: {},
+    films: ["film"],
+    takeShot: (request) => shots[taken++](request),
+    console: { log: (line: string) => printed.push(line) },
+  });
+
+  assert.equal(report.films[0].status, "unchanged");
+  const threshold = `film threshold ${(FILM_CHANGE_THRESHOLD * 100).toFixed(1)} %`;
+  assert.deepEqual(printed, [
+    "skipped    film  (no main picture)",
+    `unchanged  film (film)  (50.0 % of the still picture, 0.0 % on a second shot, ${threshold})`,
+  ]);
+});
+
+test("given slugs, only those projects' films are checked", async () => {
+  const root = await filmFolder(["en", "annan"]);
+
+  const report = await check({
+    root,
+    projects: [project("en"), project("annan")],
+    recipes: {},
+    films: ["en", "annan"],
+    slugs: ["annan"],
+    takeShot: allBlue,
+  });
+
+  assert.deepEqual(
+    report.films.map((film) => film.slug),
+    ["annan"],
+  );
 });

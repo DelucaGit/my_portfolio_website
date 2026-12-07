@@ -1,7 +1,10 @@
 // The monthly picture check's second step, from the command line: reads the
 // picture check's report and proposes new pictures in an issue and a pull
-// request, or creates nothing. .github/workflows/monthly-picture-check.yml
-// runs it after `npm run refresh:pictures -- --check`.
+// request, or creates nothing. Walkthrough films whose start page has
+// changed are listed in the issue with the command to record them; with
+// only films changed, it opens the issue alone. It never records a film.
+// .github/workflows/monthly-picture-check.yml runs it after
+// `npm run refresh:pictures -- --check`.
 //
 //   node scripts/propose-pictures.mts [--report picture-check.json]
 //   node scripts/propose-pictures.mts --dry-run [--report <file>]
@@ -13,7 +16,8 @@
 // and never on main.
 //
 // --dry-run asks nothing of GitHub and changes nothing: it prints the issue
-// and pull request it would create for the report's changed projects.
+// and pull request it would create for the report's changed projects and
+// films.
 //
 // What it decides, and the texts it writes, live in
 // scripts/monthly-pictures.mts. Needs Node 22.18 or newer.
@@ -68,6 +72,19 @@ const realGitHub: PictureGitHub = {
       "200",
       "--json",
       "number,headRefName,url",
+    ]);
+    return JSON.parse(list);
+  },
+  async openIssues() {
+    const list = await output("gh", [
+      "issue",
+      "list",
+      "--state",
+      "open",
+      "--limit",
+      "500",
+      "--json",
+      "number,title,url",
     ]);
     return JSON.parse(list);
   },
@@ -160,6 +177,10 @@ function dryRunAdapters(report: PictureCheckReport) {
   const github: PictureGitHub = {
     async openPullRequests() {
       console.log("Dry run: open pull requests not asked for; taken as none.");
+      return [];
+    },
+    async openIssues() {
+      console.log("Dry run: open issues not asked for; taken as none.");
       return [];
     },
     async createIssue({ title, body, labels }) {

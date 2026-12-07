@@ -12,11 +12,13 @@ import sharp from "sharp";
 import type { Project } from "../src/data/projects.ts";
 import type { CheckedSite } from "../src/lib/site-check.ts";
 import type {
+  CheckedFilm,
   CheckedProject,
   PictureCheckReport,
 } from "./picture-check-report.mts";
 import {
   CHANGE_THRESHOLD,
+  FILM_CHANGE_THRESHOLD,
   PIXEL_TOLERANCE,
   changedShare,
 } from "./picture-difference.mts";
@@ -70,6 +72,14 @@ export type RetakeOptions = {
   takeShot: (request: ShotRequest) => Promise<Buffer>;
   /** Where the results are printed; defaults to the real console */
   console?: Pick<Console, "log">;
+};
+
+export type CheckOptions = RetakeOptions & {
+  /**
+   * The projects with a walkthrough film, by slug (the keys of
+   * src/data/walkthroughs.json). Given slugs narrow these down too
+   */
+  films?: readonly string[];
 };
 
 /** The size of the large preview; the small one is half of it. */
@@ -140,9 +150,14 @@ export async function retakePictures(
  * A change counts only when a second shot, taken right after, reaches the
  * threshold too: some start pages move on their own (stadkoll once gave
  * 19.7 % and then 0 %). The report then gives the lower of the two shares.
+ *
+ * Then each walkthrough film in `films`: its still picture (the film's
+ * first frame) is compared with a shot of the project's start page, taken
+ * as the film was, against `FILM_CHANGE_THRESHOLD`, with the same second
+ * shot. Nothing is recorded; a changed film is only reported.
  */
 export async function checkPictures(
-  options: RetakeOptions,
+  options: CheckOptions,
 ): Promise<PictureCheckReport> {
   const { root, console = globalThis.console } = options;
   const checkedAt = new Date().toISOString();
@@ -173,27 +188,21 @@ export async function checkPictures(
     }
 
     const format = (await sharp(today).metadata()).format;
-    const shareOf = async (shot: Buffer) => {
-      const { main } = await picturesFromShot(shot, recipe.main, format);
-      return round(await changedShare(today, main));
-    };
-    const first = await shareOf(shot);
-    let share = first;
-    let detail = `${percent(first)} of the main picture`;
-    if (first >= CHANGE_THRESHOLD) {
-      let second: number;
-      try {
-        second = await shareOf(await options.takeShot(request));
-      } catch (error) {
-        const reason = `the second shot, to confirm the change, could not be taken (${whyItFailed(error)})`;
-        checked.push({ slug: project.slug, status: "failed", reason });
-        print("failed", project.slug, reason);
-        continue;
-      }
-      share = Math.min(first, second);
-      detail += `, ${percent(second)} on a second shot`;
+    const compared = await compareTwice(
+      shot,
+      async (shot) => {
+        const { main } = await picturesFromShot(shot, recipe.main, format);
+        return round(await changedShare(today, main));
+      },
+      () => options.takeShot(request),
+      CHANGE_THRESHOLD,
+    );
+    if (compared.status === "failed") {
+      checked.push({ slug: project.slug, status: "failed", reason: compared.reason });
+      print("failed", project.slug, compared.reason);
+      continue;
     }
-    const status = share >= CHANGE_THRESHOLD ? "changed" : "unchanged";
+    const { status, share } = compared;
     checked.push({
       slug: project.slug,
       status,
@@ -201,14 +210,162 @@ export async function checkPictures(
       changedShare: share,
       threshold: CHANGE_THRESHOLD,
     });
-    print(status, project.slug, `${detail}, ${threshold}`);
+    print(
+      status,
+      project.slug,
+      `${shares(compared, "the main picture")}, ${threshold}`,
+    );
+  }
+
+  const films: CheckedFilm[] = [];
+  const filmThreshold = `film threshold ${percent(FILM_CHANGE_THRESHOLD)}`;
+  for (const slug of chooseFilms(options.films ?? [], options.slugs ?? [])) {
+    const { film, compared } = await checkFilm(slug, options);
+    films.push(film);
+    print(
+      film.status,
+      `${slug} (film)`,
+      "reason" in film
+        ? film.reason
+        : `${shares(compared!, "the still picture")}, ${filmThreshold}`,
+    );
   }
 
   return {
     checkedAt,
     threshold: CHANGE_THRESHOLD,
+    filmThreshold: FILM_CHANGE_THRESHOLD,
     tolerance: PIXEL_TOLERANCE,
     projects: checked,
+    films,
+  };
+}
+
+/** "50.0 % of the main picture, 50.0 % on a second shot" */
+function shares({ first, second }: Compared, of: string) {
+  const again = second === undefined ? "" : `, ${percent(second)} on a second shot`;
+  return `${percent(first)} of ${of}${again}`;
+}
+
+/** The films to check: all, or those the slugs name. */
+function chooseFilms(films: readonly string[], slugs: readonly string[]) {
+  return slugs.length === 0
+    ? films
+    : films.filter((film) => slugs.includes(film));
+}
+
+/**
+ * The film's start page, as its first frame shows it: the project's
+ * `siteUrl` in a 1280 x 800 window, at the top. scripts/record-walkthrough.mjs
+ * records the film the same way.
+ */
+const FILM_WINDOW: Size = { width: 1280, height: 800 };
+
+/**
+ * Checks one film: its still picture against a shot of its start page.
+ * `compared` is there when the film was compared, for the printed line.
+ */
+async function checkFilm(
+  slug: string,
+  { projects, checkedSites = {}, root, takeShot }: CheckOptions,
+): Promise<{ film: CheckedFilm; compared?: Compared }> {
+  const project = projects.find((candidate) => candidate.slug === slug);
+  const not = (status: "skipped" | "failed", reason: string) => ({
+    film: { slug, status, reason },
+  });
+  if (!project) return not("skipped", "its project is not in the project list");
+  if (!project.siteUrl) return not("skipped", "no live site");
+  if (
+    project.siteStatus === "ended" ||
+    checkedSites[project.siteUrl]?.status === "ended"
+  ) {
+    return not("skipped", "the site has ended");
+  }
+
+  // src/lib/project-files.ts reads the same file for the site.
+  const still = `public/walkthroughs/${slug}.webp`;
+  let today: Buffer;
+  try {
+    today = await readFile(join(root, still));
+  } catch {
+    return not(
+      "failed",
+      `the film's still picture could not be read (${still})`,
+    );
+  }
+
+  const request: ShotRequest = {
+    url: project.siteUrl,
+    window: FILM_WINDOW,
+    scale: 1,
+    scrollY: 0,
+    hide: [],
+  };
+  let shot: Buffer;
+  try {
+    shot = await takeShot(request);
+  } catch (error) {
+    return not("failed", `the site could not be shot (${whyItFailed(error)})`);
+  }
+  const compared = await compareTwice(
+    shot,
+    async (shot) => round(await changedShare(today, shot)),
+    () => takeShot(request),
+    FILM_CHANGE_THRESHOLD,
+  );
+  if (compared.status === "failed") return not("failed", compared.reason);
+  return {
+    film: {
+      slug,
+      status: compared.status,
+      still,
+      changedShare: compared.share,
+      threshold: FILM_CHANGE_THRESHOLD,
+    },
+    compared,
+  };
+}
+
+/** A comparison of one or two shots with today's picture. */
+type Compared = {
+  status: "changed" | "unchanged";
+  /** The share that counts: the lower one when there were two shots */
+  share: number;
+  first: number;
+  /** Only when the first shot reached the threshold */
+  second?: number;
+};
+
+/**
+ * Compares a shot; when it reaches the threshold, takes a second shot and
+ * compares that too. A change counts only when both reach it, and the
+ * share is the lower of the two.
+ */
+async function compareTwice(
+  shot: Buffer,
+  shareOf: (shot: Buffer) => Promise<number>,
+  shootAgain: () => Promise<Buffer>,
+  threshold: number,
+): Promise<Compared | { status: "failed"; reason: string }> {
+  const first = await shareOf(shot);
+  if (first < threshold) {
+    return { status: "unchanged", share: first, first };
+  }
+  let second: number;
+  try {
+    second = await shareOf(await shootAgain());
+  } catch (error) {
+    return {
+      status: "failed",
+      reason: `the second shot, to confirm the change, could not be taken (${whyItFailed(error)})`,
+    };
+  }
+  const share = Math.min(first, second);
+  return {
+    status: share >= threshold ? "changed" : "unchanged",
+    share,
+    first,
+    second,
   };
 }
 

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Project } from "../src/data/projects.ts";
 import type {
+  CheckedFilm,
   CheckedProject,
   PictureCheckReport,
 } from "./picture-check-report.mts";
@@ -52,22 +53,39 @@ const unchanged = (slug: string): CheckedProject => ({
   threshold: 0.05,
 });
 
-function report(projects: CheckedProject[]): PictureCheckReport {
+const staleFilm = (slug: string, share = 0.4): CheckedFilm => ({
+  slug,
+  status: "changed",
+  still: `public/walkthroughs/${slug}.webp`,
+  changedShare: share,
+  threshold: 0.15,
+});
+
+function report(
+  projects: CheckedProject[],
+  films: CheckedFilm[] = [],
+): PictureCheckReport {
   return {
     checkedAt: "2026-12-01T05:00:00.000Z",
     threshold: 0.05,
+    filmThreshold: 0.15,
     tolerance: 24,
     projects,
+    films,
   };
 }
 
 /** Everything the run asked GitHub and git for, in order. */
 type Asked = string[];
 
-/** A GitHub with the given open pull requests, that hands out numbers. */
+/**
+ * A GitHub with the given open pull requests and issues, that hands out
+ * numbers.
+ */
 function fakeGitHub(
   asked: Asked,
   open: { number: number; headRefName: string; url: string }[] = [],
+  openIssues: { number: number; title: string; url: string }[] = [],
 ): PictureGitHub & {
   issues: Parameters<PictureGitHub["createIssue"]>[0][];
   pullRequests: Parameters<PictureGitHub["createPullRequest"]>[0][];
@@ -80,6 +98,10 @@ function fakeGitHub(
     async openPullRequests() {
       asked.push("list open pull requests");
       return open;
+    },
+    async openIssues() {
+      asked.push("list open issues");
+      return openIssues;
     },
     async createIssue(issue) {
       asked.push("create issue");
@@ -404,4 +426,184 @@ test("the titles name the projects, and the pull request ends with its Portfolio
     many.pullRequest.body.trimEnd().split("\n").at(-1),
     "Portfolio: Byter till aktuella bilder av 4 projekt",
   );
+});
+
+// Walkthrough films are never recorded by the run: a film whose start page
+// has changed only gets a line in the monthly issue, with the command.
+
+test("with only films changed, it opens an issue with the command to record each again, and no pull request", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked);
+
+  const outcome = await proposeNewPictures(
+    options(asked, {
+      projects: [project("film", { name: "FC Växjö" }), project("samma")],
+      report: report([unchanged("samma")], [staleFilm("film", 0.312)]),
+      github,
+    }),
+  );
+
+  assert.deepEqual(outcome, { created: true, issue: 301 });
+  assert.deepEqual(asked, [
+    "list open pull requests",
+    "list open issues",
+    "create issue",
+  ]);
+  const [issue] = github.issues;
+  assert.equal(
+    issue.title,
+    "Record the walkthrough film of FC Växjö again: its site has changed",
+  );
+  assert.deepEqual(issue.labels, ["ready-for-human"]);
+  assert.ok(
+    issue.body.includes("`npm run record:walkthrough -- film`"),
+    issue.body,
+  );
+  assert.ok(issue.body.includes("31.2 %"));
+});
+
+test("with only films changed, while an earlier film issue is still open, nothing is created", async () => {
+  const asked: Asked = [];
+
+  const outcome = await proposeNewPictures(
+    options(asked, {
+      projects: [project("film")],
+      report: report([], [staleFilm("film")]),
+      github: fakeGitHub(
+        asked,
+        [],
+        [
+          { number: 40, title: "Some other work", url: "u40" },
+          {
+            number: 41,
+            title: "Record the walkthrough films of A and B again: their sites have changed",
+            url: "https://github.com/owner/repo/issues/41",
+          },
+        ],
+      ),
+    }),
+  );
+
+  assert.deepEqual(outcome, {
+    created: false,
+    reason:
+      "An issue about walkthrough films is still open: https://github.com/owner/repo/issues/41",
+  });
+  assert.deepEqual(asked, ["list open pull requests", "list open issues"]);
+});
+
+test("while a picture pull request is open, changed films create nothing either", async () => {
+  const asked: Asked = [];
+
+  const outcome = await proposeNewPictures(
+    options(asked, {
+      projects: [project("film")],
+      report: report([], [staleFilm("film")]),
+      github: fakeGitHub(asked, [
+        { number: 9, headRefName: "pictures/2026-11-01", url: "u9" },
+      ]),
+    }),
+  );
+
+  assert.equal(outcome.created, false);
+  assert.deepEqual(asked, ["list open pull requests"]);
+});
+
+test("with pictures and films changed, one issue lists both and the pull request asks for the film on its branch", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked, [], [
+    {
+      number: 41,
+      title: "Record the walkthrough film of Film again: its site has changed",
+      url: "u41",
+    },
+  ]);
+
+  const outcome = await proposeNewPictures(
+    options(asked, {
+      projects: [project("ny", { name: "Ny" }), project("film", { name: "Film" })],
+      report: report([changed("ny")], [staleFilm("film")]),
+      github,
+      git: fakeGit(asked, ["public/projects/ny/hero-viewport.png"]),
+    }),
+  );
+
+  assert.deepEqual(outcome, {
+    created: true,
+    issue: 301,
+    pullRequest: "https://github.com/owner/repo/pull/302",
+  });
+  assert.deepEqual(asked, [
+    "list open pull requests",
+    "retake ny",
+    "create issue",
+    "commit and push pictures/2026-12-01",
+    "create pull request",
+  ]);
+  const [issue] = github.issues;
+  assert.equal(
+    issue.title,
+    "Update the pictures of Ny: their sites have changed",
+  );
+  assert.match(issue.body, /- \[ \] Ny: look at the new pictures/);
+  assert.match(
+    issue.body,
+    /- \[ \] Film: record the walkthrough film again with `npm run record:walkthrough -- film`/,
+  );
+  const [pullRequest] = github.pullRequests;
+  assert.ok(
+    pullRequest.body.includes("`npm run record:walkthrough -- film`"),
+    pullRequest.body,
+  );
+  assert.doesNotMatch(pullRequest.body, /### Film/);
+});
+
+test("when the retake changes no picture, changed films still get their issue alone", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked);
+
+  const outcome = await proposeNewPictures(
+    options(asked, {
+      projects: [project("nere"), project("film", { name: "Film" })],
+      report: report([changed("nere")], [staleFilm("film")]),
+      github,
+      git: fakeGit(asked, []),
+    }),
+  );
+
+  assert.deepEqual(outcome, { created: true, issue: 301 });
+  assert.deepEqual(asked, [
+    "list open pull requests",
+    "retake nere",
+    "list open issues",
+    "create issue",
+  ]);
+  assert.match(github.issues[0].title, /^Record the walkthrough film of Film/);
+});
+
+test("films the check could not shoot are listed in the issue's note", async () => {
+  const asked: Asked = [];
+  const github = fakeGitHub(asked);
+
+  await proposeNewPictures(
+    options(asked, {
+      projects: [project("film")],
+      report: report(
+        [],
+        [
+          staleFilm("film"),
+          { slug: "nere", status: "failed", reason: "the site could not be shot" },
+          { slug: "borta", status: "skipped", reason: "its project is not in the project list" },
+        ],
+      ),
+      github,
+    }),
+  );
+
+  const { body } = github.issues[0];
+  assert.ok(
+    body.includes("> - `nere (walkthrough film)`: the site could not be shot"),
+    body,
+  );
+  assert.ok(!body.includes("borta"));
 });

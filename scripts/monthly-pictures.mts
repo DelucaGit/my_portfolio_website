@@ -3,6 +3,9 @@
 // retakes only their pictures and opens one issue and one pull request that
 // closes it; with none, or while an earlier picture pull request is still
 // open, it creates nothing. It never commits to main: the owner merges.
+// Walkthrough films whose start page has changed are only listed in the
+// issue, with the command to record them again; with only films changed,
+// the issue comes alone, unless an earlier film issue is still open.
 //
 // It reaches GitHub, git and the browser only through the adapters it is
 // given: scripts/propose-pictures.mts gives it the real ones (or, with
@@ -22,9 +25,19 @@ export type OpenPullRequest = {
   url: string;
 };
 
+/**
+ * Every issue that asks only for walkthrough films to be recorded again
+ * starts its title with this: an open one is how the run knows not to ask
+ * again.
+ */
+export const FILM_ISSUE_TITLE_PREFIX = "Record the walkthrough film";
+
+export type OpenIssue = { number: number; title: string; url: string };
+
 /** What the run asks of GitHub. */
 export type PictureGitHub = {
   openPullRequests(): Promise<OpenPullRequest[]>;
+  openIssues(): Promise<OpenIssue[]>;
   /** Returns the new issue's number */
   createIssue(issue: {
     title: string;
@@ -65,9 +78,14 @@ export type ProposalOptions = {
 
 export type Proposal =
   | { created: false; reason: string }
-  | { created: true; issue: number; pullRequest: string };
+  | { created: true; issue: number; pullRequest?: string };
 
-/** Reads the report and proposes new pictures, or explains why not. */
+/**
+ * Reads the report and proposes new pictures, or explains why not. Films
+ * whose start page has changed are listed in the same issue, with the
+ * command to record them again; with only films changed, the issue comes
+ * alone, without a pull request, unless such an issue is still open.
+ */
 export async function proposeNewPictures(
   options: ProposalOptions,
 ): Promise<Proposal> {
@@ -87,39 +105,81 @@ export async function proposeNewPictures(
   const changed = report.projects.flatMap((checked) =>
     checked.status === "changed" ? [checked] : [],
   );
-  if (changed.length === 0) {
+  const films = report.films.flatMap((checked) =>
+    checked.status === "changed"
+      ? [
+          {
+            slug: checked.slug,
+            name:
+              options.projects.find((project) => project.slug === checked.slug)
+                ?.name ?? checked.slug,
+            share: checked.changedShare,
+          },
+        ]
+      : [],
+  );
+  if (changed.length === 0 && films.length === 0) {
     return nothing("No project's site has changed its look.");
   }
 
-  await options.retake(changed.map((checked) => checked.slug));
-  // A site that answered the check may not answer the retake: only the
-  // projects whose main picture really changed are proposed.
-  const files = await options.git.changedFiles();
-  const proposed = changed.flatMap((checked) => {
-    const project = options.projects.find(
-      (candidate) => candidate.slug === checked.slug,
-    );
-    return project && files.includes(checked.picture)
-      ? [{ project, picture: checked.picture, share: checked.changedShare }]
-      : [];
-  });
-  if (proposed.length === 0) {
+  let files: string[] = [];
+  let proposed: PictureProposal["projects"] = [];
+  if (changed.length > 0) {
+    await options.retake(changed.map((checked) => checked.slug));
+    // A site that answered the check may not answer the retake: only the
+    // projects whose main picture really changed are proposed.
+    files = await options.git.changedFiles();
+    proposed = changed.flatMap((checked) => {
+      const project = options.projects.find(
+        (candidate) => candidate.slug === checked.slug,
+      );
+      return project && files.includes(checked.picture)
+        ? [{ project, picture: checked.picture, share: checked.changedShare }]
+        : [];
+    });
+  }
+  if (proposed.length === 0 && films.length === 0) {
     return nothing("The retake changed no picture.");
   }
 
-  const failed = report.projects.flatMap((checked) =>
-    checked.status === "failed" ? [checked] : [],
-  );
+  const failed = [
+    ...report.projects.flatMap((checked) =>
+      checked.status === "failed" ? [checked] : [],
+    ),
+    ...report.films.flatMap((checked) =>
+      checked.status === "failed"
+        ? [{ slug: `${checked.slug} (walkthrough film)`, reason: checked.reason }]
+        : [],
+    ),
+  ];
   const proposal: PictureProposal = {
     checkedAt: report.checkedAt,
     threshold: report.threshold,
     tolerance: report.tolerance,
     projects: proposed,
+    films,
     failed,
     files: files.filter((file) =>
       proposed.some(({ project }) => isPictureOf(file, project.slug)),
     ),
   };
+
+  if (proposed.length === 0) {
+    const openFilmIssue = (await github.openIssues()).find((issue) =>
+      issue.title.startsWith(FILM_ISSUE_TITLE_PREFIX),
+    );
+    if (openFilmIssue) {
+      return nothing(
+        `An issue about walkthrough films is still open: ${openFilmIssue.url}`,
+      );
+    }
+    const issue = await github.createIssue({
+      ...monthlyIssue(proposal),
+      labels: [PICTURE_ISSUE_LABEL],
+    });
+    console.log(`Opened issue #${issue} (walkthrough films only)`);
+    return { created: true, issue };
+  }
 
   const baseSha = await options.git.baseSha();
   const issue = await github.createIssue({
@@ -152,6 +212,11 @@ export type PictureProposal = {
   tolerance: number;
   /** The projects whose new pictures are proposed, in the data's order */
   projects: { project: Project; picture: string; share: number }[];
+  /**
+   * The walkthrough films whose start page has changed: a person records
+   * them again. `name` is the project's
+   */
+  films: { slug: string; name: string; share: number }[];
   /** The sites the check could not shoot */
   failed: { slug: string; reason: string }[];
   /** Every file the retake changed for those projects */
@@ -235,30 +300,73 @@ function names(proposal: PictureProposal, and = "and") {
     : list(all, and);
 }
 
-/** The issue: what changed and what is left for a person to do. */
+/** The names of the films' projects, as `names` gives the projects'. */
+function filmNames(proposal: PictureProposal) {
+  const all = proposal.films.map(({ name }) => name);
+  return all.length > 3 ? `${all.length} projects` : list(all);
+}
+
+/**
+ * The issue: what changed and what is left for a person to do. With new
+ * pictures, a pull request closes it; with only films, a person records
+ * them and closes it.
+ */
 export function monthlyIssue(proposal: PictureProposal) {
-  const title = `Update the pictures of ${names(proposal)}: their sites have changed`;
-  const lines = [
-    "## What to build",
-    "",
-    `The monthly picture check of ${day(proposal.checkedAt)} found that the live sites of ${list(proposal.projects.map(({ project }) => project.name))} no longer look like their pictures on the portfolio. A pull request with new pictures, taken from the live sites, closes this issue. Look at the new pictures, read the texts the pull request lists for each project, rewrite what no longer fits on the pull request's branch, and merge it.`,
-    "",
-    "## Background",
-    "",
-    "Every project with a live site has a main picture and two previews: screenshots of the customer's site. They go stale when the site changes. Once a month a workflow shoots each site twice and compares the shots with today's main picture; a project counts as changed when both shots differ by at least the threshold. Texts are never rewritten automatically.",
-    "",
+  const pictures = proposal.projects.length > 0;
+  const films = proposal.films.length > 0;
+  const oneFilm = proposal.films.length === 1;
+  const title = pictures
+    ? `Update the pictures of ${names(proposal)}: their sites have changed`
+    : `${FILM_ISSUE_TITLE_PREFIX}${oneFilm ? "" : "s"} of ${filmNames(proposal)} again: ${oneFilm ? "its site has" : "their sites have"} changed`;
+  const where = pictures
+    ? "on the pull request's branch, before it is merged"
+    : "on a branch for this issue";
+  const lines = ["## What to build", ""];
+  if (pictures) {
+    lines.push(
+      `The monthly picture check of ${day(proposal.checkedAt)} found that the live sites of ${list(proposal.projects.map(({ project }) => project.name))} no longer look like their pictures on the portfolio. A pull request with new pictures, taken from the live sites, closes this issue. Look at the new pictures, read the texts the pull request lists for each project, rewrite what no longer fits on the pull request's branch, and merge it.`,
+      "",
+    );
+  }
+  if (films) {
+    lines.push(
+      `${pictures ? "The same check" : `The monthly picture check of ${day(proposal.checkedAt)}`} found that the start page of ${list(proposal.films.map(({ name }) => name))} no longer looks like the first picture of ${oneFilm ? "its walkthrough film" : "their walkthrough films"}. A film is never recorded automatically: record ${oneFilm ? "it" : "each one"} again with the command below, ${where}, look at the film, and commit it together with \`src/data/walkthroughs.json\`.`,
+      "",
+    );
+  }
+  lines.push("## Background", "");
+  if (pictures) {
+    lines.push(
+      "Every project with a live site has a main picture and two previews: screenshots of the customer's site. They go stale when the site changes. Once a month a workflow shoots each site twice and compares the shots with today's main picture; a project counts as changed when both shots differ by at least the threshold. Texts are never rewritten automatically.",
+      "",
+    );
+  }
+  if (films) {
+    lines.push(
+      "A walkthrough film shows a visit to a project's live site, with a drawn pointer. Once a month the picture check's workflow also shoots the start page as the film's first picture shows it and compares the two; a film counts as changed when two shots in a row differ by at least the film threshold. Recording is heavy and needs checking by eye (README, \"Record a new walkthrough\"), so the check only points the film out.",
+      "",
+    );
+  }
+  lines.push(
     "## Tasks",
     "",
-    ...proposal.projects.flatMap(({ project, share }) => [
-      `- [ ] ${project.name}: look at the new pictures (${percent(share)} of the main picture changed) and read its texts again.`,
-    ]),
-    "- [ ] Merge the pull request. Hostinger publishes the new pictures then.",
-  ];
+    ...proposal.projects.map(
+      ({ project, share }) =>
+        `- [ ] ${project.name}: look at the new pictures (${percent(share)} of the main picture changed) and read its texts again.`,
+    ),
+    ...proposal.films.map(
+      ({ slug, name, share }) =>
+        `- [ ] ${name}: record the walkthrough film again with \`npm run record:walkthrough -- ${slug}\` (${percent(share)} of its first picture changed).`,
+    ),
+    pictures
+      ? "- [ ] Merge the pull request. Hostinger publishes the new pictures then."
+      : "- [ ] Merge the new film in a pull request. Hostinger publishes it then.",
+  );
   if (proposal.failed.length > 0) {
     lines.push(
       "",
       "> [!NOTE]",
-      "> These sites could not be checked this month. Their pictures stay as they are; next month's check tries again.",
+      "> These sites could not be checked this month. Their pictures and films stay as they are; next month's check tries again.",
       ">",
       ...proposal.failed.map(({ slug, reason }) => `> - \`${slug}\`: ${reason}`),
     );
@@ -298,6 +406,21 @@ export function picturePullRequest(
     "",
     `Closes #${links.issue}.`,
     "",
+  ];
+  if (proposal.films.length > 0) {
+    const one = proposal.films.length === 1;
+    lines.push(
+      "> [!IMPORTANT]",
+      `> The walkthrough ${one ? "film" : "films"} of ${list(proposal.films.map(({ name }) => name))} no longer ${one ? "matches its" : "match their"} live ${one ? "site" : "sites"} either. Films are never recorded automatically: record ${one ? "it" : "them"} on this branch before merging, so the issue is done when it closes.`,
+      ">",
+      ...proposal.films.map(
+        ({ slug, name }) =>
+          `> - ${name}: \`npm run record:walkthrough -- ${slug}\``,
+      ),
+      "",
+    );
+  }
+  lines.push(
     "## Why",
     "",
     "The portfolio shows each project with a screenshot of its live site: a main picture, which is also the first picture on the project's own page, and a smaller preview in the project list. The customers keep working on their sites, so these screenshots slowly stop matching what a visitor finds when they click through.",
@@ -306,7 +429,7 @@ export function picturePullRequest(
     "",
     "## What changes",
     "",
-  ];
+  );
   for (const { project, share } of proposal.projects) {
     lines.push(
       `### ${project.name}`,

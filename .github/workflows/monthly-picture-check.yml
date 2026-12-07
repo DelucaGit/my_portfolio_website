@@ -4,6 +4,9 @@ name: Monthly picture check
 # pictures, opens one issue and one pull request with new pictures for those
 # projects. Creates nothing when nothing changed or while an earlier picture
 # pull request is still open. Never commits to main: the owner merges.
+# Walkthrough films whose start page has changed are listed in the issue
+# with the command to record them; with only films changed, it opens the
+# issue alone. It never records a film.
 # See docs/adr/0002-monthly-picture-pull-requests.md.
 on:
   schedule:
