@@ -96,6 +96,10 @@ export type ProjectRoles = {
   note?: string;
 };
 
+/** Who a project was built for. The only values the build accepts. */
+export const MADE_FOR = ["customer", "own"] as const;
+export type MadeFor = (typeof MADE_FOR)[number];
+
 export type Project = {
   slug: string;
   name: string;
@@ -106,6 +110,12 @@ export type Project = {
   githubUrl: string;
   buildLog?: { repository: string };
   tags: string[];
+  /**
+   * Who the project was built for, shown as a label beside its name in the
+   * project list: "customer" for a paying customer or an association, "own"
+   * for something I built for myself.
+   */
+  madeFor: MadeFor;
   year: number;
   stack: string[];
 
@@ -157,6 +167,7 @@ export const projects = defineProjects([
     githubUrl: "https://github.com/DelucaGit/UniClean-Website",
     buildLog: { repository: "DelucaGit/UniClean-Website" },
     tags: ["Next.js", "Tailwind", "Lokalt"],
+    madeFor: "customer",
     year: 2026,
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Hostinger"],
     image: "studio-hero.webp",
@@ -277,6 +288,7 @@ export const projects = defineProjects([
     githubUrl: "https://github.com/DelucaGit/job-hunt-assistant",
     buildLog: { repository: "DelucaGit/job-hunt-assistant" },
     tags: ["Next.js", "Claude Agent SDK", "Personligt projekt"],
+    madeFor: "own",
     year: 2026,
     stack: [
       "Next.js",
@@ -397,6 +409,7 @@ export const projects = defineProjects([
     githubUrl: "https://github.com/DelucaGit/FC-Vaxjo-Mobile-App",
     buildLog: { repository: "DelucaGit/FC-Vaxjo-Mobile-App" },
     tags: ["Java", "React Native", "Förening"],
+    madeFor: "customer",
     year: 2026,
     stack: [
       "Java",
@@ -587,6 +600,7 @@ export const projects = defineProjects([
     githubUrl: "https://github.com/DelucaGit/sabaah-al-wuruud",
     buildLog: { repository: "DelucaGit/sabaah-al-wuruud" },
     tags: ["Android", "Capacitor", "Personligt projekt"],
+    madeFor: "own",
     year: 2026,
     stack: [
       "JavaScript",
@@ -677,6 +691,7 @@ export const projects = defineProjects([
     siteUrl: "https://www.zenithkampsport.se",
     githubUrl: "https://github.com/esam95/usc-nextjs",
     tags: ["Next.js", "Underhåll", "Förening"],
+    madeFor: "customer",
     year: 2026,
     stack: ["Next.js", "TypeScript", "Tailwind", "Vercel"],
     image: "hero-viewport.png",
@@ -763,6 +778,7 @@ export const projects = defineProjects([
     githubUrl: "https://github.com/DelucaGit/FC-Vaxjo-Website",
     buildLog: { repository: "DelucaGit/FC-Vaxjo-Website" },
     tags: ["Next.js", "Förening", "CI/CD"],
+    madeFor: "customer",
     year: 2026,
     stack: ["Next.js", "GitHub", "Hostinger"],
     image: "news-viewport.png",
@@ -851,6 +867,7 @@ export const projects = defineProjects([
   //   githubUrl: "",
   //   buildLog: { repository: "DelucaGit/the-andalus-calendar" },
   //   tags: ["React", "Firebase", "Kalender"],
+  //   madeFor: "own",
   //   year: 2026,
   //   stack: ["React", "Firebase", "Hostinger"],
   //   image: "hero-viewport.png",
@@ -937,6 +954,7 @@ export const projects = defineProjects([
     siteUrl: "https://takkoll.se",
     githubUrl: "",
     tags: ["WordPress", "Lokalt", "Leadgen"],
+    madeFor: "customer",
     year: 2025,
     stack: ["WordPress", "Elementor"],
     image: "hero-viewport.jpg",
@@ -1018,6 +1036,7 @@ export const projects = defineProjects([
     siteUrl: "https://bilservicekoll.se",
     githubUrl: "",
     tags: ["WordPress", "Lokalt", "Leadgen"],
+    madeFor: "customer",
     year: 2025,
     stack: ["WordPress", "Elementor"],
     image: "hero-viewport.png",
@@ -1086,6 +1105,7 @@ export const projects = defineProjects([
     siteUrl: "https://stadkoll.se",
     githubUrl: "",
     tags: ["Frontend", "UX/UI", "Leadgen"],
+    madeFor: "customer",
     year: 2025,
     stack: ["Frontend", "UX & UI-design"],
     image: "hero-viewport.webp",
@@ -1140,6 +1160,7 @@ export const projects = defineProjects([
     siteUrl: "https://brandsakerhetskoll.se",
     githubUrl: "",
     tags: ["Frontend", "UX/UI", "Leadgen"],
+    madeFor: "customer",
     year: 2025,
     stack: ["Frontend", "UX & UI-design"],
     image: "hero-viewport.webp",
@@ -1194,6 +1215,7 @@ export const projects = defineProjects([
     siteUrl: "https://scooterkoll.se",
     githubUrl: "",
     tags: ["Frontend", "UX/UI", "SEO"],
+    madeFor: "customer",
     year: 2025,
     stack: ["SEO", "Frontend", "UX & UI-design"],
     image: "hero-viewport.webp",
@@ -1248,6 +1270,7 @@ export const projects = defineProjects([
     siteUrl: "https://halimapearl.com",
     githubUrl: "",
     tags: ["GoHighLevel", "UX/UI", "Varumärke"],
+    madeFor: "customer",
     year: 2025,
     stack: ["GoHighLevel", "UX & UI-design"],
     image: "hero-viewport.webp",
@@ -1302,6 +1325,7 @@ export const projects = defineProjects([
     siteUrl: "https://ventilationskoll.se",
     githubUrl: "",
     tags: ["Frontend", "UX/UI", "SEO"],
+    madeFor: "customer",
     year: 2025,
     stack: ["SEO", "Frontend", "UX & UI-design"],
     image: "hero-viewport.webp",
@@ -1355,6 +1379,7 @@ export const projects = defineProjects([
     siteUrl: "https://premiumhoneyblends.com",
     githubUrl: "",
     tags: ["Shopify", "E-handel", "Varumärke"],
+    madeFor: "customer",
     year: 2026,
     stack: ["Shopify"],
     image: "hero-viewport.png",
@@ -1437,6 +1462,7 @@ export const projects = defineProjects([
     siteUrl: "",
     githubUrl: "",
     tags: ["WooCommerce", "Polylang", "B2B"],
+    madeFor: "customer",
     year: 2026,
     stack: ["WooCommerce", "Polylang", "PHP"],
     image: "hero-viewport.png",
@@ -1491,6 +1517,7 @@ export const projects = defineProjects([
     siteUrl: "",
     githubUrl: "",
     tags: ["WordPress", "Elementor", "Lokalt"],
+    madeFor: "customer",
     year: 2026,
     stack: ["WordPress", "Elementor"],
     image: "hero-viewport.png",
@@ -1573,6 +1600,7 @@ export const projects = defineProjects([
     siteUrl: "https://shanasheel.se",
     githubUrl: "",
     tags: ["WordPress", "Elementor", "Fastighet"],
+    madeFor: "customer",
     year: 2025,
     stack: ["WordPress", "Elementor", "TranslatePress"],
     image: "hero-viewport.png",
@@ -1654,6 +1682,7 @@ export const projects = defineProjects([
     siteUrl: "https://fcvaxjo.se",
     githubUrl: "",
     tags: ["Webbdesign", "UX/UI", "Förening"],
+    madeFor: "customer",
     year: 2023,
     stack: ["One.com", "UX & UI-design"],
     image: "hero-viewport.png",

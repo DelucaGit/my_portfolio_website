@@ -4,6 +4,7 @@ import { join } from "node:path";
 // loader does not resolve the @/ alias from files under src/.
 import { ideas as ideaData } from "../data/ideas";
 import {
+  MADE_FOR,
   projects as projectData,
   type Project,
   type ProjectSlug,
@@ -231,6 +232,9 @@ function readNewProject(value: unknown): Project | undefined {
   }
   for (const field of ["tags", "stack"]) {
     if (!isTextList(value[field])) throw fail(`has no list of texts in "${field}"`);
+  }
+  if (!(MADE_FOR as readonly unknown[]).includes(value.madeFor)) {
+    throw fail(`needs "madeFor" to be one of: ${MADE_FOR.join(", ")}`);
   }
   const { detail } = value;
   if (

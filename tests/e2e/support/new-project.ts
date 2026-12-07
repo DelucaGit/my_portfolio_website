@@ -13,6 +13,7 @@ export const newProject = (): Project => ({
   githubUrl: `https://github.com/${NEW_PROJECT_REPOSITORY}`,
   buildLog: { repository: NEW_PROJECT_REPOSITORY },
   tags: ["Next.js"],
+  madeFor: "own",
   year: Math.max(...allProjects().map((project) => project.year)),
   stack: ["Next.js", "TypeScript"],
   detail: {

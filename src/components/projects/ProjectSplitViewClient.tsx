@@ -475,7 +475,15 @@ export default function ProjectSplitViewClient({
                 {twoDigits(index + 1)}
               </span>
               <span className={styles.text}>
-                <span className={styles.name}>{item.name}</span>
+                <span className={styles.title}>
+                  <span className={styles.name}>{item.name}</span>{" "}
+                  <span
+                    className={`${styles.madeFor} ${shared.mono}`}
+                    data-made-for={item.madeFor}
+                  >
+                    {copy.madeFor[item.madeFor]}
+                  </span>
+                </span>
                 {item.isNew && <NewProjectMark />}
                 <span className={styles.about}>
                   <span className={styles.year}>{item.year}</span>{" "}
