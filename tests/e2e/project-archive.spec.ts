@@ -10,6 +10,7 @@ import {
   expectPreviewing,
   expectTheme,
   featuredProject,
+  madeForLabel,
   previewWindow,
   previewedProject,
   projectLinks,
@@ -37,9 +38,22 @@ test.describe("Projektarkivet", () => {
     await expect(links).toHaveCount(projects.length);
     await expect(links).toHaveText(
       projects.map(
-        (project) => new RegExp(`${escaped(project.name)}\\s*${project.year}`),
+        (project) =>
+          new RegExp(
+            `${escaped(project.name)}\\s*${madeForLabel(project)}\\s*${project.year}`,
+          ),
       ),
     );
+
+    // Both labels are in use, each project shows its own, right after its name.
+    expect(new Set(projects.map((project) => project.madeFor))).toEqual(
+      new Set(["customer", "own"]),
+    );
+    for (const [index, project] of projects.entries()) {
+      await expect(
+        links.nth(index).getByText(madeForLabel(project), { exact: true }),
+      ).toBeVisible();
+    }
 
     const years = projects.map((project) => project.year);
     expect(years).toEqual([...years].sort((a, b) => b - a));

@@ -5,6 +5,7 @@ import {
   expectPreviewing,
   featuredProject,
   homeProjects,
+  madeForLabel,
   noteFocusedProject,
   notePreviewedProjects,
   previewWindow,
@@ -27,9 +28,12 @@ const caseAddress = (project: { slug: string }) =>
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** A project's row or name in the list reads "<name> <year> <tagline>". */
+/** A project's row or name in the list reads "<name> <label> <year> <tagline>". */
 const listed = projects.map(
-  (project) => new RegExp(`${escaped(project.name)}\\s*${project.year}`),
+  (project) =>
+    new RegExp(
+      `${escaped(project.name)}\\s*${madeForLabel(project)}\\s*${project.year}`,
+    ),
 );
 
 const byName = (name: string) => {

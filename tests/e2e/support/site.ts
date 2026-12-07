@@ -121,6 +121,11 @@ export function keyRoutes(): string[] {
   ].filter((route): route is string => Boolean(route));
 }
 
+/** The label beside a project's name in the list: "Kund" or "Eget projekt". */
+export function madeForLabel(project: Project): string {
+  return site.projects.splitView.madeFor[project.madeFor];
+}
+
 /**
  * The featured project: the one the project layer names, with its data.
  * Change `featuredProject` in src/data/site.ts and the tests follow.

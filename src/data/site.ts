@@ -383,6 +383,8 @@ POST /api/posts/7/comments 201`,
       type: "Typ",
       builtWith: "Byggt med",
       keyboardHelp: "↑ ↓ bläddrar · Enter öppnar caset · Tab till länkarna",
+      /** The label beside each name: who the project was built for. */
+      madeFor: { customer: "Kund", own: "Eget projekt" },
     },
     featured: {
       label: "Utvalt",

@@ -18,9 +18,47 @@
   min-width: 0;
 }
 
+/* The name with its label right after it, wrapping under it when short of room */
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.6rem;
+  row-gap: 0.3rem;
+}
+
 .name {
+  min-width: 0;
   font-weight: 450;
   overflow-wrap: break-word;
+}
+
+/*
+ * Who the project was for. Kund stands out in the accent colour; Eget
+ * projekt is white in both themes, so its text stays dark in both.
+ */
+.madeFor {
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.madeFor[data-made-for="customer"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.madeFor[data-made-for="own"] {
+  border-color: var(--line-2);
+  background: #fff;
+  color: #201f1a;
 }
 
 .about {

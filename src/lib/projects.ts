@@ -1,4 +1,4 @@
-import type { Project, ProjectSlug } from "@/data/projects";
+import type { MadeFor, Project, ProjectSlug } from "@/data/projects";
 import { site } from "@/data/site";
 import { getAdjacent } from "./adjacent";
 import { getBuildInputs } from "./build-inputs";
@@ -146,6 +146,8 @@ export type ProjectView = {
   preview: ProjectPreview | null;
   image: Picture | null;
   isNew: boolean;
+  /** Who the project was built for: shown as a label beside the name */
+  madeFor: MadeFor;
   landscape: PaintingPalette;
   walkthrough: Walkthrough | null;
   facts: {
@@ -172,6 +174,7 @@ function toProjectView(project: Project): ProjectView {
     preview: files.preview,
     image: files.image ? { src: files.image, alt: project.imageAlt ?? "" } : null,
     isNew: !files.image,
+    madeFor: project.madeFor,
     landscape: landscapes.get(project.slug) ?? PAINTING_PALETTE_NAMES[0],
     walkthrough: getWalkthrough(project, files.films),
     facts: {
