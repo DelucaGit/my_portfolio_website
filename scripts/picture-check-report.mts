@@ -1,0 +1,43 @@
+/**
+ * The format of the picture check's report, picture-check.json. This is the
+ * one definition: scripts/project-pictures.mts builds it,
+ * scripts/refresh-pictures.mts writes it (npm run refresh:pictures --
+ * --check), and a workflow reads it to know which projects to retake.
+ *
+ * Only types live here.
+ */
+
+/**
+ * What the check found for one project:
+ *  - "changed": the share of changed pixels in its main picture reaches the
+ *    threshold; its pictures are worth retaking.
+ *  - "unchanged": the share stays under the threshold.
+ *  - "skipped": the project is not checked, by design (no live site, an
+ *    ended site, no main picture, no capture recipe).
+ *  - "failed": it should have been checked but could not be (the site
+ *    could not be shot, today's main picture could not be read).
+ */
+export type CheckedProject =
+  | {
+      slug: string;
+      status: "changed" | "unchanged";
+      /** Today's main picture, relative to the repository's root */
+      picture: string;
+      /** The share of the main picture's pixels that changed, 0 to 1 */
+      changedShare: number;
+      /** The share from which a project counts as changed, 0 to 1 */
+      threshold: number;
+    }
+  | { slug: string; status: "skipped" | "failed"; reason: string };
+
+/** The whole file. */
+export type PictureCheckReport = {
+  /** When the check ran, as an ISO date */
+  checkedAt: string;
+  /** The share of changed pixels from which a project counts as changed */
+  threshold: number;
+  /** How far a pixel's colour may move (0-255) and still count as the same */
+  tolerance: number;
+  /** One entry for each project checked, in the data's order */
+  projects: CheckedProject[];
+};

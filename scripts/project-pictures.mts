@@ -1,6 +1,8 @@
 // Retakes a project's pictures from its live site: the main picture and the
-// two previews. scripts/refresh-pictures.mts runs it from the command line;
-// the capture recipes live in scripts/capture-recipes.mts.
+// two previews. Or, as the picture check, takes the same shots, compares
+// each new main picture with today's and writes nothing.
+// scripts/refresh-pictures.mts runs both from the command line; the capture
+// recipes live in scripts/capture-recipes.mts.
 //
 // It reaches the sites only through `takeShot`: a real browser from the
 // command line, a made-up page in the tests.
@@ -9,6 +11,15 @@ import { dirname, join } from "node:path";
 import sharp from "sharp";
 import type { Project } from "../src/data/projects.ts";
 import type { CheckedSite } from "../src/lib/site-check.ts";
+import type {
+  CheckedProject,
+  PictureCheckReport,
+} from "./picture-check-report.mts";
+import {
+  CHANGE_THRESHOLD,
+  PIXEL_TOLERANCE,
+  changedShare,
+} from "./picture-difference.mts";
 
 /** A size in pixels. */
 export type Size = { width: number; height: number };
@@ -88,29 +99,143 @@ export type RetakeResult =
  * cannot be retaken is skipped with the reason. A slug that names no project
  * stops the run before anything is taken.
  */
-export async function retakePictures({
+export async function retakePictures(
+  options: RetakeOptions,
+): Promise<RetakeResult[]> {
+  const { root, console = globalThis.console } = options;
+  const results: RetakeResult[] = [];
+
+  for await (const taken of shootEach(options)) {
+    if (taken.status !== "shot") {
+      // A retake has nothing to say about a site that could not be shot
+      // but that it kept its pictures.
+      const { slug, reason } = taken;
+      results.push({ slug, status: "skipped", reason });
+      console.log(`skipped  ${slug}  (${reason})`);
+      continue;
+    }
+
+    const { project, recipe, shot } = taken;
+    const files = pictureFiles(root, project.slug, project.image!);
+    const format = await realFormat(files.main);
+    const pictures = await picturesFromShot(shot, recipe.main, format);
+    await write(files.main, pictures.main);
+    await write(files.preview, pictures.preview);
+    await write(files.smallPreview, pictures.smallPreview);
+    results.push({ slug: project.slug, status: "retaken" });
+    console.log(
+      `retaken  ${project.slug}  (main picture ${recipe.main.width} x ${recipe.main.height} ${format}, previews 1280 x 640 and 640 x 320)`,
+    );
+  }
+  return results;
+}
+
+/**
+ * The picture check: takes the same shots as a retake, but writes nothing.
+ * Each new main picture, encoded as a retake would write it, is compared
+ * with today's; the report gives each project's share of changed pixels and
+ * whether it reaches `CHANGE_THRESHOLD`, and one line a project is printed.
+ * The previews are cut from the same shot, so they follow the main picture.
+ */
+export async function checkPictures(
+  options: RetakeOptions,
+): Promise<PictureCheckReport> {
+  const { root, console = globalThis.console } = options;
+  const checkedAt = new Date().toISOString();
+  const checked: CheckedProject[] = [];
+  const threshold = `threshold ${percent(CHANGE_THRESHOLD)}`;
+  const print = (status: string, slug: string, detail: string) =>
+    console.log(`${status.padEnd(11)}${slug}  (${detail})`);
+
+  for await (const taken of shootEach(options)) {
+    if (taken.status !== "shot") {
+      checked.push(taken);
+      print(taken.status, taken.slug, taken.reason);
+      continue;
+    }
+
+    const { project, recipe, shot } = taken;
+    const picture = `public/projects/${project.slug}/${project.image}`;
+    let today: Buffer;
+    try {
+      today = await readFile(
+        pictureFiles(root, project.slug, project.image!).main,
+      );
+    } catch {
+      const reason = `today's main picture could not be read (${picture})`;
+      checked.push({ slug: project.slug, status: "failed", reason });
+      print("failed", project.slug, reason);
+      continue;
+    }
+
+    const format = (await sharp(today).metadata()).format;
+    const { main } = await picturesFromShot(shot, recipe.main, format);
+    const share = round(await changedShare(today, main));
+    const status = share >= CHANGE_THRESHOLD ? "changed" : "unchanged";
+    checked.push({
+      slug: project.slug,
+      status,
+      picture,
+      changedShare: share,
+      threshold: CHANGE_THRESHOLD,
+    });
+    print(
+      status,
+      project.slug,
+      `${percent(share)} of the main picture, ${threshold}`,
+    );
+  }
+
+  return {
+    checkedAt,
+    threshold: CHANGE_THRESHOLD,
+    tolerance: PIXEL_TOLERANCE,
+    projects: checked,
+  };
+}
+
+/** A share (0 to 1) in per cent, with one decimal: "12.5 %". */
+function percent(share: number) {
+  return `${(share * 100).toFixed(1)} %`;
+}
+
+/** Four decimals are plenty for a share, and keep the report readable. */
+function round(share: number) {
+  return Math.round(share * 10_000) / 10_000;
+}
+
+/** One project's turn in a run: its shot, or why there is none. */
+type Taken =
+  | {
+      status: "shot";
+      project: Project;
+      recipe: CaptureRecipe;
+      shot: Buffer;
+    }
+  | { status: "skipped" | "failed"; slug: string; reason: string };
+
+/**
+ * Shoots each project asked for, in the data's order. A project that is not
+ * to be shot is "skipped" with the reason; one whose site could not be shot
+ * is "failed", and the run goes on. A broken recipe or a slug that names no
+ * project stops the run before any shot.
+ */
+async function* shootEach({
   projects,
   recipes,
   slugs = [],
   checkedSites = {},
-  root,
   takeShot,
-  console = globalThis.console,
-}: RetakeOptions): Promise<RetakeResult[]> {
+}: RetakeOptions): AsyncGenerator<Taken> {
   checkRecipes(recipes, projects);
-  const chosen = chooseProjects(projects, slugs);
-  const results: RetakeResult[] = [];
-
-  for (const project of chosen) {
+  for (const project of chooseProjects(projects, slugs)) {
     const recipe = recipes[project.slug];
     const reason = reasonToSkip(project, recipe, checkedSites);
     if (reason) {
-      results.push({ slug: project.slug, status: "skipped", reason });
-      console.log(`skipped  ${project.slug}  (${reason})`);
+      yield { status: "skipped", slug: project.slug, reason };
       continue;
     }
 
-    const files = pictureFiles(root, project.slug, project.image!);
     let shot: Buffer;
     try {
       shot = await takeShot({
@@ -124,22 +249,11 @@ export async function retakePictures({
       // One site that is down must not stop the others.
       const why = error instanceof Error ? firstLine(error.message) : error;
       const reason = `the site could not be shot (${why})`;
-      results.push({ slug: project.slug, status: "skipped", reason });
-      console.log(`skipped  ${project.slug}  (${reason})`);
+      yield { status: "failed", slug: project.slug, reason };
       continue;
     }
-
-    const format = await realFormat(files.main);
-    const pictures = await picturesFromShot(shot, recipe.main, format);
-    await write(files.main, pictures.main);
-    await write(files.preview, pictures.preview);
-    await write(files.smallPreview, pictures.smallPreview);
-    results.push({ slug: project.slug, status: "retaken" });
-    console.log(
-      `retaken  ${project.slug}  (main picture ${recipe.main.width} x ${recipe.main.height} ${format}, previews 1280 x 640 and 640 x 320)`,
-    );
+    yield { status: "shot", project, recipe, shot };
   }
-  return results;
 }
 
 /**

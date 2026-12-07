@@ -19,6 +19,7 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
 | `npm run refresh:pictures -- [slug ...]` | Retakes the main picture and the previews of the named projects (or of every project with a live site) from their live sites |
+| `npm run refresh:pictures -- --check [slug ...]` | Checks which projects' live sites have changed their look, writes nothing in `public/` and leaves a report in `picture-check.json` |
 | `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
 | `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites, and made-up shots for the pictures) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
 
@@ -154,6 +155,14 @@ How each project is shot is its **capture recipe**, in `scripts/capture-recipes.
 A project is skipped, and its pictures stay as they are, when it has no live site, when its site has ended (`siteStatus: "ended"`, or `site-check.json` from the link check says so), when the site cannot be reached, or when it has no recipe. Two projects have no recipe on purpose: `fcvaxjo`, whose pictures show the club's old site at the address `fcvaxjo-reborn` now uses, and `uniclean-partners`, whose main picture is a designed mockup and not a screenshot. Case pictures, phone screenshots and walkthrough films are not retaken.
 
 A new project with a live site needs a recipe: `npm run test:scripts` fails until it has one, or until it is listed in `KEPT_AS_THEY_ARE` in the same file. The test also checks that every recipe gives a main picture of the size and format the file has today.
+
+### Check which sites have changed
+
+`npm run refresh:pictures -- --check` (or `--check <slug> ...`) is the **picture check**: it takes the same shots but writes nothing in `public/`. It compares each new main picture with today's and prints one line per project: changed, unchanged, skipped (and why) or failed (and why), with the share of the picture that changed. The previews are cut from the same shot, so they follow the main picture.
+
+A pixel counts as changed when its colour has moved by more than a small tolerance, so the noise JPEG and WebP add does not count. A project counts as changed when 5 % or more of its main picture has changed: a new number or word stays far under that, a new box or a redesigned hero goes over it. The threshold and the tolerance are `CHANGE_THRESHOLD` and `PIXEL_TOLERANCE` in `scripts/picture-difference.mts`, with the numbers they were chosen from.
+
+The check also writes a report, `picture-check.json` (git ignores it; `--report <file>` puts it elsewhere), for a workflow to read. Its shape is in `scripts/picture-check-report.mts`. The check ends with exit code 0 whatever it finds; only a wrong slug, a broken recipe or a browser that will not start stops it with an error.
 
 ## Mark a project as ended
 

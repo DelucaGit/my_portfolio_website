@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import type { Project } from "../src/data/projects.ts";
+import { CHANGE_THRESHOLD, PIXEL_TOLERANCE } from "./picture-difference.mts";
 import {
+  checkPictures,
   retakePictures,
   type CaptureRecipe,
   type RetakeOptions,
@@ -392,4 +394,156 @@ test("a recipe for a slug that names no project stops the run", async () => {
     message: 'Capture recipe "kudn": no project has this slug',
     shots: 0,
   });
+});
+
+// The picture check: the same shots, compared with today's main pictures
+// and never written.
+
+/** A shot of a page that is blue all over, like today's made-up pictures. */
+async function allBlue({ window }: ShotRequest): Promise<Buffer> {
+  return sharp({ create: { ...window, channels: 3, background: BLUE } })
+    .png()
+    .toBuffer();
+}
+
+/** Every file under public/, with its content. */
+async function publicFiles(root: string) {
+  const files: Record<string, string> = {};
+  for (const entry of await readdir(join(root, "public"), {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (!entry.isFile()) continue;
+    const path = join(entry.parentPath, entry.name);
+    files[path] = (await readFile(path)).toString("base64");
+  }
+  return files;
+}
+
+async function check(options: Partial<RetakeOptions> & { root: string }) {
+  return checkPictures({
+    projects: [project("kund")],
+    recipes: { kund: recipe },
+    takeShot: redOverBlue,
+    console: quiet,
+    ...options,
+  });
+}
+
+test("the check writes nothing in public/", async () => {
+  const root = await siteFolder({ kund: ["hero-viewport.png", "png"] });
+  const before = await publicFiles(root);
+
+  await check({ root });
+
+  assert.deepEqual(await publicFiles(root), before);
+});
+
+test("the check reports each project's share of changed pixels against the threshold", async () => {
+  // Today's main pictures are blue all over. The red-over-blue site has
+  // changed the top half of the main picture; the all-blue one nothing.
+  const root = await siteFolder({
+    ny: ["hero-viewport.png", "png"],
+    samma: ["hero-viewport.webp", "webp"],
+  });
+
+  const report = await check({
+    root,
+    projects: [
+      project("ny"),
+      project("samma", { image: "hero-viewport.webp" }),
+    ],
+    recipes: { ny: recipe, samma: recipe },
+    takeShot: (request) =>
+      request.url.includes("samma") ? allBlue(request) : redOverBlue(request),
+  });
+
+  assert.equal(report.threshold, CHANGE_THRESHOLD);
+  assert.equal(report.tolerance, PIXEL_TOLERANCE);
+  assert.ok(!Number.isNaN(Date.parse(report.checkedAt)));
+  assert.deepEqual(report.projects, [
+    {
+      slug: "ny",
+      status: "changed",
+      picture: "public/projects/ny/hero-viewport.png",
+      changedShare: 0.5,
+      threshold: CHANGE_THRESHOLD,
+    },
+    {
+      slug: "samma",
+      status: "unchanged",
+      picture: "public/projects/samma/hero-viewport.webp",
+      changedShare: 0,
+      threshold: CHANGE_THRESHOLD,
+    },
+  ]);
+});
+
+test("the check skips what a retake skips, and tells failures apart from skips", async () => {
+  const root = await siteFolder({ nere: ["hero-viewport.png", "png"] });
+
+  const report = await check({
+    root,
+    projects: [
+      project("utan-sida", { siteUrl: "" }),
+      project("historisk"),
+      project("nere"),
+      project("utan-fil"),
+    ],
+    recipes: { nere: recipe, "utan-fil": recipe },
+    takeShot: async (request) => {
+      if (request.url.includes("nere")) {
+        throw new Error("net::ERR_NAME_NOT_RESOLVED");
+      }
+      return redOverBlue(request);
+    },
+  });
+
+  assert.deepEqual(report.projects, [
+    { slug: "utan-sida", status: "skipped", reason: "no live site" },
+    {
+      slug: "historisk",
+      status: "skipped",
+      reason: "no capture recipe: pictures kept as they are",
+    },
+    {
+      slug: "nere",
+      status: "failed",
+      reason: "the site could not be shot (net::ERR_NAME_NOT_RESOLVED)",
+    },
+    {
+      slug: "utan-fil",
+      status: "failed",
+      reason:
+        "today's main picture could not be read (public/projects/utan-fil/hero-viewport.png)",
+    },
+  ]);
+});
+
+test("the check prints one line a project, with the share in per cent", async () => {
+  const root = await siteFolder({
+    ny: ["hero-viewport.png", "png"],
+    samma: ["hero-viewport.png", "png"],
+  });
+  const printed: string[] = [];
+
+  await check({
+    root,
+    projects: [
+      project("ny"),
+      project("samma"),
+      project("utan-sida", { siteUrl: "" }),
+    ],
+    recipes: { ny: recipe, samma: recipe },
+    takeShot: (request) =>
+      request.url.includes("samma") ? allBlue(request) : redOverBlue(request),
+    console: { log: (line: string) => printed.push(line) },
+  });
+
+  const threshold = `threshold ${(CHANGE_THRESHOLD * 100).toFixed(1)} %`;
+  assert.deepEqual(printed, [
+    `changed    ny  (50.0 % of the main picture, ${threshold})`,
+    `unchanged  samma  (0.0 % of the main picture, ${threshold})`,
+    "skipped    utan-sida  (no live site)",
+  ]);
 });

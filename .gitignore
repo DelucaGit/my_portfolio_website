@@ -43,6 +43,9 @@ next-env.d.ts
 # link check: the result scripts/check-sites.mjs writes before a build
 /site-check.json
 
+# picture check: the report npm run refresh:pictures -- --check writes
+/picture-check.json
+
 # playwright
 /out-ended/
 /out-featured/
