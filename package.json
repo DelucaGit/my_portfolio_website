@@ -15,7 +15,8 @@
     "check:sites": "node scripts/check-sites.mjs",
     "update:build-log": "node scripts/update-build-log.mts",
     "record:walkthrough": "node scripts/record-walkthrough.mjs",
-    "refresh:pictures": "node scripts/refresh-pictures.mts"
+    "refresh:pictures": "node scripts/refresh-pictures.mts",
+    "propose:pictures": "node scripts/propose-pictures.mts"
   },
   "dependencies": {
     "lenis": "^1.3.25",

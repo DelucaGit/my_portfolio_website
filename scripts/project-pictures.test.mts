@@ -542,8 +542,92 @@ test("the check prints one line a project, with the share in per cent", async ()
 
   const threshold = `threshold ${(CHANGE_THRESHOLD * 100).toFixed(1)} %`;
   assert.deepEqual(printed, [
-    `changed    ny  (50.0 % of the main picture, ${threshold})`,
+    `changed    ny  (50.0 % of the main picture, 50.0 % on a second shot, ${threshold})`,
     `unchanged  samma  (0.0 % of the main picture, ${threshold})`,
     "skipped    utan-sida  (no live site)",
+  ]);
+});
+
+// A change counts only when a second shot shows it too: a start page that
+// moves on its own (stadkoll once gave 19.7 % and then 0 %) is not a change.
+
+test("a change that a second shot does not show again counts as unchanged", async () => {
+  const root = await siteFolder({ ny: ["hero-viewport.png", "png"] });
+  const shots = [redOverBlue, allBlue];
+  let taken = 0;
+  const printed: string[] = [];
+
+  const report = await check({
+    root,
+    projects: [project("ny")],
+    recipes: { ny: recipe },
+    takeShot: (request) => shots[taken++](request),
+    console: { log: (line: string) => printed.push(line) },
+  });
+
+  assert.equal(taken, 2);
+  assert.deepEqual(report.projects, [
+    {
+      slug: "ny",
+      status: "unchanged",
+      picture: "public/projects/ny/hero-viewport.png",
+      changedShare: 0,
+      threshold: CHANGE_THRESHOLD,
+    },
+  ]);
+  assert.match(printed[0], /50\.0 % of the main picture, 0\.0 % on a second shot/);
+});
+
+test("an unchanged site is shot once; a changed one twice", async () => {
+  const root = await siteFolder({
+    ny: ["hero-viewport.png", "png"],
+    samma: ["hero-viewport.png", "png"],
+  });
+  const asked: string[] = [];
+
+  const report = await check({
+    root,
+    projects: [project("ny"), project("samma")],
+    recipes: { ny: recipe, samma: recipe },
+    takeShot: (request) => {
+      asked.push(request.url);
+      return request.url.includes("samma")
+        ? allBlue(request)
+        : redOverBlue(request);
+    },
+  });
+
+  assert.deepEqual(asked, [
+    "https://ny.example/",
+    "https://ny.example/",
+    "https://samma.example/",
+  ]);
+  assert.deepEqual(
+    report.projects.map((checked) => checked.status),
+    ["changed", "unchanged"],
+  );
+});
+
+test("a site that cannot be shot a second time has failed", async () => {
+  const root = await siteFolder({ ny: ["hero-viewport.png", "png"] });
+  let taken = 0;
+
+  const report = await check({
+    root,
+    projects: [project("ny")],
+    recipes: { ny: recipe },
+    takeShot: async (request) => {
+      if (taken++ === 1) throw new Error("net::ERR_CONNECTION_RESET");
+      return redOverBlue(request);
+    },
+  });
+
+  assert.deepEqual(report.projects, [
+    {
+      slug: "ny",
+      status: "failed",
+      reason:
+        "the second shot, to confirm the change, could not be taken (net::ERR_CONNECTION_RESET)",
+    },
   ]);
 });

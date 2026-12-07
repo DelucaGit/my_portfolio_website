@@ -20,6 +20,7 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
 | `npm run refresh:pictures -- [slug ...]` | Retakes the main picture and the previews of the named projects (or of every project with a live site) from their live sites |
 | `npm run refresh:pictures -- --check [slug ...]` | Checks which projects' live sites have changed their look, writes nothing in `public/` and leaves a report in `picture-check.json` |
+| `npm run propose:pictures -- [--dry-run] [--report <file>]` | Reads the picture check's report and opens an issue and a pull request with new pictures for the changed projects (what the monthly workflow runs); `--dry-run` only prints them |
 | `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
 | `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites, and made-up shots for the pictures) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
 
@@ -160,9 +161,33 @@ A new project with a live site needs a recipe: `npm run test:scripts` fails unti
 
 `npm run refresh:pictures -- --check` (or `--check <slug> ...`) is the **picture check**: it takes the same shots but writes nothing in `public/`. It compares each new main picture with today's and prints one line per project: changed, unchanged, skipped (and why) or failed (and why), with the share of the picture that changed. The previews are cut from the same shot, so they follow the main picture.
 
-A pixel counts as changed when its colour has moved by more than a small tolerance, so the noise JPEG and WebP add does not count. A project counts as changed when 5 % or more of its main picture has changed: a new number or word stays far under that, a new box or a redesigned hero goes over it. The threshold and the tolerance are `CHANGE_THRESHOLD` and `PIXEL_TOLERANCE` in `scripts/picture-difference.mts`, with the numbers they were chosen from.
+A pixel counts as changed when its colour has moved by more than a small tolerance, so the noise JPEG and WebP add does not count. A project counts as changed when 5 % or more of its main picture has changed, on two shots in a row: a new number or word stays far under that, a new box or a redesigned hero goes over it. When the first shot reaches the threshold, the check takes a second one right away, and the project counts as changed only if that one does too; some start pages move on their own (stadkoll once gave 19.7 % and then 0 %). The threshold and the tolerance are `CHANGE_THRESHOLD` and `PIXEL_TOLERANCE` in `scripts/picture-difference.mts`, with the numbers they were chosen from.
 
 The check also writes a report, `picture-check.json` (git ignores it; `--report <file>` puts it elsewhere), for a workflow to read. Its shape is in `scripts/picture-check-report.mts`. The check ends with exit code 0 whatever it finds; only a wrong slug, a broken recipe or a browser that will not start stops it with an error.
+
+### The monthly picture check
+
+`.github/workflows/monthly-picture-check.yml` runs the picture check on the 1st of every month at 05:00 UTC, and whenever you start it under Actions → "Monthly picture check" → Run workflow (or `gh workflow run monthly-picture-check.yml`). Like every workflow started by hand or on a schedule, it only runs from `main`.
+
+After the check, `npm run propose:pictures` reads the report and decides:
+
+- When no project has changed, it creates nothing.
+- When a pull request from a branch starting with `pictures/` is still open, it creates nothing, so a second run never opens a second pull request. Merge or close the open one first.
+- Otherwise it retakes the pictures of the changed projects only, opens one issue (labelled `ready-for-human`) and one pull request from a branch `pictures/<date>` that closes it. The pull request shows each picture before and after, and lists each project's picture texts and descriptions to read again; sites the check could not shoot are listed in the issue. It never commits to `main`, so nothing is published until you merge. Texts are never rewritten automatically: rewrite them on the pull request's branch, yourself or with a Claude session.
+
+`npm run propose:pictures -- --dry-run --report <file>` prints the issue, the commit and the pull request it would create from a report, without asking GitHub anything and without retaking anything. The decisions and texts live in `scripts/monthly-pictures.mts`. Why the workflow opens a pull request instead of committing to `main` like the build log: `docs/adr/0002-monthly-picture-pull-requests.md`.
+
+#### The token it needs
+
+The workflow uses its own token, the secret `PICTURE_CHECK_TOKEN`, not GitHub's built-in one: a pull request opened with the built-in token starts no workflows, so the pull request checks would never run on it. To create it:
+
+1. On GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. Resource owner: your account. Repository access: only this repository.
+3. Repository permissions: **Contents** read and write (to push the `pictures/` branch), **Pull requests** read and write, **Issues** read and write. Metadata read-only comes with them.
+4. Pick an expiry, generate the token and copy it.
+5. Store it in this repository: `gh secret set PICTURE_CHECK_TOKEN` and paste it, or Settings → Secrets and variables → Actions → New repository secret.
+
+When the token expires, the workflow fails at its first step; create a new one the same way. If branch protection is ever turned on for `main`, nothing changes here: the workflow only pushes `pictures/` branches.
 
 ## Mark a project as ended
 

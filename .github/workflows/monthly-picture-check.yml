@@ -1,0 +1,64 @@
+name: Monthly picture check
+
+# Shoots every project's live site and, when some look different from their
+# pictures, opens one issue and one pull request with new pictures for those
+# projects. Creates nothing when nothing changed or while an earlier picture
+# pull request is still open. Never commits to main: the owner merges.
+# See docs/adr/0002-monthly-picture-pull-requests.md.
+on:
+  schedule:
+    # 05:00 UTC on the 1st of every month.
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: monthly-picture-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the pictures and propose new ones
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # The token is the workflow's own (PICTURE_CHECK_TOKEN), not
+      # GITHUB_TOKEN: pull requests opened with GITHUB_TOKEN start no
+      # workflows, and the pull request checks must run on this one.
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.PICTURE_CHECK_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Check which sites have changed
+        run: npm run refresh:pictures -- --check --report picture-check.json
+
+      - name: Propose new pictures
+        run: npm run propose:pictures -- --report picture-check.json
+        env:
+          GH_TOKEN: ${{ secrets.PICTURE_CHECK_TOKEN }}
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: picture-check
+          path: picture-check.json
+          if-no-files-found: ignore
+          retention-days: 30

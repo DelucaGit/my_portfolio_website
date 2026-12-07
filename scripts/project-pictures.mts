@@ -136,6 +136,10 @@ export async function retakePictures(
  * with today's; the report gives each project's share of changed pixels and
  * whether it reaches `CHANGE_THRESHOLD`, and one line a project is printed.
  * The previews are cut from the same shot, so they follow the main picture.
+ *
+ * A change counts only when a second shot, taken right after, reaches the
+ * threshold too: some start pages move on their own (stadkoll once gave
+ * 19.7 % and then 0 %). The report then gives the lower of the two shares.
  */
 export async function checkPictures(
   options: RetakeOptions,
@@ -154,8 +158,8 @@ export async function checkPictures(
       continue;
     }
 
-    const { project, recipe, shot } = taken;
-    const picture = `public/projects/${project.slug}/${project.image}`;
+    const { project, recipe, request, shot } = taken;
+    const picture =`public/projects/${project.slug}/${project.image}`;
     let today: Buffer;
     try {
       today = await readFile(
@@ -169,8 +173,26 @@ export async function checkPictures(
     }
 
     const format = (await sharp(today).metadata()).format;
-    const { main } = await picturesFromShot(shot, recipe.main, format);
-    const share = round(await changedShare(today, main));
+    const shareOf = async (shot: Buffer) => {
+      const { main } = await picturesFromShot(shot, recipe.main, format);
+      return round(await changedShare(today, main));
+    };
+    const first = await shareOf(shot);
+    let share = first;
+    let detail = `${percent(first)} of the main picture`;
+    if (first >= CHANGE_THRESHOLD) {
+      let second: number;
+      try {
+        second = await shareOf(await options.takeShot(request));
+      } catch (error) {
+        const reason = `the second shot, to confirm the change, could not be taken (${whyItFailed(error)})`;
+        checked.push({ slug: project.slug, status: "failed", reason });
+        print("failed", project.slug, reason);
+        continue;
+      }
+      share = Math.min(first, second);
+      detail += `, ${percent(second)} on a second shot`;
+    }
     const status = share >= CHANGE_THRESHOLD ? "changed" : "unchanged";
     checked.push({
       slug: project.slug,
@@ -179,11 +201,7 @@ export async function checkPictures(
       changedShare: share,
       threshold: CHANGE_THRESHOLD,
     });
-    print(
-      status,
-      project.slug,
-      `${percent(share)} of the main picture, ${threshold}`,
-    );
+    print(status, project.slug, `${detail}, ${threshold}`);
   }
 
   return {
@@ -210,6 +228,8 @@ type Taken =
       status: "shot";
       project: Project;
       recipe: CaptureRecipe;
+      /** What the browser was asked for, to take the same shot again */
+      request: ShotRequest;
       shot: Buffer;
     }
   | { status: "skipped" | "failed"; slug: string; reason: string };
@@ -236,23 +256,23 @@ async function* shootEach({
       continue;
     }
 
+    const request: ShotRequest = {
+      url: new URL(recipe.page ?? "", project.siteUrl).href,
+      window: recipe.window,
+      scale: recipe.scale ?? 1,
+      scrollY: recipe.scrollY ?? 0,
+      hide: recipe.hide ?? [],
+    };
     let shot: Buffer;
     try {
-      shot = await takeShot({
-        url: new URL(recipe.page ?? "", project.siteUrl).href,
-        window: recipe.window,
-        scale: recipe.scale ?? 1,
-        scrollY: recipe.scrollY ?? 0,
-        hide: recipe.hide ?? [],
-      });
+      shot = await takeShot(request);
     } catch (error) {
       // One site that is down must not stop the others.
-      const why = error instanceof Error ? firstLine(error.message) : error;
-      const reason = `the site could not be shot (${why})`;
+      const reason = `the site could not be shot (${whyItFailed(error)})`;
       yield { status: "failed", slug: project.slug, reason };
       continue;
     }
-    yield { status: "shot", project, recipe, shot };
+    yield { status: "shot", project, recipe, request, shot };
   }
 }
 
@@ -289,8 +309,9 @@ function checkRecipes(
 }
 
 /** Playwright's errors go on with a long call log; the first line says it. */
-function firstLine(message: string) {
-  return message.split("\n")[0].replace(/^page\.\w+: /, "");
+function whyItFailed(error: unknown) {
+  if (!(error instanceof Error)) return String(error);
+  return error.message.split("\n")[0].replace(/^page\.\w+: /, "");
 }
 
 /** The projects the slugs name, in the data's order; all when none given. */

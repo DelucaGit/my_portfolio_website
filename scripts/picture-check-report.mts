@@ -10,7 +10,7 @@
 /**
  * What the check found for one project:
  *  - "changed": the share of changed pixels in its main picture reaches the
- *    threshold; its pictures are worth retaking.
+ *    threshold, on two shots in a row; its pictures are worth retaking.
  *  - "unchanged": the share stays under the threshold.
  *  - "skipped": the project is not checked, by design (no live site, an
  *    ended site, no main picture, no capture recipe).
@@ -23,7 +23,11 @@ export type CheckedProject =
       status: "changed" | "unchanged";
       /** Today's main picture, relative to the repository's root */
       picture: string;
-      /** The share of the main picture's pixels that changed, 0 to 1 */
+      /**
+       * The share of the main picture's pixels that changed, 0 to 1. When
+       * the first shot reached the threshold a second one was taken, and
+       * this is the lower of the two.
+       */
       changedShare: number;
       /** The share from which a project counts as changed, 0 to 1 */
       threshold: number;
