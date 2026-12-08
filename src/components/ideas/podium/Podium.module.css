@@ -1,0 +1,6 @@
+/* The Podium sketch: a screenshot of the prototype, filling the window. */
+.screenshot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
