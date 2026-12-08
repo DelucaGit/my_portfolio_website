@@ -75,10 +75,29 @@ export const ideas = defineIdeas([
     slug: "podium",
     name: "Podium",
     sentence:
-      "En app där jag skriver ett tal steg för steg med hjälp av AI, från ämne och mål till färdigt manus.",
-    what: "Podium leder mig genom ett tal i fasta steg, med en knapp för varje. Först bestämmer jag hur långt talet ska vara. Sedan hjälper AI:n mig att formulera ämnet, syftet och vad publiken ska ta med sig, välja tre eller fyra huvudpunkter och hitta bevis och argument för varje punkt. Det är talets skelett. Därifrån fyller vi på resten tills jag har ett färdigt manus som jag kan läsa direkt. Till sist läser en annan AI talet som en person i publiken och säger vad som gick fram.",
-    why: "Jag håller tal ett par gånger i månaden. Varje gång skriver jag samma instruktioner till en AI och klistrar text mellan chatten och dokumentet. Jag vill ha allt på ett ställe och ett tydligt arbetsflöde, så att jag trycker på en knapp i stället för att skriva om samma prompt. Jag bygger den för mig själv, men den kan bli något för andra som håller tal.",
-    how: "Podium börjar som en webbapp som körs på min egen dator och kan bli ett skrivbordsprogram senare. Talen sparas hos mig, och bara det jag ber AI:n om hjälp med skickas vidare. Om backend skrivs i Java eller Python är inte bestämt. Det svåra är bevisen. En AI kan hitta på citat och siffror, så varje bevis ska ha en källa i en källförteckning, och jag granskar dem alltid själv innan de hamnar i talet. Därför börjar jag med att ta reda på hur väl AI:n hittar bevis med riktiga källor. Sedan bygger jag det minsta som fungerar: tidsram, ämne, mål och huvudpunkter, alltså ett skelett utan bevis.",
+      "Ett skrivbordsprogram där jag skriver ett tal från skelett till färdig PDF, med citaten ur religiösa skrifter på samma ställe och helt utan AI.",
+    what: "Podium leder mig från ett skelett till en färdig text. När jag startar ett projekt skriver jag ämnet, svarar på fem frågor om syftet och lägger till så många punkter jag vill. Varje punkt blir en rubrik i texten, och sedan skriver jag själv, på arabiska och svenska, blandat hur jag vill. Till höger finns ett bibliotek med de religiösa skrifter jag citerar, sorterat efter ämnen som tålamod eller välgörenhet. Citaten jag vill använda lägger jag i en korg till vänster och drar sedan in i texten, där de syns i vinrött med källan bredvid. Citerar jag något som inte finns i biblioteket kan jag markera det, och då står det att källan inte är kontrollerad. När jag vill exporterar jag en PDF som är färdig att läsa från.",
+    steps: {
+      caption: "Ordningen jag skriver ett tal i",
+      steps: [
+        { name: "Ämne", text: "vad talet handlar om" },
+        { name: "Syfte", text: "vad publiken ska göra, känna och vara efteråt" },
+        { name: "Punkter", text: "blir rubrikerna i texten" },
+        { name: "Citat", text: "från biblioteket via korgen" },
+        { name: "PDF", text: "klar att läsa från" },
+      ],
+      exception: {
+        name: "Eget citat",
+        text: "markeras som inte kontrollerat",
+      },
+    },
+    why: "Jag håller tal ett par gånger i månaden, och de bygger på citat ur religiösa skrifter. I dag låter jag en AI fylla i skelettet. Men en AI kan hitta på citat eller blanda ihop källor, och jag vill skriva texten själv. Det som tar tid är att leta upp citaten och få dem exakt rätt, både ordagrant och med rätt källa. Jag vill ha skelettet, citaten och texten på ett ställe, och en PDF som ser likadan ut varje gång. Jag bygger Podium för mig själv, men andra som håller liknande tal ska kunna använda det.",
+    how: "Podium blir ett skrivbordsprogram i Electron med TypeScript, och det fungerar helt utan internet. Biblioteket följer med i installationen, och nätverket är avstängt i programmet. AI används bara en gång, när jag bygger programmet, för att sortera citaten i ämnen. När programmet körs finns ingen AI. Textredigeraren är TipTap och biblioteket ligger i SQLite. Jag provade Qt och funderade på Java, men det svåra är att blanda arabiska, som skrivs från höger till vänster med vokaltecken över och under bokstäverna, med svenska i samma text och sedan få en exakt PDF. Det klarar Chromium redan. Sökningen är också svår, eftersom den ska hitta ett ord oavsett vokaltecken, och det gör SQLite inte av sig själv för arabiska. Det som fortfarande är öppet är licenserna. En del av texterna får följa med fritt, men för andra har jag inte hittat någon källa med tydlig licens än. Jag har byggt två prototyper som jag kastar efteråt. Nästa steg är det minsta som fungerar: skelett, textredigerare och PDF, med en enda bok i biblioteket.",
+    sketch: {
+      caption:
+        "Skärmbild av prototypen i Electron. Till vänster skelettet och korgen, i mitten texten med citaten i vinrött, till höger biblioteket.",
+      alt: "Ett fönster med tre paneler. Till vänster står skelettet för ett tal om generositet: ämnet, svaren på fem frågor om syftet och tre punkter. Under det ligger tre citat i korgen. I mitten ligger ett krämfärgat papper med rubriken Generositet. Under de två första punkterna står en kort text på svenska och citat på arabiska med svensk översättning, i vinrött, med källan i liten grå text bredvid. Ett citat som jag skrivit själv är markerat som ej verifierat. Till höger finns biblioteket med en sökruta och utfällda ämnen, med citat under varje ämne.",
+    },
   },
   {
     slug: "roster",
