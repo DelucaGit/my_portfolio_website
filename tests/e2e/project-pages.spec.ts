@@ -166,6 +166,7 @@ test.describe("Projektsidorna", () => {
     ).toBeVisible();
     const stack = main.getByRole("region", { name: "Det här använde jag" });
     await expect(stack.getByRole("listitem")).toHaveText([
+      "React",
       "Next.js",
       "TypeScript",
       "Tailwind CSS",
