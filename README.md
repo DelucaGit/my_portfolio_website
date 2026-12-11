@@ -18,10 +18,13 @@ Built with Next.js 16 (App Router) as a static export. Hostinger builds and publ
 | `npm run test:e2e:specs -- <specs>` | Runs only the named specs, in Chromium, against the `out/` that is already built |
 | `npm run check:sites` | Asks every project's live site if it is still there |
 | `npm run record:walkthrough -- <slug>` | Records a walkthrough film of a project's live site |
+| `npm run refresh:pictures -- [slug ...]` | Retakes the main picture and the previews of the named projects (or of every project with a live site) from their live sites |
+| `npm run refresh:pictures -- --check [slug ...]` | Checks which projects' live sites have changed their look, and which walkthrough films no longer match their start page; writes nothing in `public/` and leaves a report in `picture-check.json` |
+| `npm run propose:pictures -- [--dry-run] [--report <file>]` | Reads the picture check's report and opens an issue and a pull request with new pictures for the changed projects (what the monthly workflow runs); `--dry-run` only prints them |
 | `npm run update:build-log` | Fills `src/data/build-log.json` from the merged pull requests on GitHub (needs `BUILD_LOG_TOKEN`) |
-| `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
+| `npm run test:scripts` | Tests the scripts in `scripts/` (against recorded answers from GitHub and from the projects' sites, and made-up shots for the pictures) and the modules in `src/lib/` that have a `*.test.mts`, with Node's own test runner and no browser |
 
-Node 22.18 or newer is needed (`check:sites` and `update:build-log` import TypeScript files directly). The GitHub workflow uses Node 24.
+Node 22.18 or newer is needed (`check:sites`, `update:build-log` and `refresh:pictures` import TypeScript files directly). The GitHub workflow uses Node 24.
 
 ### Filling the build log by hand
 
@@ -140,6 +143,57 @@ The film in the featured card is a recording of the real site, made by a script 
 
 The film is only shown for the featured project. It plays muted and without controls while at least a third of it is on screen. Visitors who ask for reduced motion or save data see the still image.
 
+## Retake a project's pictures
+
+Every project with a live site has a main picture (`image`, also the first picture on its case page) and a preview in two sizes (`public/previews/<slug>.webp`, 1280 x 640, and `<slug>-sm.webp`, 640 x 320). They are screenshots of the customer's site, and they go stale when the site changes. One command takes them again:
+
+1. Playwright's Chromium must be installed: `npx playwright install chromium`.
+2. Run `npm run refresh:pictures -- <slug>` for one project, or `npm run refresh:pictures` for all of them. It writes over the main picture and both previews, with the same file names, sizes and formats as today, so nothing in `src/data/projects.ts` changes. It prints one line per project: retaken, or skipped and why.
+3. Look at the new pictures with `git diff` (or open them) before you commit. `git checkout -- public` takes them back. A new picture can make the picture's alt text or the project's texts wrong; read them again.
+
+How each project is shot is its **capture recipe**, in `scripts/capture-recipes.mts`: which page, the window size, how far down the page, the main picture's size, and what to hide (cookie banners, chat bubbles). Animations are switched off and the command waits for the page, its fonts and its pictures, so an unchanged site gives the same pictures twice in a row. The preview is always the top of the same shot, cut to 2:1.
+
+A project is skipped, and its pictures stay as they are, when it has no live site, when its site has ended (`siteStatus: "ended"`, or `site-check.json` from the link check says so), when the site cannot be reached, or when it has no recipe. Two projects have no recipe on purpose: `fcvaxjo`, whose pictures show the club's old site at the address `fcvaxjo-reborn` now uses, and `uniclean-partners`, whose main picture is a designed mockup and not a screenshot. Case pictures, phone screenshots and walkthrough films are not retaken.
+
+A new project with a live site needs a recipe: `npm run test:scripts` fails until it has one, or until it is listed in `KEPT_AS_THEY_ARE` in the same file. The test also checks that every recipe gives a main picture of the size and format the file has today.
+
+### Check which sites have changed
+
+`npm run refresh:pictures -- --check` (or `--check <slug> ...`) is the **picture check**: it takes the same shots but writes nothing in `public/`. It compares each new main picture with today's and prints one line per project: changed, unchanged, skipped (and why) or failed (and why), with the share of the picture that changed. The previews are cut from the same shot, so they follow the main picture.
+
+A pixel counts as changed when its colour has moved by more than a small tolerance, so the noise JPEG and WebP add does not count. A project counts as changed when 5 % or more of its main picture has changed, on two shots in a row: a new number or word stays far under that, a new box or a redesigned hero goes over it. When the first shot reaches the threshold, the check takes a second one right away, and the project counts as changed only if that one does too; some start pages move on their own (stadkoll once gave 19.7 % and then 0 %). The threshold and the tolerance are `CHANGE_THRESHOLD` and `PIXEL_TOLERANCE` in `scripts/picture-difference.mts`, with the numbers they were chosen from.
+
+The check also looks at the **walkthrough films**. For each slug in `src/data/walkthroughs.json` it shoots the project's start page the way the film's first frame shows it (a 1280 x 800 window, at the top) and compares the shot with the film's still picture, `public/walkthroughs/<slug>.webp`. It prints one more line per film, marked `(film)`. A film whose project is not in the project list (`andalus-calendar`, which is commented out), has no live site or has ended is skipped. A film counts as changed at 15 % (`FILM_CHANGE_THRESHOLD`), again on two shots in a row. That is higher than for pictures because a film is recorded differently: the recording leaves animations running, the still has been compressed twice, and the pointer the film draws is in the still but never in the shot. Unchanged films measured 3.8 % and 5.3 %, real changes 27 % and more. The check never records a film; it only reports it.
+
+The check also writes a report, `picture-check.json` (git ignores it; `--report <file>` puts it elsewhere), for a workflow to read. Its shape is in `scripts/picture-check-report.mts`. The check ends with exit code 0 whatever it finds; only a wrong slug, a broken recipe or a browser that will not start stops it with an error.
+
+### The monthly picture check
+
+`.github/workflows/monthly-picture-check.yml` runs the picture check on the 1st of every month at 05:00 UTC, and whenever you start it under Actions → "Monthly picture check" → Run workflow (or `gh workflow run monthly-picture-check.yml`). Like every workflow started by hand or on a schedule, it only runs from `main`.
+
+After the check, `npm run propose:pictures` reads the report and decides:
+
+- When no project and no film has changed, it creates nothing.
+- When a pull request from a branch starting with `pictures/` is still open, it creates nothing, so a second run never opens a second pull request. Merge or close the open one first.
+- When projects have changed, it retakes the pictures of the changed projects only, opens one issue (labelled `ready-for-human`) and one pull request from a branch `pictures/<date>` that closes it. The retake is a third shot, so each retaken main picture is compared with today's once more; a project whose retake no longer differs by the threshold is left out and its files are put back. It pushes the branch before it opens the issue (on `pictures/<date>-2` and on when that name is taken), and closes the issue again with a comment if the pull request cannot be opened, so a failed run leaves no issue behind. The pull request shows each picture before and after, and lists each project's picture texts and descriptions to read again; sites the check could not shoot are listed in the issue. It never commits to `main`, so nothing is published until you merge. Texts are never rewritten automatically: rewrite them on the pull request's branch, yourself or with a Claude session.
+- Changed walkthrough films get one line each in the same issue, with the command to record them again (`npm run record:walkthrough -- <slug>`). When pictures changed too, the pull request asks you to record the film on its branch before merging. When only films changed, it opens the issue alone, with no pull request. A film that an earlier film-only issue still open asks for is left out of every new issue and pull request. It knows such an issue by its title, which starts with "Record the walkthrough film", and its films by a hidden line at the end of its text, `<!-- picture-check-films: <slugs> -->`; an open one without that line holds back every film. Films are never recorded automatically: see [Record a new walkthrough](#record-a-new-walkthrough).
+
+`npm run propose:pictures -- --dry-run --report <file>` prints the issue, the commit and the pull request it would create from a report, without asking GitHub anything and without retaking anything. The decisions and texts live in `scripts/monthly-pictures.mts`. Why the workflow opens a pull request instead of committing to `main` like the build log: `docs/adr/0002-monthly-picture-pull-requests.md`.
+
+#### The token it needs
+
+The workflow uses its own token, the secret `PICTURE_CHECK_TOKEN`, not GitHub's built-in one: a pull request opened with the built-in token starts no workflows, so the pull request checks would never run on it. To create it:
+
+1. On GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. Resource owner: your account. Repository access: only this repository.
+3. Repository permissions: **Contents** read and write (to push the `pictures/` branch), **Pull requests** read and write, **Issues** read and write. Metadata read-only comes with them.
+4. Pick an expiry, generate the token and copy it.
+5. Store it in this repository: `gh secret set PICTURE_CHECK_TOKEN` and paste it, or Settings → Secrets and variables → Actions → New repository secret.
+
+Only the step that proposes the pictures gets the token: the checkout keeps no credentials, so installing the packages and the browser and shooting the customers' sites run without it, and the script hands it to git only to push the `pictures/` branch.
+
+When the token expires, the workflow fails at the step that proposes the pictures; create a new one the same way. If branch protection is ever turned on for `main`, nothing changes here: the workflow only pushes `pictures/` branches.
+
 ## Mark a project as ended
 
 When a customer closes their site, the button "Besök sidan" must not lead to a broken page. It is then shown switched off with the text "Kunden har avslutat projektet": on the start page, in the archive and on the project's page.
@@ -182,7 +236,7 @@ The first time: `npx playwright install chromium webkit`.
 
 ### Testing while you work
 
-The whole suite builds the site three times and runs WebKit too: about five minutes alone, and several times that when other checkouts run it at the same time. `npm run test:scripts` needs no build and no browser and is done in under a second: run it on every change. For Playwright, on a working branch:
+The whole suite builds the site three times and runs WebKit too: about five minutes alone, and several times that when other checkouts run it at the same time. `npm run test:scripts` needs no build and no browser and is done in a few seconds: run it on every change. For Playwright, on a working branch:
 
 1. `npm run build` once after your change.
 2. `E2E_PORT=<port> npm run test:e2e:specs -- <the specs your change touches>`, in one invocation. Give every checkout or worktree its own port, at least three apart (4200, 4210, …).
